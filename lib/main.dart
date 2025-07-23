@@ -1,4 +1,4 @@
-import 'package:browser_web_project/home_screen.dart';
+import 'package:browser_web_project/features/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 
 void main() {

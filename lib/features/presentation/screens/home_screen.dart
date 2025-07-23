@@ -1,4 +1,4 @@
-import 'package:browser_web_project/my_web_view.dart';
+import 'package:browser_web_project/features/presentation/widgets/my_web_view.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatefulWidget {
