@@ -55,7 +55,6 @@ class BookmarksScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildAppBar(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
