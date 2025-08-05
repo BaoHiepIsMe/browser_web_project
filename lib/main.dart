@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/bookmark/presentation/cubits/bookmark_cubit.dart';
@@ -16,6 +17,10 @@ import 'package:browser_web_project/features/browser/domain/usecases/get_browser
 import 'package:browser_web_project/features/browser/domain/usecases/set_zoom_level_usecase.dart';
 import 'package:browser_web_project/features/browser/domain/usecases/update_browser_state_usecase.dart';
 import 'package:browser_web_project/features/browser/domain/usecases/navigate_to_url_usecase.dart';
+import 'package:browser_web_project/features/browser/presentation/screens/home_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:browser_web_project/features/bookmark/presentation/screens/bookmarks_screen.dart';
+
 
 void main() {
   // Bookmark
@@ -58,7 +63,6 @@ void main() {
     ),
   );
 }
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -76,6 +80,7 @@ class MyApp extends StatelessWidget {
         '/bookmarks': (context) => const BookmarksScreen(),
       },
       home: const HomeScreen(url: 'https://www.google.com'),
+
     );
   }
 }
