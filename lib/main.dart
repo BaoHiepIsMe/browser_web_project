@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/bookmark/presentation/cubits/bookmark_cubit.dart';
+import 'package:browser_web_project/features/browser/presentation/cubits/browser_cubit.dart';
 import 'package:browser_web_project/features/browser/presentation/screens/home_screen.dart';
 import 'package:browser_web_project/features/bookmark/presentation/screens/bookmarks_screen.dart';
 import 'package:browser_web_project/features/bookmark/data/datasource/bookmark_local_data_source.dart';
@@ -9,18 +10,29 @@ import 'package:browser_web_project/features/bookmark/domain/usecases/add_bookma
 import 'package:browser_web_project/features/bookmark/domain/usecases/remove_bookmark_usecase.dart';
 import 'package:browser_web_project/features/bookmark/domain/usecases/get_bookmarks_usecase.dart';
 import 'package:browser_web_project/features/bookmark/domain/usecases/clear_bookmarks_usecase.dart';
+import 'package:browser_web_project/features/browser/data/datasource/browser_local_data_source_impl.dart';
+import 'package:browser_web_project/features/browser/data/repositories/browser_repository_impl.dart';
+import 'package:browser_web_project/features/browser/domain/usecases/get_browser_info_usecase.dart';
+import 'package:browser_web_project/features/browser/domain/usecases/set_zoom_level_usecase.dart';
+import 'package:browser_web_project/features/browser/domain/usecases/update_browser_state_usecase.dart';
+import 'package:browser_web_project/features/browser/domain/usecases/navigate_to_url_usecase.dart';
 
 void main() {
+  // Bookmark
   final localDataSource = BookmarkLocalDataSourceImpl();
-
-  // Repository
   final bookmarkRepository = BookmarkRepositoryImpl(localDataSource);
-
-  // UseCases
   final addBookmark = AddBookmarkUseCase(bookmarkRepository);
   final removeBookmark = RemoveBookmarkUseCase(bookmarkRepository);
   final getBookmarks = GetBookmarksUseCase(bookmarkRepository);
   final clearAll = ClearBookmarksUseCase(bookmarkRepository);
+
+  // Browser
+  final browserLocalDataSource = BrowserLocalDataSourceImpl();
+  final browserRepository = BrowserRepositoryImpl(browserLocalDataSource);
+  final getBrowserInfo = GetBrowserInfoUseCase(browserRepository);
+  final setZoomLevel = SetZoomLevelUseCase(browserRepository);
+  final updateBrowserState = UpdateBrowserStateUseCase(browserRepository);
+  final navigateToUrl = NavigateToUrlUseCase(browserRepository);
 
   runApp(
     MultiBlocProvider(
@@ -32,6 +44,14 @@ void main() {
             getBookmarks: getBookmarks,
             clearAll: clearAll,
           )..loadBookmarks(),
+        ),
+        BlocProvider<BrowserCubit>(
+          create: (_) => BrowserCubit(
+            getBrowserInfo: getBrowserInfo,
+            setZoomLevel: setZoomLevel,
+            updateBrowserState: updateBrowserState,
+            navigateToUrl: navigateToUrl,
+          )..loadBrowserInfo(),
         ),
       ],
       child: const MyApp(),

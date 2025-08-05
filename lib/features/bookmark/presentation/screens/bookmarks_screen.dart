@@ -33,7 +33,7 @@ class BookmarksScreen extends StatelessWidget {
                                 (bookmark) =>
                                     _buildBookmarkItem(bookmark, context),
                               )
-                              .toList(),
+                              ,
                           const SizedBox(height: 16),
                           _buildActionButton(
                             "Add Current Page",
