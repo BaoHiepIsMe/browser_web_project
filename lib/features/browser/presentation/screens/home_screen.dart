@@ -2,6 +2,9 @@ import 'package:browser_web_project/features/browser/presentation/widgets/acctio
 import 'package:browser_web_project/features/browser/presentation/widgets/action_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
+import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
 
 
 class HomeScreen extends StatefulWidget {
@@ -137,7 +140,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                     }
                                   },
                                 ),
-                    
                                 IconButton(
                                   icon: const Icon(Icons.replay),
                                   onPressed:
@@ -217,11 +219,39 @@ class _HomeScreenState extends State<HomeScreen> {
                     onWebViewCreated: (controller) {
                       webViewController = controller;
                     },
-                    onLoadStop: (controller, url) {
+                    onLoadStop: (controller, url) async {
+                      final title = await controller.getTitle();
+                      final urlString = url.toString();
+                      
                       setState(() {
-                        _textController.text = url.toString();
+                        _textController.text = urlString;
                         progress = 100;
+                        currentTitle = title ?? '';
+                        currentUrl = urlString;
                       });
+                      
+                      // Add to history if title is available and history is enabled
+                      if (title != null && title.isNotEmpty) {
+                        // Check if history is enabled before adding
+                        final historyCubit = context.read<HistoryCubit>();
+                        final currentState = historyCubit.state;
+                        
+                        currentState.maybeWhen(
+                          loaded: (items, enabled) {
+                            if (enabled) {
+                              historyCubit.add(HistoryEntity(
+                                title: title,
+                                url: urlString,
+                                timestamp: DateTime.now(),
+                              ));
+                            }
+                          },
+                          orElse: () {
+                            // If state is not loaded yet, don't add to history
+                          },
+                        );
+                      }
+                      
                       _zoomWeb();
                     },
                     onProgressChanged: (controller, p) {

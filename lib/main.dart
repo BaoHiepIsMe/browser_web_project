@@ -1,10 +1,11 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/bookmark/presentation/cubits/bookmark_cubit.dart';
 import 'package:browser_web_project/features/browser/presentation/cubits/browser_cubit.dart';
+import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
 import 'package:browser_web_project/features/browser/presentation/screens/home_screen.dart';
 import 'package:browser_web_project/features/bookmark/presentation/screens/bookmarks_screen.dart';
+import 'package:browser_web_project/features/history/presentation/screens/history_screen.dart';
 import 'package:browser_web_project/features/bookmark/data/datasource/bookmark_local_data_source.dart';
 import 'package:browser_web_project/features/bookmark/data/repositories/bookmark_repository_impl.dart';
 import 'package:browser_web_project/features/bookmark/domain/usecases/add_bookmark_usecase.dart';
@@ -17,9 +18,14 @@ import 'package:browser_web_project/features/browser/domain/usecases/get_browser
 import 'package:browser_web_project/features/browser/domain/usecases/set_zoom_level_usecase.dart';
 import 'package:browser_web_project/features/browser/domain/usecases/update_browser_state_usecase.dart';
 import 'package:browser_web_project/features/browser/domain/usecases/navigate_to_url_usecase.dart';
-import 'package:browser_web_project/features/browser/presentation/screens/home_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:browser_web_project/features/bookmark/presentation/screens/bookmarks_screen.dart';
+import 'package:browser_web_project/features/history/data/datasource/history_local_data_source_impl.dart';
+import 'package:browser_web_project/features/history/data/repositories/history_repository_impl.dart';
+import 'package:browser_web_project/features/history/domain/usecases/add_history_usecase.dart';
+import 'package:browser_web_project/features/history/domain/usecases/get_history_usecase.dart';
+import 'package:browser_web_project/features/history/domain/usecases/remove_history_usecase.dart';
+import 'package:browser_web_project/features/history/domain/usecases/clear_history_usecase.dart';
+import 'package:browser_web_project/features/history/domain/usecases/is_history_enabled_usecase.dart';
+import 'package:browser_web_project/features/history/domain/usecases/set_history_enabled_usecase.dart';
 
 
 void main() {
@@ -39,6 +45,16 @@ void main() {
   final updateBrowserState = UpdateBrowserStateUseCase(browserRepository);
   final navigateToUrl = NavigateToUrlUseCase(browserRepository);
 
+  // History
+  final historyLocalDataSource = HistoryLocalDataSourceImpl();
+  final historyRepository = HistoryRepositoryImpl(historyLocalDataSource);
+  final addHistory = AddHistoryUseCase(historyRepository);
+  final getHistory = GetHistoryUseCase(historyRepository);
+  final removeHistory = RemoveHistoryUseCase(historyRepository);
+  final clearHistory = ClearHistoryUseCase(historyRepository);
+  final isHistoryEnabled = IsHistoryEnabledUseCase(historyRepository);
+  final setHistoryEnabled = SetHistoryEnabledUseCase(historyRepository);
+
   runApp(
     MultiBlocProvider(
       providers: [
@@ -57,6 +73,16 @@ void main() {
             updateBrowserState: updateBrowserState,
             navigateToUrl: navigateToUrl,
           )..loadBrowserInfo(),
+        ),
+        BlocProvider<HistoryCubit>(
+          create: (_) => HistoryCubit(
+            addHistory: addHistory,
+            removeHistory: removeHistory,
+            getHistory: getHistory,
+            clearHistory: clearHistory,
+            isHistoryEnabled: isHistoryEnabled,
+            setHistoryEnabled: setHistoryEnabled,
+          )..loadHistory(),
         ),
       ],
       child: const MyApp(),
@@ -78,6 +104,7 @@ class MyApp extends StatelessWidget {
       ),
       routes: {
         '/bookmarks': (context) => const BookmarksScreen(),
+        '/history': (context) => const HistoryScreen(),
       },
       home: const HomeScreen(url: 'https://www.google.com'),
 
