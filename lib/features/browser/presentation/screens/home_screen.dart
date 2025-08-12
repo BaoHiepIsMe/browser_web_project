@@ -4,6 +4,10 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'package:browser_web_project/features/browser/presentation/widgets/acction_select.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/action_setting.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
+import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
+
 
 class HomeScreen extends StatefulWidget {
   final String url;
@@ -156,99 +160,102 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     // --- TOOLBAR ICONS ---
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.home),
-                          onPressed: () {
-                            const homeUrl = 'https://www.google.com';
-                            webViewController?.loadUrl(
-                              urlRequest: URLRequest(url: WebUri(homeUrl)),
-                            );
-                            setState(() {
-                              _textController.text = homeUrl;
-                            });
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.bookmarks),
-                          onPressed: () async {
-                            final title =
-                                await webViewController?.getTitle();
-                            final url =
-                                (await webViewController?.getUrl())?.toString();
-                            if (title != null && url != null) {
-                              Navigator.pushNamed(
-                                context,
-                                '/bookmarks',
-                                arguments: {
-                                  'title': title,
-                                  'url': url,
-                                },
-                              );
-                            }
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.replay),
-                          onPressed: () => webViewController?.reload(),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.arrow_back_ios),
-                          onPressed: () async {
-                            if (await webViewController?.canGoBack() ?? false) {
-                              webViewController?.goBack();
-                            }
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.arrow_forward_ios),
-                          onPressed: () async {
-                            if (await webViewController?.canGoForward() ??
-                                false) {
-                              webViewController?.goForward();
-                            }
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.more_horiz),
-                          onPressed: () async {
-                            final title =
-                                await webViewController?.getTitle();
-                            final url =
-                                (await webViewController?.getUrl()).toString();
-                            showOptions(context, title, url);
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.settings),
-                          onPressed: () {
-                            showOptionSetting(context);
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.grid_view),
-                          onPressed: () {},
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.download),
-                          onPressed: () {},
-                        ),
-                      ]
-                          .map((iconBtn) => Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 2),
-                                child: SizedBox(
-                                  width: 40,
-                                  height: 40,
-                                  child: iconBtn,
-                                ),
-                              ))
-                          .toList(),
-                    ),
-                  ],
-                ),
-              ),
+  mainAxisAlignment: MainAxisAlignment.spaceAround,
+  children: [
+    // Home
+    IconButton(
+      icon: const Icon(Icons.home),
+      onPressed: () {
+        const String homeUrl = 'https://www.google.com'; // Trang chủ mặc định
+        webViewController?.loadUrl(
+          urlRequest: URLRequest(url: WebUri(homeUrl)),
+        );
+        setState(() {
+          _textController.text = homeUrl;
+        });
+      },
+    ),
+    // Bookmarks
+    IconButton(
+      icon: const Icon(Icons.bookmarks),
+      onPressed: () async {
+        final title = await webViewController?.getTitle();
+        final url = (await webViewController?.getUrl())?.toString();
+        if (title != null && url != null) {
+          Navigator.pushNamed(
+            context,
+            '/bookmarks',
+            arguments: {
+              'title': title,
+              'url': url,
+            },
+          );
+        }
+      },
+    ),
+    // Reload
+    IconButton(
+      icon: const Icon(Icons.replay),
+      onPressed: () => webViewController?.reload(),
+    ),
+    // Back
+    IconButton(
+      icon: const Icon(Icons.arrow_back_ios),
+      onPressed: () async {
+        if (await webViewController?.canGoBack() ?? false) {
+          webViewController?.goBack();
+        }
+      },
+    ),
+    // Forward
+    IconButton(
+      icon: const Icon(Icons.arrow_forward_ios),
+      onPressed: () async {
+        if (await webViewController?.canGoForward() ?? false) {
+          webViewController?.goForward();
+        }
+      },
+    ),
+    // More options
+    IconButton(
+      icon: const Icon(Icons.more_horiz),
+      onPressed: () async {
+        final title = await webViewController?.getTitle();
+        final url = (await webViewController?.getUrl())?.toString();
+        showOptions(context, title, url);
+      },
+    ),
+    // Settings
+    IconButton(
+      icon: const Icon(Icons.settings),
+      onPressed: () {
+        showOptionSetting(context);
+      },
+    ),
+    // Grid View
+    IconButton(
+      icon: const Icon(Icons.grid_view),
+      onPressed: () {},
+    ),
+    // Download
+    IconButton(
+      icon: const Icon(Icons.download),
+      onPressed: () {},
+    ),
+  ]
+      .map(
+        (iconBtn) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: iconBtn,
+          ),
+        ),
+      )
+      .toList(),
+)
+
 
             // --- WEBVIEW ---
             Expanded(
@@ -263,11 +270,39 @@ class _HomeScreenState extends State<HomeScreen> {
                     onWebViewCreated: (controller) {
                       webViewController = controller;
                     },
-                    onLoadStop: (controller, url) {
+                    onLoadStop: (controller, url) async {
+                      final title = await controller.getTitle();
+                      final urlString = url.toString();
+                      
                       setState(() {
-                        _textController.text = url.toString();
+                        _textController.text = urlString;
                         progress = 100;
+                        currentTitle = title ?? '';
+                        currentUrl = urlString;
                       });
+                      
+                      // Add to history if title is available and history is enabled
+                      if (title != null && title.isNotEmpty) {
+                        // Check if history is enabled before adding
+                        final historyCubit = context.read<HistoryCubit>();
+                        final currentState = historyCubit.state;
+                        
+                        currentState.maybeWhen(
+                          loaded: (items, enabled) {
+                            if (enabled) {
+                              historyCubit.add(HistoryEntity(
+                                title: title,
+                                url: urlString,
+                                timestamp: DateTime.now(),
+                              ));
+                            }
+                          },
+                          orElse: () {
+                            // If state is not loaded yet, don't add to history
+                          },
+                        );
+                      }
+                      
                       _zoomWeb();
                     },
                     onProgressChanged: (controller, p) {
