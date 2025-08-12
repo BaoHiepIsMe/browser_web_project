@@ -28,7 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _textController.text = widget.url;
   }
-
+  //Gợi ý tìm kiếm
   Future<List<String>> fetchGoogleSuggestions(String query) async {
     final url = Uri.parse(
         'https://suggestqueries.google.com/complete/search?client=firefox&q=$query');
@@ -40,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return [];
     }
   }
-
+  //chạy theo url
   void _goToUrl() {
     String input = _textController.text.trim();
     String finalUrl;
