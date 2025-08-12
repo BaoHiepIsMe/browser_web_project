@@ -25,7 +25,7 @@ void showOptions(BuildContext context,String? title,String? url) {
         CupertinoActionSheetAction(
           onPressed: () {
             Navigator.pop(context);
-            // Xử lý View History
+            Navigator.pushNamed(context, '/history');
           },
           child: const Text("View History"),
         ),

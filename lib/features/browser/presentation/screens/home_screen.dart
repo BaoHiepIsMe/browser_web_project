@@ -4,6 +4,10 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'package:browser_web_project/features/browser/presentation/widgets/acction_select.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/action_setting.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
+import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
+
 
 class HomeScreen extends StatefulWidget {
   final String url;
@@ -22,6 +26,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<String> searchSuggestions = [];
   bool isTyping = false;
+
+  // Thêm 2 biến này để lưu tiêu đề và URL hiện tại
+  String currentTitle = '';
+  String currentUrl = '';
 
   @override
   void initState() {
@@ -81,6 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
                 child: Column(
                   children: [
+                    // Thanh tìm kiếm
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
@@ -91,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.lock, size: 18, color: Colors.grey),
+                              const Icon(Icons.lock, size: 18, color: Colors.grey),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: TextField(
@@ -119,8 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.arrow_forward_ios,
-                                    size: 18),
+                                icon: const Icon(Icons.arrow_forward_ios, size: 18),
                                 onPressed: _goToUrl,
                               ),
                             ],
@@ -154,14 +162,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 10),
 
-                    // --- TOOLBAR ICONS ---
+                    // Thanh toolbar
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         IconButton(
                           icon: const Icon(Icons.home),
                           onPressed: () {
-                            const homeUrl = 'https://www.google.com';
+                            const String homeUrl = 'https://www.google.com';
                             webViewController?.loadUrl(
                               urlRequest: URLRequest(url: WebUri(homeUrl)),
                             );
@@ -173,18 +181,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         IconButton(
                           icon: const Icon(Icons.bookmarks),
                           onPressed: () async {
-                            final title =
-                                await webViewController?.getTitle();
+                            final title = await webViewController?.getTitle();
                             final url =
                                 (await webViewController?.getUrl())?.toString();
                             if (title != null && url != null) {
                               Navigator.pushNamed(
                                 context,
                                 '/bookmarks',
-                                arguments: {
-                                  'title': title,
-                                  'url': url,
-                                },
+                                arguments: {'title': title, 'url': url},
                               );
                             }
                           },
@@ -204,8 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         IconButton(
                           icon: const Icon(Icons.arrow_forward_ios),
                           onPressed: () async {
-                            if (await webViewController?.canGoForward() ??
-                                false) {
+                            if (await webViewController?.canGoForward() ?? false) {
                               webViewController?.goForward();
                             }
                           },
@@ -213,10 +216,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         IconButton(
                           icon: const Icon(Icons.more_horiz),
                           onPressed: () async {
-                            final title =
-                                await webViewController?.getTitle();
+                            final title = await webViewController?.getTitle();
                             final url =
-                                (await webViewController?.getUrl()).toString();
+                                (await webViewController?.getUrl())?.toString();
                             showOptions(context, title, url);
                           },
                         ),
@@ -235,22 +237,20 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPressed: () {},
                         ),
                       ]
-                          .map((iconBtn) => Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 2),
-                                child: SizedBox(
-                                  width: 40,
-                                  height: 40,
-                                  child: iconBtn,
-                                ),
-                              ))
+                          .map(
+                            (iconBtn) => Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 2),
+                              child: SizedBox(width: 40, height: 40, child: iconBtn),
+                            ),
+                          )
                           .toList(),
                     ),
                   ],
                 ),
               ),
 
-            // --- WEBVIEW ---
+            // WebView
             Expanded(
               child: Stack(
                 children: [
@@ -263,11 +263,36 @@ class _HomeScreenState extends State<HomeScreen> {
                     onWebViewCreated: (controller) {
                       webViewController = controller;
                     },
-                    onLoadStop: (controller, url) {
+                    onLoadStop: (controller, url) async {
+                      final title = await controller.getTitle();
+                      final urlString = url.toString();
+
                       setState(() {
-                        _textController.text = url.toString();
+                        _textController.text = urlString;
                         progress = 100;
+                        currentTitle = title ?? '';
+                        currentUrl = urlString;
                       });
+
+                      // Thêm vào history nếu bật
+                      if (title != null && title.isNotEmpty) {
+                        final historyCubit = context.read<HistoryCubit>();
+                        final currentState = historyCubit.state;
+
+                        currentState.maybeWhen(
+                          loaded: (items, enabled) {
+                            if (enabled) {
+                              historyCubit.add(HistoryEntity(
+                                title: title,
+                                url: urlString,
+                                timestamp: DateTime.now(),
+                              ));
+                            }
+                          },
+                          orElse: () {},
+                        );
+                      }
+
                       _zoomWeb();
                     },
                     onProgressChanged: (controller, p) {
@@ -279,10 +304,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     LinearProgressIndicator(
                       value: progress / 100.0,
                       valueColor:
-                          AlwaysStoppedAnimation<Color>(Colors.blue),
+                          const AlwaysStoppedAnimation<Color>(Colors.blue),
                     ),
 
-                  // --- ZOOM BAR ---
+                  // Thanh zoom
                   if (!isFullScreen)
                     Positioned(
                       left: 1,
@@ -318,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                  // --- FULL SCREEN TOGGLE ---
+                  // Nút full screen
                   Positioned(
                     right: 10,
                     bottom: 100,
@@ -349,3 +374,4 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
+
