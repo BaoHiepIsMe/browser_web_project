@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:browser_web_project/features/browser/data/model/browser_model.dart';
 import 'package:browser_web_project/features/browser/data/datasource/browser_local_data_source.dart';

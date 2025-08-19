@@ -28,7 +28,7 @@ class HistoryScreen extends StatelessWidget {
                               .map(
                                 (item) => _buildHistoryItem(item, context),
                               )
-                              .toList(),
+                              ,
 
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),

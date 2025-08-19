@@ -68,8 +68,8 @@ void showOptions(BuildContext context,String? title,String? url) {
         onPressed: () {
           Navigator.pop(context);
         },
-        child: const Text("Cancel"),
         isDestructiveAction: false,
+        child: const Text("Cancel"),
       ),
     ),
   );

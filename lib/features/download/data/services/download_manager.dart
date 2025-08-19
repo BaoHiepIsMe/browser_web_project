@@ -1,0 +1,171 @@
+import 'package:flutter/material.dart';
+import 'package:browser_web_project/features/download/data/services/download_service.dart';
+import 'package:browser_web_project/features/download/domain/entities/download_entity.dart';
+import 'package:browser_web_project/features/download/presentation/widget/download_dialog.dart';
+import 'package:browser_web_project/features/download/presentation/cubits/download_cubit.dart';
+
+class DownloadManager {
+  final DownloadService _downloadService;
+  final DownloadCubit? _downloadCubit;
+  
+  DownloadManager(this._downloadService, {DownloadCubit? downloadCubit}) 
+      : _downloadCubit = downloadCubit;
+
+  /// Show download dialog and handle download process
+  Future<void> handleDownloadRequest({
+    required BuildContext context,
+    required String url,
+    String? fileName,
+  }) async {
+    // Extract filename from URL if not provided
+    final extractedFileName = fileName ?? _extractFileNameFromUrl(url);
+    
+    // Show download confirmation dialog
+    final result = await showDialog<DownloadEntity>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => DownloadDialog(
+        url: url,
+        fileName: extractedFileName,
+        onDownloadStart: (download) => _startDownload(download, context),
+      ),
+    );
+
+    if (result != null) {
+      // Download was started, show notification
+      debugPrint('Download started: ${result.fileName}');
+    }
+  }
+
+  /// Extract filename from URL
+  String _extractFileNameFromUrl(String url) {
+    try {
+      final uri = Uri.parse(url);
+      final pathSegments = uri.pathSegments;
+      if (pathSegments.isNotEmpty) {
+        final lastSegment = pathSegments.last;
+        if (lastSegment.contains('.')) {
+          return lastSegment;
+        }
+      }
+      
+      // If no filename found in path, try to get it from query parameters
+      final queryParams = uri.queryParameters;
+      if (queryParams.containsKey('filename')) {
+        return queryParams['filename']!;
+      }
+      
+      // Default filename
+      return 'download_${DateTime.now().millisecondsSinceEpoch}';
+    } catch (e) {
+      return 'download_${DateTime.now().millisecondsSinceEpoch}';
+    }
+  }
+
+  /// Start the actual download process
+  Future<void> _startDownload(DownloadEntity download, BuildContext context) async {
+    try {
+      // Add download to the cubit first (pending status)
+      if (_downloadCubit != null) {
+        await _downloadCubit!.addDownload(download);
+      }
+
+      final result = await _downloadService.downloadFile(
+        url: download.url,
+        fileName: download.fileName,
+        onProgress: (progress) {
+          debugPrint('Download progress: $progress%');
+          // Update progress in cubit
+          if (_downloadCubit != null) {
+            _downloadCubit!.updateProgress(download.id, progress);
+          }
+        },
+        onError: (error) {
+          debugPrint('Download error: $error');
+          // Update download status to failed
+          if (_downloadCubit != null) {
+            final failedDownload = download.copyWith(
+              status: DownloadStatus.failed,
+              errorMessage: error,
+            );
+            _downloadCubit!.updateDownload(failedDownload);
+          }
+        },
+      );
+      
+      if (result['success'] == true) {
+        debugPrint('Download completed: ${result['filePath']}');
+        
+        // Update download status to completed
+        if (_downloadCubit != null) {
+          final completedDownload = download.copyWith(
+            status: DownloadStatus.completed,
+            filePath: result['filePath'],
+            fileSize: result['fileSize'],
+            completedAt: DateTime.now(),
+            progress: 100,
+          );
+          await _downloadCubit!.updateDownload(completedDownload);
+        }
+      } else {
+        debugPrint('Download failed: ${result['error']}');
+        // Update download status to failed
+        if (_downloadCubit != null) {
+          final failedDownload = download.copyWith(
+            status: DownloadStatus.failed,
+            errorMessage: result['error'],
+          );
+          await _downloadCubit!.updateDownload(failedDownload);
+        }
+      }
+    } catch (e) {
+      debugPrint('Download failed: $e');
+      // Update download status to failed
+      if (_downloadCubit != null) {
+        final failedDownload = download.copyWith(
+          status: DownloadStatus.failed,
+          errorMessage: e.toString(),
+        );
+        await _downloadCubit!.updateDownload(failedDownload);
+      }
+    }
+  }
+
+  /// Check if URL is downloadable
+  bool isDownloadableUrl(String url) {
+    final downloadableExtensions = [
+      '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
+      '.zip', '.rar', '.7z', '.tar', '.gz',
+      '.mp3', '.mp4', '.avi', '.mkv', '.mov', '.wmv',
+      '.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg',
+      '.txt', '.rtf', '.csv', '.json', '.xml',
+      '.apk', '.ipa', '.exe', '.msi', '.dmg',
+    ];
+
+    final lowerUrl = url.toLowerCase();
+    return downloadableExtensions.any((ext) => lowerUrl.contains(ext)) ||
+           lowerUrl.contains('download') ||
+           lowerUrl.contains('attachment');
+  }
+
+  /// Get file size information for a URL
+  Future<String?> getFileSizeInfo(String url) async {
+    try {
+      final fileSize = await _downloadService.getFileSize(url);
+      if (fileSize != null) {
+        return _formatFileSize(fileSize);
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// Format file size in human readable format
+  String _formatFileSize(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+  }
+}

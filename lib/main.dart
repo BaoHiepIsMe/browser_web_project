@@ -26,9 +26,28 @@ import 'package:browser_web_project/features/history/domain/usecases/remove_hist
 import 'package:browser_web_project/features/history/domain/usecases/clear_history_usecase.dart';
 import 'package:browser_web_project/features/history/domain/usecases/is_history_enabled_usecase.dart';
 import 'package:browser_web_project/features/history/domain/usecases/set_history_enabled_usecase.dart';
+import 'package:browser_web_project/features/download/presentation/screens/download_screen.dart';
+import 'package:browser_web_project/features/download/di/download_dependency_injection.dart';
+import 'package:browser_web_project/features/download/presentation/cubits/download_cubit.dart';
+import 'package:browser_web_project/features/download/domain/usecases/get_downloads_usecase.dart';
+import 'package:browser_web_project/features/download/domain/usecases/add_download_usecase.dart';
+import 'package:browser_web_project/features/download/domain/usecases/update_download_usecase.dart';
+import 'package:browser_web_project/features/download/domain/usecases/remove_download_usecase.dart';
+import 'package:browser_web_project/features/download/domain/usecases/clear_downloads_usecase.dart';
+import 'package:browser_web_project/features/download/domain/usecases/pause_download_usecase.dart';
+import 'package:browser_web_project/features/download/domain/usecases/resume_download_usecase.dart';
+import 'package:browser_web_project/features/download/domain/usecases/cancel_download_usecase.dart';
 
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-void main() {
+  // Initialize download system
+  try {
+    await DownloadDependencyInjection.initialize();
+  } catch (e) {
+    debugPrint('Failed to initialize download system: $e');
+  }
+
   // Bookmark
   final localDataSource = BookmarkLocalDataSourceImpl();
   final bookmarkRepository = BookmarkRepositoryImpl(localDataSource);
@@ -54,6 +73,17 @@ void main() {
   final clearHistory = ClearHistoryUseCase(historyRepository);
   final isHistoryEnabled = IsHistoryEnabledUseCase(historyRepository);
   final setHistoryEnabled = SetHistoryEnabledUseCase(historyRepository);
+
+  // Download
+  final downloadRepository = DownloadDependencyInjection.downloadRepository;
+  final getDownloads = GetDownloadsUseCase(downloadRepository);
+  final addDownload = AddDownloadUseCase(downloadRepository);
+  final updateDownload = UpdateDownloadUseCase(downloadRepository);
+  final removeDownload = RemoveDownloadUseCase(downloadRepository);
+  final clearDownloads = ClearDownloadsUseCase(downloadRepository);
+  final pauseDownload = PauseDownloadUseCase(downloadRepository);
+  final resumeDownload = ResumeDownloadUseCase(downloadRepository);
+  final cancelDownload = CancelDownloadUseCase(downloadRepository);
 
   runApp(
     MultiBlocProvider(
@@ -84,6 +114,28 @@ void main() {
             setHistoryEnabled: setHistoryEnabled,
           )..loadHistory(),
         ),
+        BlocProvider<DownloadCubit>(
+          create: (_) {
+            final downloadCubit = DownloadCubit(
+              getDownloadsUseCase: getDownloads,
+              addDownloadUseCase: addDownload,
+              updateDownloadUseCase: updateDownload,
+              removeDownloadUseCase: removeDownload,
+              clearDownloadsUseCase: clearDownloads,
+              pauseDownloadUseCase: pauseDownload,
+              resumeDownloadUseCase: resumeDownload,
+              cancelDownloadUseCase: cancelDownload,
+            );
+            
+            // Connect the DownloadCubit to the DownloadManager
+            DownloadDependencyInjection.updateDownloadManagerWithCubit(downloadCubit);
+            
+            // Load downloads
+            downloadCubit.getDownloads();
+            
+            return downloadCubit;
+          },
+        ),
       ],
       child: const MyApp(),
     ),
@@ -105,9 +157,10 @@ class MyApp extends StatelessWidget {
       routes: {
         '/bookmarks': (context) => const BookmarksScreen(),
         '/history': (context) => const HistoryScreen(),
+        '/downloads':(context) => const DownloadScreen(),
       },
       home: const HomeScreen(url: 'https://www.google.com'),
-
+      
     );
-  }
+  } 
 }

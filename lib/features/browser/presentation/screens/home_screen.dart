@@ -7,6 +7,9 @@ import 'package:browser_web_project/features/browser/presentation/widgets/action
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
 import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
+import 'package:browser_web_project/features/download/di/download_dependency_injection.dart';
+import 'package:browser_web_project/features/download/integration/browser_download_integration.dart';
+
 
 
 class HomeScreen extends StatefulWidget {
@@ -35,6 +38,17 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _textController.text = widget.url;
+    
+    // Initialize download system
+    // _initializeDownloadSystem();
+  }
+
+  Future<void> _initializeDownloadSystem() async {
+    try {
+      await DownloadDependencyInjection.initialize();
+    } catch (e) {
+      debugPrint('Failed to initialize download system: $e');
+    }
   }
 
   Future<List<String>> fetchGoogleSuggestions(String query) async {
@@ -76,6 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
       source: "document.body.style.zoom = '$zoom'",
     );
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -234,7 +249,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         IconButton(
                           icon: const Icon(Icons.download),
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/downloads');
+                          },
                         ),
                       ]
                           .map(
@@ -260,8 +277,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       javaScriptEnabled: true,
                       supportZoom: true,
                     ),
-                    onWebViewCreated: (controller) {
+                    onWebViewCreated: (controller) async {
                       webViewController = controller;
+                      
+                      // Set up download handling
+                      try {
+                        await BrowserDownloadIntegration.setupDownloadHandling(controller);
+                      } catch (e) {
+                        debugPrint('Failed to setup download handling: $e');
+                      }
                     },
                     onLoadStop: (controller, url) async {
                       final title = await controller.getTitle();
@@ -297,6 +321,33 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                     onProgressChanged: (controller, p) {
                       setState(() => progress = p);
+                    },
+                    
+                    // Add download URL interception
+                    shouldOverrideUrlLoading: (controller, navigationAction) async {
+                      final url = navigationAction.request.url?.toString() ?? '';
+                      
+                      try {
+                        // Check if URL should be intercepted for download
+                        if (DownloadDependencyInjection.webViewInterceptor.shouldInterceptNavigation(url)) {
+                          final fileName = DownloadDependencyInjection.webViewInterceptor.getSuggestedFileName(url);
+                          
+                          // Handle download request
+                          await BrowserDownloadIntegration.handleDownloadWithContext(
+                            context,
+                            url,
+                            fileName,
+                          );
+                          
+                          // Prevent navigation to download URL
+                          return NavigationActionPolicy.CANCEL;
+                        }
+                      } catch (e) {
+                        debugPrint('Error handling download URL: $e');
+                      }
+                      
+                      // Allow normal navigation
+                      return NavigationActionPolicy.ALLOW;
                     },
                   ),
 
