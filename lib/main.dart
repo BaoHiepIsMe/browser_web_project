@@ -1,3 +1,4 @@
+import 'package:browser_web_project/features/container_tab/presentation/screens/tab.dart';
 import 'package:browser_web_project/features/homepage/data/datasource/homepage_data_source_impl.dart';
 import 'package:browser_web_project/features/homepage/data/repositories/set_homepage_repository_impl.dart';
 import 'package:browser_web_project/features/homepage/domain/usecase/delete_homepage_usecase.dart';
@@ -131,6 +132,7 @@ class MyApp extends StatelessWidget {
       routes: {
         '/bookmarks': (context) => const BookmarksScreen(),
         '/history': (context) => const HistoryScreen(),
+        '/tab':(context) => const TabContainer(),
       },
        home: BlocBuilder<HomepageCubit, HomepageState>(
         builder: (context, state) {
@@ -148,8 +150,6 @@ class MyApp extends StatelessWidget {
           );
         },
       ),
-
-
     );
   }
 }

@@ -27,7 +27,6 @@ class HomepageCubit extends Cubit<HomepageState> {
   }
 
   Future<void> saveHomepage(HomePageEntity url) async {
-    emit(const HomepageState.loading());
     try {
       await deleteHomepage();
       await setHomepage(url);

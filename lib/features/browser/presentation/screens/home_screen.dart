@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   InAppWebViewController? webViewController;
+  final TextEditingController _controller = TextEditingController();
+
   final TextEditingController _textController = TextEditingController();
   double zoomLevel = 1.0;
   bool isFullScreen = false;
@@ -32,6 +35,14 @@ class _HomeScreenState extends State<HomeScreen> {
   String currentTitle = '';
   String currentUrl = '';
 
+  StreamSubscription? _homepageSub;
+
+  @override
+  void dispose() {
+    _homepageSub?.cancel();  // Hủy lắng nghe
+    _textController.dispose(); // cũng nên dispose controller
+    super.dispose();
+  }
   @override
   void initState() {
     super.initState();
@@ -108,14 +119,22 @@ class _HomeScreenState extends State<HomeScreen> {
                                   Expanded(
                                     child: TextField(
                                       controller: _textController,
+                                      
                                       decoration: const InputDecoration(
                                         border: InputBorder.none,
                                         isDense: true,
                                       ),
+                                      onTap: () {
+                                        _textController.selection = TextSelection(
+                                        baseOffset: 0,
+                                        extentOffset: _textController.text.length,
+                                      );
+                                      },
                                       onChanged: (value) async {
                                         if (value.isNotEmpty) {
                                           final suggestions =
                                               await fetchGoogleSuggestions(value);
+                                          if(!mounted) return;
                                           setState(() {
                                             searchSuggestions = suggestions;
                                             isTyping = true;
@@ -151,7 +170,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               final homepageCubit = context.read<HomepageCubit>();
                               await homepageCubit.loadHomepage();
 
-                              homepageCubit.stream.listen((state) {
+                              _homepageSub = homepageCubit.stream.listen((state) {
+                                if(!mounted) return;
                                 state.maybeWhen(
                                   loaded: (url) {
                                     webViewController?.loadUrl(
@@ -219,8 +239,22 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             IconButton(
                               icon: const Icon(Icons.grid_view),
-                              onPressed: () {},
+                              onPressed: () async {
+                                final screenshot = await webViewController?.takeScreenshot();
+                                if (!mounted) return;
+
+                                Navigator.pushNamed(
+                                  context,
+                                  '/tab',
+                                  arguments: {
+                                    'thumbnail': screenshot,
+                                    'title': currentTitle,
+                                    'url': currentUrl,
+                                  },
+                                );
+                              },
                             ),
+
                             IconButton(
                               icon: const Icon(Icons.download),
                               onPressed: () {},
@@ -256,6 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           final title = await controller.getTitle();
                           final urlString = url.toString();
 
+                          if(!mounted)return;
                           setState(() {
                             _textController.text = urlString;
                             progress = 100;
@@ -359,6 +394,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
+             if (isTyping) 
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() => isTyping = false);
+                  },
+                  behavior: HitTestBehavior.translucent,
+                  child: Container(
+                    color: Colors.transparent),
+                ),
+              ),
             //Widget gợi ý tìm kiếm
             if (isTyping && searchSuggestions.isNotEmpty)
             Positioned(
@@ -369,9 +415,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 elevation: 4,
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
-                  height: 150,
+                  height: 300,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Colors.white.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: ListView.builder(
@@ -390,17 +436,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            if (isTyping) 
-              Positioned.fill(
-                child: GestureDetector(
-                  onTap: () {
-                    setState(() => isTyping = false);
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(color: Colors.transparent),
-                ),
-              ),
-
           ],
         ),
       ),
