@@ -6,9 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:browser_web_project/features/browser/presentation/widgets/acction_select.dart';
-
 import 'package:browser_web_project/features/settings/presentation/screens/action_setting.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
 import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
@@ -45,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _textController.text = widget.url;
   }
 
-  //Gợi ý tìm kiếm
+  // Gợi ý tìm kiếm
   Future<List<String>> fetchGoogleSuggestions(String query) async {
     try {
       final url = Uri.parse(
@@ -60,8 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return [];
   }
 
-
-  //chạy theo url
+  // Chạy theo url
   void _goToUrl() {
     String input = _textController.text.trim();
     String finalUrl;
@@ -97,12 +94,10 @@ class _HomeScreenState extends State<HomeScreen> {
         Widget imagePreview;
 
         if (imageSrc.startsWith("data:image")) {
-          // preview base64
           final base64Data = imageSrc.split(",").last;
           final bytes = base64Decode(base64Data);
           imagePreview = Image.memory(bytes, fit: BoxFit.cover);
         } else {
-          // preview từ url
           imagePreview = Image.network(imageSrc, fit: BoxFit.cover);
         }
 
@@ -134,12 +129,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Download image (use BrowserDownloadIntegration)
+  /// Download image
   Future<void> _downloadImage(String imageUrl) async {
     try {
-      // Request storage permission
       var status = await Permission.photos.status;
-
       if (status.isDenied) {
         status = await Permission.photos.request();
       }
@@ -159,18 +152,13 @@ class _HomeScreenState extends State<HomeScreen> {
             );
 
         if (result) {
-          print(result);
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text('Đang tải $fileName...')));
-        } else {
-          debugPrint("Tải ảnh bị hủy hoặc thất bại");
         }
       } else {
-        print(status.isGranted);
-        print(status.isDenied);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Quyền lưu trữ bị từ chối ')),
+          const SnackBar(content: Text('Quyền lưu trữ bị từ chối')),
         );
       }
     } catch (e) {
@@ -182,32 +170,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _copyImageUrl(String imageUrl) {
-    // TODO: integrate clipboard package
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Đã copy URL ảnh')));
-  }
-
-  Future<bool> requestStoragePermission() async {
-    if (Platform.isAndroid) {
-      if (await Permission.manageExternalStorage.isGranted ||
-          await Permission.storage.isGranted) {
-        return true;
-      }
-
-      // Android 11+ cần MANAGE_EXTERNAL_STORAGE
-      if (await Permission.manageExternalStorage.request().isGranted) {
-        return true;
-      }
-
-      // Android < 11
-      if (await Permission.storage.request().isGranted) {
-        return true;
-      }
-
-      return false;
-    }
-    return true; // iOS không cần
   }
 
   @override
@@ -215,316 +180,166 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Stack(
+        child: Column(
           children: [
-
-            Column(
-              children: [
-                if (!isFullScreen)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
-                    child: Column(
-                      children: [
-                        // Thanh tìm kiếm
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            color: Colors.grey[200],
-                          ),
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  const Icon(Icons.lock, size: 18, color: Colors.grey),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: TextField(
-                                      controller: _textController,
-                                      decoration: const InputDecoration(
-                                        border: InputBorder.none,
-                                        isDense: true,
-                                      ),
-                                      onChanged: (value) async {
-                                        if (value.isNotEmpty) {
-                                          final suggestions =
-                                              await fetchGoogleSuggestions(value);
-                                          setState(() {
-                                            searchSuggestions = suggestions;
-                                            isTyping = true;
-                                          });
-                                        } else {
-                                          setState(() {
-                                            searchSuggestions = [];
-                                            isTyping = false;
-                                          });
-                                        }
-                                      },
-                                      onSubmitted: (_) => _goToUrl(),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.arrow_forward_ios, size: 18),
-                                    onPressed: _goToUrl,
-                                  ),
-                                ],
+            /// Thanh tìm kiếm + toolbar
+            if (!isFullScreen)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+                child: Column(
+                  children: [
+                    // Search bar
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        color: Colors.grey[200],
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.lock, size: 18, color: Colors.grey),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: TextField(
+                              controller: _textController,
+                              decoration: const InputDecoration(
+                                border: InputBorder.none,
+                                isDense: true,
                               ),
-                            ],
+                              onChanged: (value) async {
+                                if (value.isNotEmpty) {
+                                  final suggestions =
+                                      await fetchGoogleSuggestions(value);
+                                  setState(() {
+                                    searchSuggestions = suggestions;
+                                    isTyping = true;
+                                  });
+                                } else {
+                                  setState(() {
+                                    searchSuggestions = [];
+                                    isTyping = false;
+                                  });
+                                }
+                              },
+                              onSubmitted: (_) => _goToUrl(),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
+                          IconButton(
+                            icon: const Icon(Icons.arrow_forward_ios, size: 18),
+                            onPressed: _goToUrl,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
 
-                        // Thanh toolbar
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.home),
-                              onPressed: () {
-                                const String homeUrl = 'https://www.google.com';
-                                webViewController?.loadUrl(
-                                  urlRequest: URLRequest(url: WebUri(homeUrl)),
-                                );
-                                setState(() {
-                                  _textController.text = homeUrl;
-                                });
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.bookmarks),
-                              onPressed: () async {
-                                final title = await webViewController?.getTitle();
-                                final url =
-                                    (await webViewController?.getUrl())?.toString();
-                                if (title != null && url != null) {
-                                  Navigator.pushNamed(
-                                    context,
-                                    '/bookmarks',
-                                    arguments: {'title': title, 'url': url},
-                                  );
-                                }
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.replay),
-                              onPressed: () => webViewController?.reload(),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.arrow_back_ios),
-                              onPressed: () async {
-                                if (await webViewController?.canGoBack() ?? false) {
-                                  webViewController?.goBack();
-                                }
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.arrow_forward_ios),
-                              onPressed: () async {
-                                if (await webViewController?.canGoForward() ?? false) {
-                                  webViewController?.goForward();
-                                }
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.more_horiz),
-                              onPressed: () async {
-                                final title = await webViewController?.getTitle();
-                                final url =
-                                    (await webViewController?.getUrl())?.toString();
-                                showOptions(context, title, url);
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.settings),
-                              onPressed: () {
-                                showOptionSetting(context);
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.grid_view),
-                              onPressed: () {},
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.download),
-                              onPressed: () {},
-                            ),
-                          ]
+                    // Toolbar
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children:
+                          [
+                                IconButton(
+                                  icon: const Icon(Icons.home),
+                                  onPressed: () {
+                                    const String homeUrl =
+                                        'https://www.google.com';
+                                    webViewController?.loadUrl(
+                                      urlRequest: URLRequest(
+                                        url: WebUri(homeUrl),
+                                      ),
+                                    );
+                                    setState(() {
+                                      _textController.text = homeUrl;
+                                    });
+                                  },
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.bookmarks),
+                                  onPressed: () async {
+                                    final title =
+                                        await webViewController?.getTitle();
+                                    final url =
+                                        (await webViewController?.getUrl())
+                                            ?.toString();
+                                    if (title != null && url != null) {
+                                      Navigator.pushNamed(
+                                        context,
+                                        '/bookmarks',
+                                        arguments: {'title': title, 'url': url},
+                                      );
+                                    }
+                                  },
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.replay),
+                                  onPressed: () => webViewController?.reload(),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.arrow_back_ios),
+                                  onPressed: () async {
+                                    if (await webViewController?.canGoBack() ??
+                                        false) {
+                                      webViewController?.goBack();
+                                    }
+                                  },
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.arrow_forward_ios),
+                                  onPressed: () async {
+                                    if (await webViewController
+                                            ?.canGoForward() ??
+                                        false) {
+                                      webViewController?.goForward();
+                                    }
+                                  },
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.more_horiz),
+                                  onPressed: () async {
+                                    final title =
+                                        await webViewController?.getTitle();
+                                    final url =
+                                        (await webViewController?.getUrl())
+                                            ?.toString();
+                                    showOptions(context, title, url);
+                                  },
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.settings),
+                                  onPressed: () {
+                                    showOptionSetting(context);
+                                  },
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.grid_view),
+                                  onPressed: () {},
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.download),
+                                  onPressed: () {
+                                    Navigator.pushNamed(context, '/downloads');
+                                  },
+                                ),
+                              ]
                               .map(
                                 (iconBtn) => Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 2),
-                                  child: SizedBox(width: 40, height: 40, child: iconBtn),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 2,
+                                  ),
+                                  child: SizedBox(
+                                    width: 40,
+                                    height: 40,
+                                    child: iconBtn,
+                                  ),
                                 ),
                               )
                               .toList(),
-                        ),
-                      ],
-
                     ),
-                  ),
-
-                // WebView
-                Expanded(
-                  child: Stack(
-                    children: [
-                      InAppWebView(
-                        initialUrlRequest: URLRequest(url: WebUri(widget.url)),
-                        initialSettings: InAppWebViewSettings(
-                          javaScriptEnabled: true,
-                          supportZoom: true,
-                        ),
-                        onWebViewCreated: (controller) {
-                          webViewController = controller;
-                        },
-                        onLoadStop: (controller, url) async {
-                          final title = await controller.getTitle();
-                          final urlString = url.toString();
-
-                          setState(() {
-                            _textController.text = urlString;
-                            progress = 100;
-                            currentTitle = title ?? '';
-                            currentUrl = urlString;
-                          });
-
-                          // Thêm vào history nếu bật
-                          if (title != null && title.isNotEmpty) {
-                            final historyCubit = context.read<HistoryCubit>();
-                            final currentState = historyCubit.state;
-
-                            currentState.maybeWhen(
-                              loaded: (items, enabled) {
-                                if (enabled) {
-                                  historyCubit.add(HistoryEntity(
-                                    title: title,
-                                    url: urlString,
-                                    timestamp: DateTime.now(),
-                                  ));
-                                }
-                              },
-                              orElse: () {},
-                            );
-                          }
-
-                          _zoomWeb();
-                        },
-                        onProgressChanged: (controller, p) {
-                          setState(() => progress = p);
-                        },
-                      ),
-
-                      if (progress < 100)
-                        LinearProgressIndicator(
-                          value: progress / 100.0,
-                          valueColor:
-                              const AlwaysStoppedAnimation<Color>(Colors.blue),
-                        ),
-
-                      // Thanh zoom
-                      if (!isFullScreen)
-                        Positioned(
-                          left: 1,
-                          right: 1,
-                          bottom: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.95),
-                              boxShadow: [
-                                BoxShadow(color: Colors.black12, blurRadius: 4),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.zoom_out),
-                                Expanded(
-                                  child: Slider(
-                                    value: zoomLevel,
-                                    min: 0.5,
-                                    max: 3.0,
-                                    activeColor: Colors.blue,
-                                    inactiveColor: Colors.blue,
-                                    onChanged: (val) {
-                                      setState(() => zoomLevel = val);
-                                      _zoomWeb();
-                                    },
-                                  ),
-                                ),
-                                const Icon(Icons.zoom_in),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                      // Nút full screen
-                      Positioned(
-                        right: 10,
-                        bottom: 100,
-                        child: SizedBox(
-                          width: 60,
-                          height: 60,
-                          child: FloatingActionButton(
-                            backgroundColor: Colors.white.withOpacity(0.9),
-                            shape: const CircleBorder(),
-                            onPressed: () =>
-                                setState(() => isFullScreen = !isFullScreen),
-                            child: Icon(
-                              isFullScreen
-                                  ? Icons.fullscreen_exit
-                                  : Icons.fullscreen,
-                              color: Colors.black87,
-                              size: 30,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            //Widget gợi ý tìm kiếm
-            if (isTyping && searchSuggestions.isNotEmpty)
-            Positioned(
-              top: 60, // vị trí ngay dưới thanh tìm kiếm
-              left: 10,
-              right: 10,
-              child: Material(
-                elevation: 4,
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  height: 150,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: ListView.builder(
-                    itemCount: searchSuggestions.length,
-                    itemBuilder: (context, index) {
-                      final suggestion = searchSuggestions[index];
-                      return ListTile(
-                        title: Text(suggestion),
-                        onTap: () {
-                          _textController.text = suggestion;
-                          _goToUrl();
-                        },
-                      );
-                    },
-                  ),
+                  ],
                 ),
               ),
-            ),
-            if (isTyping) 
-              Positioned.fill(
-                child: GestureDetector(
-                  onTap: () {
-                    setState(() => isTyping = false);
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(color: Colors.transparent),
-                ),
-              ),
-            // WebView
+
+            /// WebView + overlay
             Expanded(
               child: Stack(
                 children: [
@@ -537,8 +352,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     onWebViewCreated: (controller) async {
                       webViewController = controller;
-
-                      // Setup download handling
                       await BrowserDownloadIntegration.setupDownloadHandling(
                         controller,
                       );
@@ -554,10 +367,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         currentUrl = urlString;
                       });
 
-                      // Save to history if enabled
                       if (title != null && title.isNotEmpty) {
                         final historyCubit = context.read<HistoryCubit>();
                         final currentState = historyCubit.state;
+
                         currentState.maybeWhen(
                           loaded: (items, enabled) {
                             if (enabled) {
@@ -580,7 +393,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       setState(() => progress = p);
                     },
 
-                    /// Intercept download URLs
                     shouldOverrideUrlLoading: (
                       controller,
                       navigationAction,
@@ -608,7 +420,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       return NavigationActionPolicy.ALLOW;
                     },
 
-                    /// ContextMenu for long press image
                     contextMenu: ContextMenu(
                       settings: ContextMenuSettings(
                         hideDefaultSystemContextMenuItems: true,
@@ -620,8 +431,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 InAppWebViewHitTestResultType
                                     .SRC_IMAGE_ANCHOR_TYPE) {
                           final src = hitTestResult.extra ?? "";
-
-                          // 🔹 Dù base64 hay URL đều gọi dialog xác nhận
                           _showImageDownloadDialog(src);
                         }
                       },
@@ -631,7 +440,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   if (progress < 100)
                     LinearProgressIndicator(value: progress / 100),
 
-                  // Zoom bar
                   if (!isFullScreen)
                     Positioned(
                       left: 1,
@@ -666,7 +474,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                  // Full screen button
                   Positioned(
                     right: 10,
                     bottom: 100,
@@ -685,6 +492,17 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
+            /// Widget gợi ý tìm kiếm
+            if (isTyping && searchSuggestions.isNotEmpty)
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() => isTyping = false);
+                  },
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(color: Colors.transparent),
+                ),
+              ),
           ],
         ),
       ),
