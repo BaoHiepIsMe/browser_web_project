@@ -12,7 +12,7 @@ class DownloadManager {
       : _downloadCubit = downloadCubit;
 
   /// Show download dialog and handle download process
-  Future<void> handleDownloadRequest({
+  Future<bool> handleDownloadRequest({
     required BuildContext context,
     required String url,
     String? fileName,
@@ -34,7 +34,12 @@ class DownloadManager {
     if (result != null) {
       // Download was started, show notification
       debugPrint('Download started: ${result.fileName}');
-    }
+      return true;
+    } else {
+    
+    debugPrint('Download cancelled');
+    return false;
+  }
   }
 
   /// Extract filename from URL
@@ -67,17 +72,17 @@ class DownloadManager {
     try {
       // Add download to the cubit first (pending status)
       if (_downloadCubit != null) {
-        await _downloadCubit!.addDownload(download);
+        await _downloadCubit.addDownload(download);
       }
 
       final result = await _downloadService.downloadFile(
-        url: download.url,
+        source: download.url,
         fileName: download.fileName,
         onProgress: (progress) {
           debugPrint('Download progress: $progress%');
           // Update progress in cubit
           if (_downloadCubit != null) {
-            _downloadCubit!.updateProgress(download.id, progress);
+            _downloadCubit.updateProgress(download.id, progress);
           }
         },
         onError: (error) {
@@ -88,7 +93,7 @@ class DownloadManager {
               status: DownloadStatus.failed,
               errorMessage: error,
             );
-            _downloadCubit!.updateDownload(failedDownload);
+            _downloadCubit.updateDownload(failedDownload);
           }
         },
       );
@@ -105,7 +110,7 @@ class DownloadManager {
             completedAt: DateTime.now(),
             progress: 100,
           );
-          await _downloadCubit!.updateDownload(completedDownload);
+          await _downloadCubit.updateDownload(completedDownload);
         }
       } else {
         debugPrint('Download failed: ${result['error']}');
@@ -115,7 +120,7 @@ class DownloadManager {
             status: DownloadStatus.failed,
             errorMessage: result['error'],
           );
-          await _downloadCubit!.updateDownload(failedDownload);
+          await _downloadCubit.updateDownload(failedDownload);
         }
       }
     } catch (e) {
@@ -126,7 +131,7 @@ class DownloadManager {
           status: DownloadStatus.failed,
           errorMessage: e.toString(),
         );
-        await _downloadCubit!.updateDownload(failedDownload);
+        await _downloadCubit.updateDownload(failedDownload);
       }
     }
   }

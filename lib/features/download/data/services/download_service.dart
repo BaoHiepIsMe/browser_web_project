@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 
 class DownloadService {
   final Dio _dio = Dio();
@@ -10,34 +12,44 @@ class DownloadService {
 
   /// Request storage permission and return true if granted
   Future<bool> requestStoragePermission() async {
-    if (Platform.isAndroid) {
+  if (Platform.isAndroid) {
+    final androidInfo = await DeviceInfoPlugin().androidInfo;
+    final sdkInt = androidInfo.version.sdkInt;
+
+    if (sdkInt <= 29) {
+      // Android 10 trở xuống
       final status = await Permission.storage.request();
       return status.isGranted;
+    } else if (sdkInt >= 30 && sdkInt <= 32) {
+      // Android 11 - 12
+      final status = await Permission.manageExternalStorage.request();
+      return status.isGranted;
+    } else if (sdkInt >= 33) {
+      // Android 13 trở lên
+      // Nếu bạn chỉ tải ảnh
+      final status = await Permission.photos.request();
+      return status.isGranted;
+
+      // Nếu tải nhiều loại file (apk/pdf/zip...) thì đổi thành:
+      // final status = await Permission.manageExternalStorage.request();
+      // return status.isGranted;
     }
-    return true; // iOS doesn't need explicit storage permission
   }
+
+  // iOS: không cần xin quyền
+  return true;
+}
+
 
   /// Get the download directory path
   Future<String> getDownloadDirectory() async {
-    if (Platform.isAndroid) {
-      final directory = await getExternalStorageDirectory();
-      if (directory != null) {
-        final downloadDir = Directory('${directory.path}/Downloads');
-        if (!await downloadDir.exists()) {
-          await downloadDir.create(recursive: true);
-        }
-        return downloadDir.path;
-      }
-    } else if (Platform.isIOS) {
-      final directory = await getApplicationDocumentsDirectory();
-      final downloadDir = Directory('${directory.path}/Downloads');
-      if (!await downloadDir.exists()) {
-        await downloadDir.create(recursive: true);
-      }
-      return downloadDir.path;
+  if (Platform.isAndroid) {
+    final dir = Directory('/storage/emulated/0/Download');
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
     }
-    
-    // Fallback to app documents directory
+    return dir.path;
+  } else if (Platform.isIOS) {
     final directory = await getApplicationDocumentsDirectory();
     final downloadDir = Directory('${directory.path}/Downloads');
     if (!await downloadDir.exists()) {
@@ -45,6 +57,16 @@ class DownloadService {
     }
     return downloadDir.path;
   }
+
+  // fallback
+  final directory = await getApplicationDocumentsDirectory();
+  final downloadDir = Directory('${directory.path}/Downloads');
+  if (!await downloadDir.exists()) {
+    await downloadDir.create(recursive: true);
+  }
+  return downloadDir.path;
+}
+
 
   /// Generate a unique filename to avoid conflicts
   String generateFileName(String originalName, String url) {
@@ -60,32 +82,51 @@ class DownloadService {
 
   /// Download a file from URL and save it to the phone
   Future<Map<String, dynamic>> downloadFile({
-    required String url,
-    required String fileName,
-    required Function(int progress) onProgress,
-    required Function(String error) onError,
-  }) async {
-    try {
-      // Request permission first
-      final hasPermission = await requestStoragePermission();
-      if (!hasPermission) {
-        throw Exception('Storage permission denied');
-      }
+  required String source,
+  required String fileName,
+  required Function(int progress) onProgress,
+  required Function(String error) onError,
+}) async {
+  try {
+    // B1: xin quyền lưu
+    final hasPermission = await requestStoragePermission();
+    if (!hasPermission) {
+      throw Exception('Storage permission denied');
+    }
 
-      // Get download directory
-      final downloadDir = await getDownloadDirectory();
-      final uniqueFileName = generateFileName(fileName, url);
-      final filePath = '$downloadDir/$uniqueFileName';
+    // B2: xác định thư mục
+    final downloadDir = await getDownloadDirectory();
+    final uniqueFileName = generateFileName(fileName, source);
+    final filePath = '$downloadDir/$uniqueFileName';
+    final file = File(filePath);
 
-      // Create file
-      final file = File(filePath);
-      if (await file.exists()) {
-        await file.delete();
-      }
+    if (await file.exists()) {
+      await file.delete();
+    }
 
-      // Download file with progress tracking
+    // B3: nếu là Base64
+    if (source.startsWith('data:image')) {
+      // Tách header base64
+      final regex = RegExp(r'data:image\/[a-zA-Z]+;base64,');
+      final cleanedBase64 = source.replaceAll(regex, '');
+
+      // Giải mã base64
+      final bytes = base64Decode(cleanedBase64);
+
+      // Ghi ra file
+      await file.writeAsBytes(bytes);
+
+      return {
+        'success': true,
+        'filePath': filePath,
+        'fileName': uniqueFileName,
+        'fileSize': bytes.length,
+        'originalSource': 'base64',
+      };
+    } else {
+      // B4: Nếu là link URL thì dùng Dio như cũ
       await _dio.download(
-        url,
+        source,
         filePath,
         onReceiveProgress: (received, total) {
           if (total != -1) {
@@ -102,7 +143,6 @@ class DownloadService {
         ),
       );
 
-      // Verify file was downloaded
       if (await file.exists()) {
         final fileSize = await file.length();
         return {
@@ -110,19 +150,21 @@ class DownloadService {
           'filePath': filePath,
           'fileName': uniqueFileName,
           'fileSize': fileSize,
-          'originalUrl': url,
+          'originalSource': source,
         };
       } else {
         throw Exception('File download failed - file not found');
       }
-    } catch (e) {
-      onError(e.toString());
-      return {
-        'success': false,
-        'error': e.toString(),
-      };
     }
+  } catch (e) {
+    onError(e.toString());
+    return {
+      'success': false,
+      'error': e.toString(),
+    };
   }
+}
+
 
   /// Get file size from URL without downloading
   Future<int?> getFileSize(String url) async {

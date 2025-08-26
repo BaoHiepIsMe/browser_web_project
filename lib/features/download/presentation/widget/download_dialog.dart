@@ -93,8 +93,8 @@ class _DownloadDialogState extends State<DownloadDialog> {
       actions: [
         if (!_isDownloading) ...[
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.of(context).pop(null),
+            child: const Text('Cancel'),  
           ),
           ElevatedButton.icon(
             onPressed: _startDownload,
@@ -103,7 +103,7 @@ class _DownloadDialogState extends State<DownloadDialog> {
           ),
         ] else ...[
           TextButton(
-            onPressed: _errorMessage != null ? () => Navigator.of(context).pop() : null,
+            onPressed: _errorMessage != null ? () => Navigator.of(context).pop(null) : null,
             child: const Text('Close'),
           ),
         ],
@@ -137,7 +137,7 @@ class _DownloadDialogState extends State<DownloadDialog> {
       // Close the dialog after a short delay to show progress
       await Future.delayed(const Duration(milliseconds: 500));
       if (mounted) {
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(download);
       }
     } catch (e) {
       setState(() {

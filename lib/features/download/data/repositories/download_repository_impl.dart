@@ -106,7 +106,7 @@ class DownloadRepositoryImpl implements DownloadRepository {
 
     // Start actual download
     final result = await _downloadService.downloadFile(
-      url: url,
+      source: url,
       fileName: fileName,
       onProgress: (progress) {
         onProgress(progress);

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/download/presentation/widget/download_app_bar.dart';
-import 'package:browser_web_project/features/download/presentation/widget/download_item.dart';
 import 'package:browser_web_project/features/download/presentation/cubits/download_cubit.dart';
 import 'package:browser_web_project/features/download/presentation/cubits/download_state.dart';
 import 'package:browser_web_project/features/download/domain/entities/download_entity.dart';
@@ -69,60 +68,59 @@ class _DownloadScreenState extends State<DownloadScreen> {
       return _buildEmptyState('No downloads yet');
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: downloadEntities.length,
-      itemBuilder: (context, index) {
-        final download = downloadEntities[index];
-        return _buildDownloadItem(download);
-      },
-    );
+    return ListView.separated(
+  padding: const EdgeInsets.symmetric(vertical: 1),
+  itemCount: downloadEntities.length,
+  itemBuilder: (context, index) {
+    final download = downloadEntities[index];
+    return _buildDownloadItem(download);
+  },
+  separatorBuilder: (context, index) => const Divider(
+    color: Colors.grey, // gạch đen
+    thickness: 1,
+    height: 1,
+  ),
+);
+
   }
 
   Widget _buildDownloadItem(DownloadEntity download) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 1),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        dense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
         title: Text(
           download.fileName,
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
           ),
-          maxLines: 2,
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 4),
-            Text(
-              _formatFileSize(download.fileSize),
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[600],
-              ),
-            ),
+            // Text(
+            //   _formatFileSize(download.fileSize),
+            //   style: TextStyle(
+            //     fontSize: 12,
+            //     color: Colors.grey[600],
+            //   ),
+            // ),
             const SizedBox(height: 2),
-            Text(
-              _formatDate(download.createdAt),
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[500],
-              ),
-            ),
+            // Text(
+            //   _formatDate(download.createdAt),
+            //   style: TextStyle(
+            //     fontSize: 12,
+            //     color: Colors.grey[500],
+            //   ),
+            // ),
           ],
         ),
         trailing: Row(
@@ -174,12 +172,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
     }
     
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 1),
       child: Text(
         text,
         style: TextStyle(

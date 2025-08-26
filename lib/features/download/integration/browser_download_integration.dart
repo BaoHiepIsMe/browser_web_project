@@ -60,7 +60,7 @@ class BrowserDownloadIntegration {
   }
 
   /// Alternative method that takes BuildContext as parameter
-  static Future<void> handleDownloadWithContext(
+  static Future<bool> handleDownloadWithContext(
     BuildContext context,
     String url,
     String? fileName,
@@ -68,13 +68,23 @@ class BrowserDownloadIntegration {
     try {
       final downloadManager = DownloadDependencyInjection.downloadManager;
       
-      await downloadManager.handleDownloadRequest(
+      final result = await downloadManager.handleDownloadRequest(
         context: context,
         url: url,
         fileName: fileName,
       );
+      if(result){
+        return true;
+      } else {
+        return false;
+      }
     } catch (e) {
       debugPrint('Failed to handle download request: $e');
+      if (e.toString().contains("cancel")) {
+        return false; 
+      }
+      rethrow;
     }
+    
   }
 }

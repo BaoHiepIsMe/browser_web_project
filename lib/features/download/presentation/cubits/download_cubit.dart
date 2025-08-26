@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/download/domain/entities/download_entity.dart';
-import 'package:browser_web_project/features/download/domain/repositories/download_repository.dart';
 import 'package:browser_web_project/features/download/domain/usecases/add_download_usecase.dart';
 import 'package:browser_web_project/features/download/domain/usecases/get_downloads_usecase.dart';
 import 'package:browser_web_project/features/download/domain/usecases/update_download_usecase.dart';
