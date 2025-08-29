@@ -5,7 +5,12 @@ class ResumeDownloadUseCase {
 
   ResumeDownloadUseCase(this.repository);
 
-  Future<void> call(String id) async {
-    return await repository.resumeDownload(id);
+  Future<void> call(
+    String id,
+    Function(int progress) onProgress,
+    Function(int filesize) onFileSize,
+    Function(int downloadedBytes) onDownloadedBytes
+  ) async {
+    return await repository.resumeDownload(id, onProgress, onFileSize, onDownloadedBytes);
   }
 }

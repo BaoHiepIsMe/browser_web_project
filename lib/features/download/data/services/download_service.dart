@@ -1,55 +1,66 @@
-import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 
+
+
 class DownloadService {
+
+  static final DownloadService _instance = DownloadService._internal();
+  factory DownloadService() => _instance;
+  DownloadService._internal();
+
+  
+
+  final Map<String, CancelToken> _cancelTokens = {};
   final Dio _dio = Dio();
   final Uuid _uuid = Uuid();
 
-  /// Request storage permission and return true if granted
+  final Map<String, int> _pausedBytes = {}; // lưu số bytes đã tải khi pause
+  final Map<String, String> _filePath = {};
+
+  /// Request storage permission
   Future<bool> requestStoragePermission() async {
-  if (Platform.isAndroid) {
-    final androidInfo = await DeviceInfoPlugin().androidInfo;
-    final sdkInt = androidInfo.version.sdkInt;
+    if (Platform.isAndroid) {
+      final androidInfo = await DeviceInfoPlugin().androidInfo;
+      final sdkInt = androidInfo.version.sdkInt;
 
-    if (sdkInt <= 29) {
-      // Android 10 trở xuống
-      final status = await Permission.storage.request();
-      return status.isGranted;
-    } else if (sdkInt >= 30 && sdkInt <= 32) {
-      // Android 11 - 12
-      final status = await Permission.manageExternalStorage.request();
-      return status.isGranted;
-    } else if (sdkInt >= 33) {
-      // Android 13 trở lên
-      // Nếu bạn chỉ tải ảnh
-      final status = await Permission.photos.request();
-      return status.isGranted;
-
-      // Nếu tải nhiều loại file (apk/pdf/zip...) thì đổi thành:
-      // final status = await Permission.manageExternalStorage.request();
-      // return status.isGranted;
+      if (sdkInt <= 29) {
+        final status = await Permission.storage.request();
+        return status.isGranted;
+      } else if (sdkInt >= 30 && sdkInt <= 32) {
+        final status = await Permission.manageExternalStorage.request();
+        return status.isGranted;
+      } else if (sdkInt >= 33) {
+        final status = await Permission.manageExternalStorage.request();
+        return status.isGranted;
+      }
     }
+    return true;
   }
-
-  // iOS: không cần xin quyền
-  return true;
-}
-
 
   /// Get the download directory path
   Future<String> getDownloadDirectory() async {
-  if (Platform.isAndroid) {
-    final dir = Directory('/storage/emulated/0/Download');
-    if (!await dir.exists()) {
-      await dir.create(recursive: true);
+    if (Platform.isAndroid) {
+      final dir = Directory('/storage/emulated/0/Download');
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
+      }
+      return dir.path;
+    } else if (Platform.isIOS) {
+      final directory = await getApplicationDocumentsDirectory();
+      final downloadDir = Directory('${directory.path}/Downloads');
+      if (!await downloadDir.exists()) {
+        await downloadDir.create(recursive: true);
+      }
+      return downloadDir.path;
     }
-    return dir.path;
-  } else if (Platform.isIOS) {
+
     final directory = await getApplicationDocumentsDirectory();
     final downloadDir = Directory('${directory.path}/Downloads');
     if (!await downloadDir.exists()) {
@@ -58,115 +69,181 @@ class DownloadService {
     return downloadDir.path;
   }
 
-  // fallback
-  final directory = await getApplicationDocumentsDirectory();
-  final downloadDir = Directory('${directory.path}/Downloads');
-  if (!await downloadDir.exists()) {
-    await downloadDir.create(recursive: true);
-  }
-  return downloadDir.path;
-}
-
-
-  /// Generate a unique filename to avoid conflicts
+  /// Generate unique filename
   String generateFileName(String originalName, String url) {
-    final extension = originalName.contains('.') 
-        ? '.${originalName.split('.').last}' 
-        : '';
-    final baseName = originalName.contains('.') 
-        ? originalName.substring(0, originalName.lastIndexOf('.'))
-        : originalName;
-    
+    final extension =
+        originalName.contains('.') ? '.${originalName.split('.').last}' : '';
+    final baseName =
+        originalName.contains('.')
+            ? originalName.substring(0, originalName.lastIndexOf('.'))
+            : originalName;
+
     return '${baseName}_${_uuid.v4().substring(0, 8)}$extension';
   }
 
-  /// Download a file from URL and save it to the phone
+  /// Start or resume download
   Future<Map<String, dynamic>> downloadFile({
   required String source,
   required String fileName,
-  required Function(int progress) onProgress,
+  required String downloadId,
+  required Function(int progress, int received, int total) onProgress,
+  required Function(int fileSize) onFileSize,
+  required Function(int downloadedBytes) onDownloadedBytes,
   required Function(String error) onError,
 }) async {
+  final completer = Completer<Map<String, dynamic>>();
+
   try {
-    // B1: xin quyền lưu
     final hasPermission = await requestStoragePermission();
     if (!hasPermission) {
       throw Exception('Storage permission denied');
     }
 
-    // B2: xác định thư mục
-    final downloadDir = await getDownloadDirectory();
-    final uniqueFileName = generateFileName(fileName, source);
-    final filePath = '$downloadDir/$uniqueFileName';
-    final file = File(filePath);
-
-    if (await file.exists()) {
-      await file.delete();
-    }
-
-    // B3: nếu là Base64
-    if (source.startsWith('data:image')) {
-      // Tách header base64
-      final regex = RegExp(r'data:image\/[a-zA-Z]+;base64,');
-      final cleanedBase64 = source.replaceAll(regex, '');
-
-      // Giải mã base64
-      final bytes = base64Decode(cleanedBase64);
-
-      // Ghi ra file
-      await file.writeAsBytes(bytes);
-
-      return {
-        'success': true,
-        'filePath': filePath,
-        'fileName': uniqueFileName,
-        'fileSize': bytes.length,
-        'originalSource': 'base64',
-      };
-    } else {
-      // B4: Nếu là link URL thì dùng Dio như cũ
-      await _dio.download(
+    // 1. Giải quyết redirect / link gián tiếp
+    String finalUrl = source;
+    try {
+      final headResponse = await _dio.head(
         source,
-        filePath,
-        onReceiveProgress: (received, total) {
-          if (total != -1) {
-            final progress = ((received / total) * 100).round();
-            onProgress(progress);
-          }
-        },
-        options: Options(
-          responseType: ResponseType.bytes,
-          followRedirects: true,
-          validateStatus: (status) {
-            return status != null && status < 500;
-          },
-        ),
+        options: Options(followRedirects: false, validateStatus: (s) => s! < 400),
       );
 
-      if (await file.exists()) {
-        final fileSize = await file.length();
-        return {
+      if (headResponse.statusCode == 301 || headResponse.statusCode == 302) {
+        finalUrl = headResponse.headers.value('location') ?? source;
+      }
+    } catch (e) {
+      // Nếu không lấy được redirect, dùng URL gốc
+      finalUrl = source;
+    }
+
+    final downloadDir = await getDownloadDirectory();
+    final uniqueFileName = generateFileName(fileName, finalUrl);
+    final filePath = _filePath[downloadId] ?? '$downloadDir/$uniqueFileName';
+    _filePath[downloadId] = filePath;
+    final file = File(filePath);
+
+    int downloadedBytes = 0;
+    if (await file.exists()) {
+      downloadedBytes = await file.length();
+    }
+
+    final cancelToken = CancelToken();
+    _cancelTokens[downloadId] = cancelToken;
+
+    final response = await _dio.get<ResponseBody>(
+      finalUrl,
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: downloadedBytes > 0 ? {"Range": "bytes=$downloadedBytes-"} : {},
+      ),
+      cancelToken: cancelToken,
+    );
+
+    final totalBytes = int.tryParse(
+          response.headers.value(HttpHeaders.contentLengthHeader) ?? ''
+        ) ?? 0;
+    final realTotal = totalBytes + downloadedBytes;
+
+    final raf = file.openSync(mode: FileMode.append);
+    int received = downloadedBytes;
+    onDownloadedBytes(downloadedBytes);
+
+    response.data!.stream.listen(
+      (chunk) {
+        raf.writeFromSync(chunk);
+        received += chunk.length;
+
+        onDownloadedBytes(received);
+        if (realTotal > 0) {
+          final progress = ((received / realTotal) * 100).round();
+          onProgress(progress, received, realTotal);
+          onFileSize(realTotal);
+        } else {
+          onProgress(-1, received, realTotal);
+          onFileSize(realTotal);
+        }
+      },
+      onDone: () async {
+        await raf.close();
+        completer.complete({
           'success': true,
           'filePath': filePath,
           'fileName': uniqueFileName,
-          'fileSize': fileSize,
-          'originalSource': source,
-        };
-      } else {
-        throw Exception('File download failed - file not found');
-      }
-    }
+          'originalSource': finalUrl,
+        });
+      },
+      onError: (e) async {
+        await raf.close();
+        if (e is DioException && CancelToken.isCancel(e)) {
+          _pausedBytes[downloadId] = received;
+          completer.complete({'success': false, 'paused': true});
+        } else {
+          onError(e.toString());
+          completer.complete({'success': false, 'error': e.toString()});
+        }
+      },
+      cancelOnError: true,
+    );
+
+    return await completer.future;
   } catch (e) {
     onError(e.toString());
-    return {
-      'success': false,
-      'error': e.toString(),
-    };
+    return {'success': false, 'error': e.toString()};
   }
 }
 
 
-  /// Get file size from URL without downloading
+
+
+  /// Pause download
+  
+Future<void> pauseDownload(String downloadId) async {
+  debugPrint("Pause called - id: $downloadId, token: ${_cancelTokens[downloadId]}");
+
+  if (_cancelTokens.containsKey(downloadId)) {
+    _cancelTokens[downloadId]?.cancel("Paused");
+    _cancelTokens.remove(downloadId);
+
+    // ✅ Lưu lại trạng thái paused bytes
+    final file = File(_filePath[downloadId]!);
+    if (await file.exists()) {
+      final pausedBytes = await file.length();
+      _pausedBytes[downloadId] = pausedBytes;
+      debugPrint("Download $downloadId paused at $pausedBytes bytes");
+    }
+
+    // ✅ Emit trạng thái paused ra ngoài Cubit/UI
+    // Ví dụ nếu bạn dùng callback hoặc Cubit:
+    // onPaused?.call(downloadId, _pausedBytes[downloadId] ?? 0);
+  }
+}
+
+
+  /// Cancel download (xóa file luôn)
+  /// Cancel download
+/// [deleteFile] = true nếu muốn xóa file đang download
+Future<void> cancelDownload(String downloadId, {bool deleteFile = true}) async {
+  // 1. Hủy request đang chạy
+  if (_cancelTokens.containsKey(downloadId)) {
+    _cancelTokens[downloadId]?.cancel("Canceled");
+    _cancelTokens.remove(downloadId);
+    debugPrint("Download $downloadId canceled (request stopped)");
+  }
+
+  // 2. Xóa thông tin paused bytes
+  _pausedBytes.remove(downloadId);
+
+  // 3. Xóa file nếu cần
+  if (deleteFile && _filePath.containsKey(downloadId)) {
+    final file = File(_filePath[downloadId]!);
+    if (await file.exists()) {
+      await file.delete();
+      debugPrint("Download $downloadId canceled (file deleted)");
+    }
+    _filePath.remove(downloadId);
+  }
+}
+
+
   Future<int?> getFileSize(String url) async {
     try {
       final response = await _dio.head(url);
@@ -178,10 +255,5 @@ class DownloadService {
     } catch (e) {
       return null;
     }
-  }
-
-  /// Cancel ongoing download
-  void cancelDownload() {
-    _dio.close();
   }
 }

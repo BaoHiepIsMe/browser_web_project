@@ -20,9 +20,9 @@ class DownloadError extends DownloadState {
   const DownloadError(this.message);
 }
 
-class DownloadProgress extends DownloadState {
-  final String downloadId;
-  final int progress;
+// class DownloadProgress extends DownloadState {
+//   final String downloadId;
+//   final int progress;
   
-  const DownloadProgress(this.downloadId, this.progress);
-}
+//   const DownloadProgress(this.downloadId, this.progress);
+// }

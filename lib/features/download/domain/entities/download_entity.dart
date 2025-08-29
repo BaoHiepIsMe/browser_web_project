@@ -13,6 +13,7 @@ class DownloadEntity {
   final String url;
   final String filePath;
   final int fileSize;
+  final int downloadedBytes;
   final DownloadStatus status;
   final DateTime createdAt;
   final DateTime? completedAt;
@@ -25,6 +26,7 @@ class DownloadEntity {
     required this.url,
     required this.filePath,
     required this.fileSize,
+    this.downloadedBytes = 0,
     required this.status,
     required this.createdAt,
     this.completedAt,
@@ -38,6 +40,7 @@ class DownloadEntity {
     String? url,
     String? filePath,
     int? fileSize,
+    int? downloadedBytes,
     DownloadStatus? status,
     DateTime? createdAt,
     DateTime? completedAt,
@@ -50,6 +53,7 @@ class DownloadEntity {
       url: url ?? this.url,
       filePath: filePath ?? this.filePath,
       fileSize: fileSize ?? this.fileSize,
+      downloadedBytes: downloadedBytes ?? this.downloadedBytes,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       completedAt: completedAt ?? this.completedAt,

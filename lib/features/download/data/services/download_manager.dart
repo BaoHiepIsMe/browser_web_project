@@ -78,11 +78,31 @@ class DownloadManager {
       final result = await _downloadService.downloadFile(
         source: download.url,
         fileName: download.fileName,
-        onProgress: (progress) {
+        downloadId: download.id,
+        onProgress: (progress,received,total) {
+          final receivedMB = (received / (1024 * 1024)).toStringAsFixed(2);
+          final totalMB = (total / (1024 * 1024)).toStringAsFixed(2);
+          debugPrint("Downloading: $progress% ($receivedMB MB / $totalMB MB)");
           debugPrint('Download progress: $progress%');
           // Update progress in cubit
           if (_downloadCubit != null) {
             _downloadCubit.updateProgress(download.id, progress);
+          }
+        },
+        onFileSize: (fileSize) {
+          final sizeMB = (fileSize / (1024 * 1024)).toStringAsFixed(2);
+          debugPrint("File size: $sizeMB MB");
+          // Update file size in cubit
+          if (_downloadCubit != null) {
+            _downloadCubit.updateFileSize(download.id, fileSize);
+          }
+        },
+        onDownloadedBytes: (downloadedBytes) {
+          final downloadedMB = (downloadedBytes / (1024 * 1024)).toStringAsFixed(2);
+          debugPrint("Downloaded: $downloadedMB MB");
+          // Update downloaded bytes in cubit
+          if (_downloadCubit != null) {
+            _downloadCubit.updateDownloadedBytes(download.id, downloadedBytes);
           }
         },
         onError: (error) {
@@ -111,6 +131,16 @@ class DownloadManager {
             progress: 100,
           );
           await _downloadCubit.updateDownload(completedDownload);
+        }
+      } else if (result['paused'] == true){
+        debugPrint('Download paused: ${download.id}');
+        // Update download status to paused
+        if (_downloadCubit != null) {
+          final pausedDownload = download.copyWith(
+            status: DownloadStatus.paused,
+            errorMessage: 'paused',
+          );
+          await _downloadCubit.updateDownload(pausedDownload);
         }
       } else {
         debugPrint('Download failed: ${result['error']}');
