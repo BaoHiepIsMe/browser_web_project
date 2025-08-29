@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:browser_web_project/features/browser/presentation/function_inweb/add_history.dart';
+import 'package:browser_web_project/features/container_tab/domain/entities/tab_entity.dart';
+import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
@@ -13,15 +17,15 @@ import 'package:browser_web_project/features/history/domain/entities/history_ent
 
 class HomeScreen extends StatefulWidget {
   final String url;
+  final int id_current =1;
 
-  const HomeScreen({super.key, required this.url});
+  const HomeScreen({super.key, required this.url,});
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   InAppWebViewController? webViewController;
-  final TextEditingController _controller = TextEditingController();
 
   final TextEditingController _textController = TextEditingController();
   double zoomLevel = 1.0;
@@ -36,6 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String currentUrl = '';
 
   StreamSubscription? _homepageSub;
+  
+  int id = 1;
 
   @override
   void dispose() {
@@ -240,20 +246,25 @@ class _HomeScreenState extends State<HomeScreen> {
                             IconButton(
                               icon: const Icon(Icons.grid_view),
                               onPressed: () async {
-                                final screenshot = await webViewController?.takeScreenshot();
+                                final title = await webViewController?.getTitle();
+                                final url =
+                                    (await webViewController?.getUrl())?.toString();                                
+                                final screenshot = await webViewController?.takeScreenshot() as Uint8List;
                                 if (!mounted) return;
+                                const int id = 1;
 
-                                Navigator.pushNamed(
-                                  context,
-                                  '/tab',
-                                  arguments: {
-                                    'thumbnail': screenshot,
-                                    'title': currentTitle,
-                                    'url': currentUrl,
-                                  },
+                                 context.read<TabCubit>().addOrUpdateTab(
+                                  id, // id hiện tại (ví dụ: 1)
+                                  thumbnail: screenshot ?? Uint8List(0),
+                                  url: url??"",
+                                  title: title ?? "",
                                 );
+
+                                // mở màn hình tab
+                                Navigator.pushNamed(context, '/tab');
                               },
                             ),
+
 
                             IconButton(
                               icon: const Icon(Icons.download),
@@ -297,26 +308,17 @@ class _HomeScreenState extends State<HomeScreen> {
                             currentTitle = title ?? '';
                             currentUrl = urlString;
                           });
-
+                         
                           // Thêm vào history nếu bật
-                          if (title != null && title.isNotEmpty) {
-                            final historyCubit = context.read<HistoryCubit>();
-                            final currentState = historyCubit.state;
-
-                            currentState.maybeWhen(
-                              loaded: (items, enabled) {
-                                if (enabled) {
-                                  historyCubit.add(HistoryEntity(
-                                    title: title,
-                                    url: urlString,
-                                    timestamp: DateTime.now(),
-                                  ));
-                                }
-                              },
-                              orElse: () {},
-                            );
-                          }
-
+                          final screenshot = await webViewController?.takeScreenshot() as Uint8List;
+                          //final id = 1;
+                          addHistory(context, currentTitle, currentTitle);
+                           context.read<TabCubit>().addOrUpdateTab(
+                            id, // id hiện tại (ví dụ: 1)
+                            thumbnail: screenshot,
+                            url: urlString,
+                            title: title ?? "",
+                          );
                           _zoomWeb();
                         },
                         onProgressChanged: (controller, p) {

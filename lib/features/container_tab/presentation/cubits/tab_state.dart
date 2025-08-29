@@ -1,23 +1,10 @@
+part of 'tab_cubit.dart';
 
-import 'package:browser_web_project/features/container_tab/domain/entities/tab_entity.dart';
-
-abstract class TabState {}
-
-class TabInitial extends TabState {}
-
-class TabLoaded extends TabState {
-  final List<TabEntity> tabs;
-  final int gridCount;
-
-  TabLoaded({required this.tabs, required this.gridCount});
-
-  TabLoaded copyWith({
-    List<TabEntity>? tabs,
-    int? gridCount,
-  }) {
-    return TabLoaded(
-      tabs: tabs ?? this.tabs,
-      gridCount: gridCount ?? this.gridCount,
-    );
-  }
+@freezed
+class TabState with _$TabState {
+  const factory TabState.initial() = _Initial;
+  const factory TabState.loading() = _Loading;
+  const factory TabState.success(List<TabEntity> tabs) = _Success;
+  const factory TabState.failure(String message) = _Failure;
+  const factory TabState.setGrid(int grid) = _SetGrid; 
 }

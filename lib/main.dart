@@ -1,3 +1,12 @@
+import 'package:browser_web_project/features/container_tab/data/datasource/tab_datasource_impl.dart';
+import 'package:browser_web_project/features/container_tab/data/repositories/tab_repository_impl.dart';
+import 'package:browser_web_project/features/container_tab/domain/usecases/add_tab_usecase.dart';
+import 'package:browser_web_project/features/container_tab/domain/usecases/close_all_tab_usecase.dart';
+import 'package:browser_web_project/features/container_tab/domain/usecases/close_tab_usecase.dart';
+import 'package:browser_web_project/features/container_tab/domain/usecases/get_tab_usecase.dart';
+import 'package:browser_web_project/features/container_tab/domain/usecases/toggle_lock.dart';
+import 'package:browser_web_project/features/container_tab/domain/usecases/update_tab_current_usecase.dart';
+import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/container_tab/presentation/screens/tab.dart';
 import 'package:browser_web_project/features/homepage/data/datasource/homepage_data_source_impl.dart';
 import 'package:browser_web_project/features/homepage/data/repositories/set_homepage_repository_impl.dart';
@@ -73,6 +82,15 @@ void main() {
   final deleteHomepage = DeleteHomepageUsecase(homepageRepository);
   final getHomepage = GetHomepageUsecase(homepageRepository);
   
+  //Tabs
+  final tabLocalDataSource = TabLocalDatasource();
+  final tabRepository = TabRepositoryImpl(tabLocalDataSource);
+  final addTab = AddTab(tabRepository);
+  final closeTab = CloseTab(tabRepository);
+  final closeAllTab = CloseAllTabs(tabRepository);
+  final getTabs = GetTabs(tabRepository);
+  final toggleLock = ToggleLock(tabRepository);
+  final updateTabCurrent = UpdateTabCurrentUsecase(tabRepository);
 
 
 
@@ -110,6 +128,16 @@ void main() {
             setHomepage: setHomepage, 
             deleteHomepage: deleteHomepage, 
             getHomepage: getHomepage)..loadHomepage()
+          ),
+          BlocProvider<TabCubit>(
+            create: (_) => TabCubit(
+              addTabUsecase:addTab,
+              closeTabUsecase:closeTab,
+              closeAllTabsUsecase:closeAllTab,
+              getTabsUsecase: getTabs,
+              toggleLockUsecase: toggleLock,
+              updateTabCurrentUsecase: updateTabCurrent,
+            )..loadTabs(),
           ),
       ],
       child: const MyApp(),

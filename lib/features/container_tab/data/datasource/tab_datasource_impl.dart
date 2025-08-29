@@ -1,31 +1,86 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:browser_web_project/features/container_tab/data/datasource/tab_datasource.dart';
-import 'package:browser_web_project/features/container_tab/data/model/tab_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../model/tab_model.dart';
 
-class TabDatasourceImpl implements TabDatasource{
-  static const _key = "tab";
+class TabLocalDatasource implements TabDatasource{
+  static const String keyTabs = "tabs_key";
+
   @override
-  Future<void> addTab() async {
+  Future<List<TabModel>> getAllTabs() async {
     final prefs = await SharedPreferences.getInstance();
-    
+    final jsonString = prefs.getString(keyTabs);
+
+    if (jsonString == null) return [];
+
+    final List<dynamic> jsonList = json.decode(jsonString);
+    return jsonList.map((e) => TabModel.fromJson(e)).toList();
   }
 
   @override
-  Future<void> closeAllTab() {
-    // TODO: implement closeAllTab
-    throw UnimplementedError();
+  Future<void> _saveTabs(List<TabModel> tabs) async {
+    final prefs = await SharedPreferences.getInstance();
+    final jsonList = tabs.map((e) => e.toJson()).toList();
+    await prefs.setString(keyTabs, json.encode(jsonList));
   }
 
   @override
-  Future<void> closeTab(int id) {
-    // TODO: implement closeTab
-    throw UnimplementedError();
+  Future<void> addTab(TabModel tab) async {
+    final tabs = await getAllTabs();
+    tabs.add(tab);
+    await _saveTabs(tabs);
   }
 
   @override
-  Future<List<TabModel>> getAllTab() {
-    // TODO: implement getAllTab
-    throw UnimplementedError();
+  Future<void> closeTab(int id) async {
+    final tabs = await getAllTabs();
+    tabs.removeWhere((t) => t.id == id);
+    await _saveTabs(tabs);
+  }
+
+  @override
+  Future<void> closeAllTabs() async {
+    await _saveTabs([]);
+  }
+
+  @override
+  Future<void> toggleLock(int id) async {
+    final tabs = await getAllTabs();
+    final index = tabs.indexWhere((t) => t.id == id);
+    if (index != -1) {
+      final current = tabs[index];
+      tabs[index] = TabModel(
+        id: current.id,
+        thumbnail: current.thumbnail,
+        url: current.url,
+        title: current.title,
+        isLocked: !current.isLocked,
+      );
+      await _saveTabs(tabs);
+    }
   }
   
+     @override
+  Future<void> updateTabCurrent(
+      int id, {
+      required Uint8List thumbnail,
+      required String url,
+      required String title,
+    }) async {
+    final tabs = await getAllTabs();
+    final index = tabs.indexWhere((t) => t.id == id);
+    if (index != -1) {
+      final current = tabs[index];
+      tabs[index] = TabModel(
+        id: current.id,
+        thumbnail: thumbnail,
+        url: url,
+        title: title,
+        isLocked: current.isLocked, // giữ nguyên
+      );
+      await _saveTabs(tabs);
+    }
+  }
+
 }

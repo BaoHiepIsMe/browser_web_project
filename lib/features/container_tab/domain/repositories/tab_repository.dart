@@ -1,12 +1,16 @@
+import 'dart:typed_data';
+
 import '../entities/tab_entity.dart';
 
 abstract class TabRepository {
-  List<TabEntity> getTabs();
-  void addTab(TabEntity tab);
-  void closeTab(int id);
-  void closeAll();
-  void toggleLock(int id);
-
-  int getGridCount();
-  void setGridCount(int count);
-}
+  Future<void> addTab(TabEntity tab);
+  Future<void> closeTab(int id);
+  Future<void> toggleLock(int id);
+  Future<void> closeAllTabs();
+  Future<List<TabEntity>> getTabs();
+  Future<void> updateTabCurrent(int id, {
+        required Uint8List thumbnail,
+        required String url,
+        required String title,
+     });
+    }
