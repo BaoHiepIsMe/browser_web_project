@@ -111,7 +111,7 @@ class HistoryScreen extends StatelessWidget {
           Switch(
             value: enabled,
             onChanged: (value) => context.read<HistoryCubit>().toggleEnable(value),
-            activeColor: Colors.green,
+            activeThumbColor: Colors.green,
           ),
         ],
       ),

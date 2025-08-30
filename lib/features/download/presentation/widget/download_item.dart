@@ -174,7 +174,7 @@ class DownloadItem extends StatelessWidget {
     if (bytes <= 0) return "0 B";
     const suffixes = ["B", "KB", "MB", "GB", "TB"];
     int i = (Math.log(bytes) / Math.log(1024)).floor();
-    return ((bytes / Math.pow(1024, i)).toStringAsFixed(2)) + ' ' + suffixes[i];
+    return '${(bytes / Math.pow(1024, i)).toStringAsFixed(2)} ${suffixes[i]}';
   }
 
   String _formatDate(DateTime date) {

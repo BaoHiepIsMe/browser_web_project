@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -99,27 +100,43 @@ class DownloadService {
       throw Exception('Storage permission denied');
     }
 
-    // 1. Giải quyết redirect / link gián tiếp
+    final downloadDir = await getDownloadDirectory();
+    final uniqueFileName = generateFileName(fileName, source);
+    final filePath = _filePath[downloadId] ?? '$downloadDir/$uniqueFileName';
+    _filePath[downloadId] = filePath;
+    final file = File(filePath);
+
+    if (source.startsWith('data:')) {
+      // Xử lý Base64
+      final base64Data = source.split(',').last;
+      final bytes = base64Decode(base64Data);
+      await file.writeAsBytes(bytes);
+      onProgress(100, bytes.length, bytes.length);
+      onFileSize(bytes.length);
+      onDownloadedBytes(bytes.length);
+
+      completer.complete({
+        'success': true,
+        'filePath': filePath,
+        'fileName': uniqueFileName,
+        'originalSource': source,
+      });
+      return completer.future;
+    }
+
+    // === Xử lý URL như hiện tại ===
     String finalUrl = source;
     try {
       final headResponse = await _dio.head(
         source,
         options: Options(followRedirects: false, validateStatus: (s) => s! < 400),
       );
-
       if (headResponse.statusCode == 301 || headResponse.statusCode == 302) {
         finalUrl = headResponse.headers.value('location') ?? source;
       }
     } catch (e) {
-      // Nếu không lấy được redirect, dùng URL gốc
       finalUrl = source;
     }
-
-    final downloadDir = await getDownloadDirectory();
-    final uniqueFileName = generateFileName(fileName, finalUrl);
-    final filePath = _filePath[downloadId] ?? '$downloadDir/$uniqueFileName';
-    _filePath[downloadId] = filePath;
-    final file = File(filePath);
 
     int downloadedBytes = 0;
     if (await file.exists()) {
@@ -151,7 +168,6 @@ class DownloadService {
       (chunk) {
         raf.writeFromSync(chunk);
         received += chunk.length;
-
         onDownloadedBytes(received);
         if (realTotal > 0) {
           final progress = ((received / realTotal) * 100).round();
@@ -185,11 +201,13 @@ class DownloadService {
     );
 
     return await completer.future;
+
   } catch (e) {
     onError(e.toString());
     return {'success': false, 'error': e.toString()};
   }
 }
+
 
 
 
