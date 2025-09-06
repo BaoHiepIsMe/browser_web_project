@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'package:browser_web_project/features/browser/presentation/widgets/acction_select.dart';
 import 'package:browser_web_project/features/settings/presentation/screens/action_setting.dart';
@@ -11,7 +13,6 @@ import 'package:browser_web_project/features/history/presentation/cubits/history
 import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
 import 'package:browser_web_project/features/download/di/download_dependency_injection.dart';
 import 'package:browser_web_project/features/download/integration/browser_download_integration.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class HomeScreen extends StatefulWidget {
   final String url;
@@ -174,6 +175,126 @@ class _HomeScreenState extends State<HomeScreen> {
     ).showSnackBar(const SnackBar(content: Text('Đã copy URL ảnh')));
   }
 
+  Future<void> _logContentType(String url) async {
+  try {
+    // Use Dio for better request handling
+    final dio = Dio();
+    
+    try {
+      final response = await dio.head(
+        url,
+        options: Options(
+          followRedirects: true,
+          validateStatus: (status) => status! < 400,
+          headers: {
+            'Accept': '*/*',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+          },
+        ),
+      );
+
+      final contentType = response.headers.value('content-type');
+      final disposition = response.headers.value('content-disposition');
+
+      debugPrint("👉 Content-Type: $contentType");
+      debugPrint("👉 Content-Disposition: $disposition");
+
+      if (disposition != null) {
+        // Try standard filename
+        final filenameRegex = RegExp(r'filename="?([^"]+)"?');
+        final match = filenameRegex.firstMatch(disposition);
+        if (match != null && match.group(1) != null) {
+          String filename = match.group(1)!;
+          
+          // Remove quotes if present
+          if (filename.startsWith('"') && filename.endsWith('"')) {
+            filename = filename.substring(1, filename.length - 1);
+          }
+          
+          debugPrint("👉 Filename from Content-Disposition: $filename");
+          
+          // Try to decode in case it's URL encoded
+          try {
+            final decodedFilename = Uri.decodeComponent(filename);
+            if (decodedFilename != filename) {
+              debugPrint("👉 URL-decoded filename: $decodedFilename");
+            }
+          } catch (e) {
+            // Decoding failed, probably not URL encoded
+          }
+        }
+        
+        // Try extended filename (RFC 5987)
+        final filenameStarRegex = RegExp(r"filename\*=([^']+)'([^']*)'([^;]+)");
+        final matchStar = filenameStarRegex.firstMatch(disposition);
+        if (matchStar != null && matchStar.group(3) != null) {
+          final charset = matchStar.group(1)?.toLowerCase();
+          final encodedValue = matchStar.group(3)!;
+          
+          debugPrint("👉 Extended filename (RFC 5987) with charset $charset: $encodedValue");
+          
+          try {
+            final decodedFilename = Uri.decodeComponent(encodedValue);
+            debugPrint("👉 Decoded extended filename: $decodedFilename");
+          } catch (e) {
+            debugPrint("❌ Error decoding extended filename: $e");
+          }
+        }
+        
+        // Check for attachment vs inline
+        if (disposition.toLowerCase().contains('attachment')) {
+          debugPrint("👉 Disposition type: attachment (suggests downloadable content)");
+        } else if (disposition.toLowerCase().contains('inline')) {
+          debugPrint("👉 Disposition type: inline (suggests viewable content)");
+        }
+      }
+      
+      // Log all headers for debugging
+      debugPrint("👉 All response headers:");
+      response.headers.forEach((name, values) {
+        debugPrint("    $name: $values");
+      });
+    } catch (headError) {
+      debugPrint("❌ HEAD request failed: $headError");
+      
+      // Try with a GET request if HEAD fails
+      try {
+        final getResponse = await dio.get(
+          url,
+          options: Options(
+            responseType: ResponseType.stream,
+            followRedirects: true,
+            validateStatus: (status) => status! < 400,
+            headers: {
+              'Range': 'bytes=0-1', // Just get the first byte
+            },
+          ),
+        );
+        
+        // Cancel the download immediately
+        getResponse.data?.stream.listen(null).cancel();
+        
+        final contentType = getResponse.headers.value('content-type');
+        final disposition = getResponse.headers.value('content-disposition');
+        
+        debugPrint("👉 Content-Type (GET): $contentType");
+        debugPrint("👉 Content-Disposition (GET): $disposition");
+        
+        // Log all headers from GET request
+        debugPrint("👉 All GET response headers:");
+        getResponse.headers.forEach((name, values) {
+          debugPrint("    $name: $values");
+        });
+      } catch (getError) {
+        debugPrint("❌ GET request also failed: $getError");
+      }
+    }
+  } catch (e) {
+    debugPrint("❌ Error getting Content-Type: $e");
+  }
+}
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -235,104 +356,99 @@ class _HomeScreenState extends State<HomeScreen> {
                     // Toolbar
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children:
-                          [
-                                IconButton(
-                                  icon: const Icon(Icons.home),
-                                  onPressed: () {
-                                    const String homeUrl =
-                                        'https://www.google.com';
-                                    webViewController?.loadUrl(
-                                      urlRequest: URLRequest(
-                                        url: WebUri(homeUrl),
-                                      ),
-                                    );
-                                    setState(() {
-                                      _textController.text = homeUrl;
-                                    });
-                                  },
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.bookmarks),
-                                  onPressed: () async {
-                                    final title =
-                                        await webViewController?.getTitle();
-                                    final url =
-                                        (await webViewController?.getUrl())
-                                            ?.toString();
-                                    if (title != null && url != null) {
-                                      Navigator.pushNamed(
-                                        context,
-                                        '/bookmarks',
-                                        arguments: {'title': title, 'url': url},
-                                      );
-                                    }
-                                  },
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.replay),
-                                  onPressed: () => webViewController?.reload(),
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.arrow_back_ios),
-                                  onPressed: () async {
-                                    if (await webViewController?.canGoBack() ??
-                                        false) {
-                                      webViewController?.goBack();
-                                    }
-                                  },
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.arrow_forward_ios),
-                                  onPressed: () async {
-                                    if (await webViewController
-                                            ?.canGoForward() ??
-                                        false) {
-                                      webViewController?.goForward();
-                                    }
-                                  },
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.more_horiz),
-                                  onPressed: () async {
-                                    final title =
-                                        await webViewController?.getTitle();
-                                    final url =
-                                        (await webViewController?.getUrl())
-                                            ?.toString();
-                                    showOptions(context, title, url);
-                                  },
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.settings),
-                                  onPressed: () {
-                                    showOptionSetting(context);
-                                  },
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.grid_view),
-                                  onPressed: () {},
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.download),
-                                  onPressed: () {
-                                    Navigator.pushNamed(context, '/downloads');
-                                  },
-                                ),
-                              ]
-                              .map(
-                                (iconBtn) => Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 2,
-                                  ),
-                                  child: SizedBox(
-                                    width: 40,
-                                    height: 40,
-                                    child: iconBtn,
-                                  ),
-                                ),
-                              )
-                              .toList(),
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.home),
+                          onPressed: () {
+                            const String homeUrl = 'https://www.google.com';
+                            webViewController?.loadUrl(
+                              urlRequest: URLRequest(
+                                url: WebUri(homeUrl),
+                              ),
+                            );
+                            setState(() {
+                              _textController.text = homeUrl;
+                            });
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.bookmarks),
+                          onPressed: () async {
+                            final title =
+                                await webViewController?.getTitle();
+                            final url =
+                                (await webViewController?.getUrl())
+                                    ?.toString();
+                            if (title != null && url != null) {
+                              Navigator.pushNamed(
+                                context,
+                                '/bookmarks',
+                                arguments: {'title': title, 'url': url},
+                              );
+                            }
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.replay),
+                          onPressed: () => webViewController?.reload(),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.arrow_back_ios),
+                          onPressed: () async {
+                            if (await webViewController?.canGoBack() ?? false) {
+                              webViewController?.goBack();
+                            }
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.arrow_forward_ios),
+                          onPressed: () async {
+                            if (await webViewController?.canGoForward() ??
+                                false) {
+                              webViewController?.goForward();
+                            }
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.more_horiz),
+                          onPressed: () async {
+                            final title =
+                                await webViewController?.getTitle();
+                            final url =
+                                (await webViewController?.getUrl())
+                                    ?.toString();
+                            showOptions(context, title, url);
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.settings),
+                          onPressed: () {
+                            showOptionSetting(context);
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.grid_view),
+                          onPressed: () {},
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.download),
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/downloads');
+                          },
+                        ),
+                      ]
+                          .map(
+                            (iconBtn) => Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 2),
+                              child: SizedBox(
+                                width: 40,
+                                height: 40,
+                                child: iconBtn,
+                              ),
+                            ),
+                          )
+                          .toList(),
                     ),
                   ],
                 ),
@@ -392,24 +508,60 @@ class _HomeScreenState extends State<HomeScreen> {
                       setState(() => progress = p);
                     },
 
-                    shouldOverrideUrlLoading: (
-                      controller,
-                      navigationAction,
-                    ) async {
+                    shouldOverrideUrlLoading:
+                        (controller, navigationAction) async {
                       final url =
                           navigationAction.request.url?.toString() ?? '';
                       try {
                         if (DownloadDependencyInjection.webViewInterceptor
                             .shouldInterceptNavigation(url)) {
-                          final fileName = DownloadDependencyInjection
-                              .webViewInterceptor
-                              .getSuggestedFileName(url);
-
-                          await BrowserDownloadIntegration.handleDownloadWithContext(
-                            context,
-                            url,
-                            fileName,
-                          );
+                          // First, log content type and disposition for debugging
+                          await _logContentType(url);
+                          
+                          // Try to get filename from Content-Disposition
+                          String? fileName;
+                          
+                          try {
+                            // First attempt: Use the enhanced Content-Disposition method
+                            fileName = await DownloadDependencyInjection
+                                .webViewInterceptor
+                                .getFilenameFromContentDisposition(url);
+                            
+                            if (fileName != null) {
+                              debugPrint("Using filename from Content-Disposition: $fileName");
+                            } else {
+                              // Second attempt: Try to get filename from URL
+                              fileName = DownloadDependencyInjection.webViewInterceptor
+                                  .getSuggestedFileName(url);
+                              
+                              if (fileName != null) {
+                                debugPrint("Using filename from URL: $fileName");
+                              } else {
+                                // Last resort: Generate a default filename
+                                fileName = "download_${DateTime.now().millisecondsSinceEpoch}";
+                                debugPrint("Using generated filename: $fileName");
+                              }
+                            }
+                            
+                            // Initiate the download with the determined filename
+                            await BrowserDownloadIntegration
+                                .handleDownloadWithContext(
+                              context,
+                              url,
+                              fileName,
+                            );
+                          } catch (filenameError) {
+                            debugPrint("Error getting filename: $filenameError");
+                            
+                            // Fallback to using a generic filename if all else fails
+                            final fallbackName = "download_${DateTime.now().millisecondsSinceEpoch}";
+                            await BrowserDownloadIntegration
+                                .handleDownloadWithContext(
+                              context,
+                              url,
+                              fallbackName,
+                            );
+                          }
 
                           return NavigationActionPolicy.CANCEL;
                         }
@@ -482,7 +634,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       onPressed:
                           () => setState(() => isFullScreen = !isFullScreen),
                       child: Icon(
-                        isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                        isFullScreen
+                            ? Icons.fullscreen_exit
+                            : Icons.fullscreen,
                         color: Colors.black87,
                       ),
                     ),

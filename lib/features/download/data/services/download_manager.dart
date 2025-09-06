@@ -3,6 +3,7 @@ import 'package:browser_web_project/features/download/data/services/download_ser
 import 'package:browser_web_project/features/download/domain/entities/download_entity.dart';
 import 'package:browser_web_project/features/download/presentation/widget/download_dialog.dart';
 import 'package:browser_web_project/features/download/presentation/cubits/download_cubit.dart';
+import 'dart:convert'; // Import for UTF-8 decoding
 
 class DownloadManager {
   final DownloadService _downloadService;
@@ -50,19 +51,47 @@ class DownloadManager {
       if (pathSegments.isNotEmpty) {
         final lastSegment = pathSegments.last;
         if (lastSegment.contains('.')) {
-          return lastSegment;
+          // Decode the URL-encoded filename
+          try {
+            return Uri.decodeComponent(lastSegment);
+          } catch (e) {
+            debugPrint('Failed to URI decode filename from path: $e');
+            try {
+              // Try to decode as UTF-8
+              final bytes = lastSegment.codeUnits;
+              return utf8.decode(bytes, allowMalformed: true);
+            } catch (e) {
+              debugPrint('Failed to UTF-8 decode filename from path: $e');
+              return lastSegment;
+            }
+          }
         }
       }
       
       // If no filename found in path, try to get it from query parameters
       final queryParams = uri.queryParameters;
       if (queryParams.containsKey('filename')) {
-        return queryParams['filename']!;
+        final rawFilename = queryParams['filename']!;
+        // Decode the URL-encoded filename
+        try {
+          return Uri.decodeComponent(rawFilename);
+        } catch (e) {
+          debugPrint('Failed to URI decode filename from query: $e');
+          try {
+            // Try to decode as UTF-8
+            final bytes = rawFilename.codeUnits;
+            return utf8.decode(bytes, allowMalformed: true);
+          } catch (e) {
+            debugPrint('Failed to UTF-8 decode filename from query: $e');
+            return rawFilename;
+          }
+        }
       }
       
       // Default filename
       return 'download_${DateTime.now().millisecondsSinceEpoch}';
     } catch (e) {
+      debugPrint('Error extracting filename from URL: $e');
       return 'download_${DateTime.now().millisecondsSinceEpoch}';
     }
   }

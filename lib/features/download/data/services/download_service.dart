@@ -72,14 +72,36 @@ class DownloadService {
 
   /// Generate unique filename
   String generateFileName(String originalName, String url) {
-    final extension =
-        originalName.contains('.') ? '.${originalName.split('.').last}' : '';
-    final baseName =
-        originalName.contains('.')
-            ? originalName.substring(0, originalName.lastIndexOf('.'))
-            : originalName;
+    try {
+      // Try to decode the filename if it's URL encoded
+      String decodedName = originalName;
+      try {
+        decodedName = Uri.decodeComponent(originalName);
+      } catch (e) {
+        debugPrint('Failed to URI decode filename: $e');
+        try {
+          // Try to decode as UTF-8
+          final bytes = originalName.codeUnits;
+          decodedName = utf8.decode(bytes, allowMalformed: true);
+        } catch (e) {
+          debugPrint('Failed to UTF-8 decode filename: $e');
+          // Keep original name if decoding fails
+        }
+      }
+      
+      final extension =
+          decodedName.contains('.') ? '.${decodedName.split('.').last}' : '';
+      final baseName =
+          decodedName.contains('.')
+              ? decodedName.substring(0, decodedName.lastIndexOf('.'))
+              : decodedName;
 
-    return '${baseName}_${_uuid.v4().substring(0, 8)}$extension';
+      return '${baseName}_${_uuid.v4().substring(0, 8)}$extension';
+    } catch (e) {
+      debugPrint('Error generating filename: $e');
+      // Fallback to a simple name with UUID
+      return 'download_${_uuid.v4().substring(0, 8)}';
+    }
   }
 
   /// Start or resume download
