@@ -160,7 +160,6 @@ class MyApp extends StatelessWidget {
         '/downloads':(context) => const DownloadScreen(),
       },
       home: const HomeScreen(url: 'https://www.google.com'),
-      
     );
   } 
 }
