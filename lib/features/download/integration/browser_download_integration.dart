@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:browser_web_project/features/download/di/download_dependency_injection.dart';
+import 'dart:convert'; // Import for UTF-8 decoding
 
 class BrowserDownloadIntegration {
   static Future<void> setupDownloadHandling(InAppWebViewController controller) async {
@@ -41,11 +42,31 @@ class BrowserDownloadIntegration {
       // Get the download manager
       final downloadManager = DownloadDependencyInjection.downloadManager;
       
+      // Decode UTF-8 filename if needed
+      String? decodedFileName = fileName;
+      if (decodedFileName != null) {
+        try {
+          // First try to decode as URI component (percent encoding)
+          decodedFileName = Uri.decodeComponent(decodedFileName);
+        } catch (e) {
+          debugPrint('Failed to URI decode filename: $e');
+          // If URI decoding fails, try UTF-8 decoding
+          try {
+            // Try to decode as UTF-8
+            final bytes = decodedFileName!.codeUnits;
+            decodedFileName = utf8.decode(bytes, allowMalformed: true);
+          } catch (e) {
+            debugPrint('Failed to UTF-8 decode filename: $e');
+            // Keep original filename if both decodings fail
+          }
+        }
+      }
+      
       // Show download dialog
       await downloadManager.handleDownloadRequest(
         context: _getCurrentContext(),
         url: url,
-        fileName: fileName,
+        fileName: decodedFileName,
       );
     } catch (e) {
       debugPrint('Failed to handle download request: $e');
@@ -67,11 +88,43 @@ class BrowserDownloadIntegration {
   ) async {
     try {
       final downloadManager = DownloadDependencyInjection.downloadManager;
+      final interceptor = DownloadDependencyInjection.webViewInterceptor;
+      
+      // Try to get filename from Content-Disposition header if not provided
+      String? finalFileName = fileName;
+      if (finalFileName == null || finalFileName.isEmpty) {
+        // First try to get from Content-Disposition
+        finalFileName = await interceptor.getFilenameFromContentDisposition(url);
+        
+        // If still null, use the suggested filename from URL
+        if (finalFileName == null) {
+          finalFileName = interceptor.getSuggestedFileName(url);
+        }
+      }
+      
+      // Decode UTF-8 filename if needed
+      if (finalFileName != null) {
+        try {
+          // First try to decode as URI component (percent encoding)
+          finalFileName = Uri.decodeComponent(finalFileName);
+        } catch (e) {
+          debugPrint('Failed to URI decode filename: $e');
+          // If URI decoding fails, try UTF-8 decoding
+          try {
+            // Try to decode as UTF-8
+            final bytes = finalFileName!.codeUnits;
+            finalFileName = utf8.decode(bytes, allowMalformed: true);
+          } catch (e) {
+            debugPrint('Failed to UTF-8 decode filename: $e');
+            // Keep original filename if both decodings fail
+          }
+        }
+      }
       
       final result = await downloadManager.handleDownloadRequest(
         context: context,
         url: url,
-        fileName: fileName,
+        fileName: finalFileName,
       );
       if(result){
         return true;
