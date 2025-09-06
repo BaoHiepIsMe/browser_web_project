@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
@@ -144,18 +145,28 @@ class _HomeScreenState extends State<HomeScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            IconButton(
-                              icon: const Icon(Icons.home),
-                              onPressed: () {
-                                const String homeUrl = 'https://www.google.com';
-                                webViewController?.loadUrl(
-                                  urlRequest: URLRequest(url: WebUri(homeUrl)),
+                           IconButton(
+                            icon: const Icon(Icons.home),
+                            onPressed: () async {
+                              final homepageCubit = context.read<HomepageCubit>();
+                              await homepageCubit.loadHomepage();
+
+                              homepageCubit.stream.listen((state) {
+                                state.maybeWhen(
+                                  loaded: (url) {
+                                    webViewController?.loadUrl(
+                                      urlRequest: URLRequest(url: WebUri(url)),
+                                    );
+                                    setState(() {
+                                      _textController.text = url;
+                                    });
+                                  },
+                                  orElse: () {},
                                 );
-                                setState(() {
-                                  _textController.text = homeUrl;
-                                });
-                              },
-                            ),
+                              });
+                            },
+                          ),
+
                             IconButton(
                               icon: const Icon(Icons.bookmarks),
                               onPressed: () async {
