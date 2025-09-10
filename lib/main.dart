@@ -1,23 +1,34 @@
+import 'package:browser_web_project/features/homepage/data/datasource/homepage_data_source_impl.dart';
+import 'package:browser_web_project/features/homepage/data/repositories/set_homepage_repository_impl.dart';
+import 'package:browser_web_project/features/homepage/domain/usecase/delete_homepage_usecase.dart';
+import 'package:browser_web_project/features/homepage/domain/usecase/get_homepage_usecase.dart';
+import 'package:browser_web_project/features/homepage/domain/usecase/set_homepage_usecase.dart';
+import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
+import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:browser_web_project/features/bookmark/presentation/cubits/bookmark_cubit.dart';
 import 'package:browser_web_project/features/browser/presentation/cubits/browser_cubit.dart';
 import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
 import 'package:browser_web_project/features/browser/presentation/screens/home_screen.dart';
 import 'package:browser_web_project/features/bookmark/presentation/screens/bookmarks_screen.dart';
 import 'package:browser_web_project/features/history/presentation/screens/history_screen.dart';
+
 import 'package:browser_web_project/features/bookmark/data/datasource/bookmark_local_data_source.dart';
 import 'package:browser_web_project/features/bookmark/data/repositories/bookmark_repository_impl.dart';
 import 'package:browser_web_project/features/bookmark/domain/usecases/add_bookmark_usecase.dart';
 import 'package:browser_web_project/features/bookmark/domain/usecases/remove_bookmark_usecase.dart';
 import 'package:browser_web_project/features/bookmark/domain/usecases/get_bookmarks_usecase.dart';
 import 'package:browser_web_project/features/bookmark/domain/usecases/clear_bookmarks_usecase.dart';
+
 import 'package:browser_web_project/features/browser/data/datasource/browser_local_data_source_impl.dart';
 import 'package:browser_web_project/features/browser/data/repositories/browser_repository_impl.dart';
 import 'package:browser_web_project/features/browser/domain/usecases/get_browser_info_usecase.dart';
 import 'package:browser_web_project/features/browser/domain/usecases/set_zoom_level_usecase.dart';
 import 'package:browser_web_project/features/browser/domain/usecases/update_browser_state_usecase.dart';
 import 'package:browser_web_project/features/browser/domain/usecases/navigate_to_url_usecase.dart';
+
 import 'package:browser_web_project/features/history/data/datasource/history_local_data_source_impl.dart';
 import 'package:browser_web_project/features/history/data/repositories/history_repository_impl.dart';
 import 'package:browser_web_project/features/history/domain/usecases/add_history_usecase.dart';
@@ -48,6 +59,8 @@ void main() async {
     debugPrint('Failed to initialize download system: $e');
   }
 
+
+
   // Bookmark
   final localDataSource = BookmarkLocalDataSourceImpl();
   final bookmarkRepository = BookmarkRepositoryImpl(localDataSource);
@@ -74,6 +87,7 @@ void main() async {
   final isHistoryEnabled = IsHistoryEnabledUseCase(historyRepository);
   final setHistoryEnabled = SetHistoryEnabledUseCase(historyRepository);
 
+
   // Download
   final downloadRepository = DownloadDependencyInjection.downloadRepository;
   final getDownloads = GetDownloadsUseCase(downloadRepository);
@@ -84,6 +98,13 @@ void main() async {
   final pauseDownload = PauseDownloadUseCase(downloadRepository);
   final resumeDownload = ResumeDownloadUseCase(downloadRepository);
   final cancelDownload = CancelDownloadUseCase(downloadRepository);
+
+  // Set Home Page
+  final homepageLocalDataSource = HomepageDataSourceImpl();
+  final homepageRepository = SetHomepageRepositoryImpl(homepageLocalDataSource);
+  final setHomepage = SetHomepageUsecase(homepageRepository);
+  final deleteHomepage = DeleteHomepageUsecase(homepageRepository);
+  final getHomepage = GetHomepageUsecase(homepageRepository);
 
   runApp(
     MultiBlocProvider(
@@ -136,6 +157,13 @@ void main() async {
             return downloadCubit;
           },
         ),
+
+        BlocProvider<HomepageCubit>(
+          create: (_) => HomepageCubit(
+            setHomepage: setHomepage, 
+            deleteHomepage: deleteHomepage, 
+            getHomepage: getHomepage)..loadHomepage()
+          ),
       ],
       child: const MyApp(),
     ),
@@ -159,7 +187,24 @@ class MyApp extends StatelessWidget {
         '/history': (context) => const HistoryScreen(),
         '/downloads':(context) => const DownloadScreen(),
       },
-      home: const HomeScreen(url: 'https://www.google.com'),
+
+
+       home: BlocBuilder<HomepageCubit, HomepageState>(
+        builder: (context, state) {
+          return state.when(
+            initial: () => const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
+            loading: () => const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
+            loaded: (url) => HomeScreen(url: url),
+            error: (message) => Scaffold(
+              body: Center(child: Text("Error: $message")),
+            ),
+          );
+        },
+      ),
     );
   } 
 }
