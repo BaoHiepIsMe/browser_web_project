@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class RestoreTabsTile extends StatefulWidget {
+  const RestoreTabsTile({super.key});
+
   @override
   _RestoreTabsTileState createState() => _RestoreTabsTileState();
 }

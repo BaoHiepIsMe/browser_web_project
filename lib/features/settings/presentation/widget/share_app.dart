@@ -17,7 +17,7 @@ class ShareApp extends StatelessWidget {
           //Share this App
           GestureDetector(
                   onTap: (){},
-                  child: Container(
+                  child: SizedBox(
                     height: 50,
                     child: Row(
                       children: [
@@ -37,7 +37,7 @@ class ShareApp extends StatelessWidget {
           Divider(height: 1,indent: 56),
           GestureDetector(
                   onTap: (){},
-                  child: Container(
+                  child: SizedBox(
                     height: 50,
                     child: Row(
                       children: [
@@ -57,7 +57,7 @@ class ShareApp extends StatelessWidget {
           Divider(height: 1,indent: 56),
           GestureDetector(
                   onTap: (){},
-                  child: Container(
+                  child: SizedBox(
                     height: 50,
                     child: Row(
                       children: [
@@ -77,7 +77,7 @@ class ShareApp extends StatelessWidget {
           Divider(height: 1,indent: 56),
           GestureDetector(
                   onTap: (){},
-                  child: Container(
+                  child: SizedBox(
                     height: 50,
                     child: Row(
                       children: [
@@ -97,7 +97,7 @@ class ShareApp extends StatelessWidget {
           Divider(height: 1,indent: 56),
           GestureDetector(
                   onTap: (){},
-                  child: Container(
+                  child: SizedBox(
                     height: 50,
                     child: Row(
                       children: [

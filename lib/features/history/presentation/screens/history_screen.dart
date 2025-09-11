@@ -28,7 +28,7 @@ class HistoryScreen extends StatelessWidget {
                               .map(
                                 (item) => _buildHistoryItem(item, context),
                               )
-                              .toList(),
+                              ,
 
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -111,7 +111,7 @@ class HistoryScreen extends StatelessWidget {
           Switch(
             value: enabled,
             onChanged: (value) => context.read<HistoryCubit>().toggleEnable(value),
-            activeColor: Colors.green,
+            activeThumbColor: Colors.green,
           ),
         ],
       ),

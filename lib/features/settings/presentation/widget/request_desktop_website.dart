@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class RequestDesktopWebsite extends StatefulWidget {
+  const RequestDesktopWebsite({super.key});
+
   @override
   _RequestDesktopWebsiteState createState() => _RequestDesktopWebsiteState();
 }
