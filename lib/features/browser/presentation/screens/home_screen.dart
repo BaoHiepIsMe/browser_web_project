@@ -87,6 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Zoom page
   void _zoomWeb() {
     final zoom = zoomLevel.toStringAsFixed(2);
+    debugPrint("🔍 Zoom level changed: ${zoom}x (${(zoomLevel * 100).toInt()}%)");
     webViewController?.evaluateJavascript(
       source: "document.body.style.zoom = '$zoom'",
     );
@@ -567,19 +568,36 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.zoom_out),
+                            IconButton(
+                              icon: const Icon(Icons.zoom_out),
+                              onPressed: () {
+                                final newZoom = (zoomLevel - 0.05).clamp(0.5, 1.0);
+                                debugPrint("🔍 Zoom out: ${zoomLevel.toStringAsFixed(2)}x → ${newZoom.toStringAsFixed(2)}x");
+                                setState(() => zoomLevel = newZoom);
+                                _zoomWeb();
+                              },
+                            ),
                             Expanded(
                               child: Slider(
                                 value: zoomLevel,
-                                min: 0.5,
-                                max: 3.0,
+                                min: 0.50,
+                                max: 1.0,
                                 onChanged: (val) {
+                                  debugPrint("🎚️ Zoom slider moved from ${zoomLevel.toStringAsFixed(2)}x to ${val.toStringAsFixed(2)}x");
                                   setState(() => zoomLevel = val);
                                   _zoomWeb();
                                 },
                               ),
                             ),
-                            const Icon(Icons.zoom_in),
+                            IconButton(
+                              icon: const Icon(Icons.zoom_in),
+                              onPressed: () {
+                                final newZoom = (zoomLevel + 0.05).clamp(0.5, 1.0);
+                                debugPrint("🔍 Zoom in: ${zoomLevel.toStringAsFixed(2)}x → ${newZoom.toStringAsFixed(2)}x");
+                                setState(() => zoomLevel = newZoom);
+                                _zoomWeb();
+                              },
+                            ),
                           ],
                         ),
                       ),
