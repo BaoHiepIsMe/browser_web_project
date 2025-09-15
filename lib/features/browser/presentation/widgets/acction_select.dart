@@ -7,9 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 
-void showOptions(BuildContext context, String? title, String? url) {
+void showOptions(BuildContext context, String? title, String? url,DeviceType? currentDeviceType,
+  Function(DeviceType)? onDeviceChanged,InAppWebViewController? webViewController,) {
   final String urlUse = url ?? "";
 
   void setBookMarks(BuildContext context, String title, String url) {
@@ -24,6 +27,28 @@ void showOptions(BuildContext context, String? title, String? url) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Error")),
       );
+    }
+  }
+
+  String _getDeviceSwitchText() {
+    if (currentDeviceType == null) return "Switch to Desktop Website";
+    
+    switch (currentDeviceType) {
+      case DeviceType.mobile:
+        return "Switch to Desktop Website";
+      case DeviceType.desktop:
+        return "Switch to Mobile Website";
+    }
+  }
+
+  DeviceType _getNextDeviceType() {
+    if (currentDeviceType == null) return DeviceType.desktop;
+    
+    switch (currentDeviceType) {
+      case DeviceType.mobile:
+        return DeviceType.desktop;
+      case DeviceType.desktop:
+        return DeviceType.mobile;
     }
   }
 
@@ -49,11 +74,24 @@ void showOptions(BuildContext context, String? title, String? url) {
                     style: TextStyle(color: CupertinoColors.activeBlue)),
               ),
               CupertinoActionSheetAction(
-                onPressed: () {
+                onPressed: () async {
                   Navigator.pop(context);
                   // xử lý desktop
+                  if (onDeviceChanged != null){
+                    final nextDeviceType = _getNextDeviceType();
+                    onDeviceChanged(nextDeviceType);
+                    await webViewController?.reload();
+
+                    final feedbackMessage = nextDeviceType==DeviceType.desktop?
+                      "Switched to Desktop Website":
+                      "Switched to Mobile Website";
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(feedbackMessage)),
+                    );
+
+                  }
                 },
-                child: const Text("Switch to Desktop Website",
+                child:  Text(_getDeviceSwitchText(),
                     style: TextStyle(color: CupertinoColors.activeBlue)),
               ),
               CupertinoActionSheetAction(
