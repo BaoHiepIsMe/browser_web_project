@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:browser_web_project/features/browser/presentation/function_inweb/add_history.dart';
-import 'package:browser_web_project/features/container_tab/domain/entities/tab_entity.dart';
 import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
 import 'package:flutter/foundation.dart';
@@ -11,21 +10,19 @@ import 'package:http/http.dart' as http;
 import 'package:browser_web_project/features/browser/presentation/widgets/acction_select.dart';
 import 'package:browser_web_project/features/settings/presentation/screens/action_setting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
-import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
-
 
 class HomeScreen extends StatefulWidget {
   final String url;
-  final int id_current =1;
 
-  const HomeScreen({super.key, required this.url,});
+  const HomeScreen({super.key, required this.url});
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   InAppWebViewController? webViewController;
+
+  int? get tabId => context.read<TabCubit>().currentTabId;
 
   final TextEditingController _textController = TextEditingController();
   double zoomLevel = 1.0;
@@ -40,24 +37,26 @@ class _HomeScreenState extends State<HomeScreen> {
   String currentUrl = '';
 
   StreamSubscription? _homepageSub;
-  
-  int id = 1;
 
   @override
   void dispose() {
-    _homepageSub?.cancel();  // Hủy lắng nghe
+    _homepageSub?.cancel(); // Hủy lắng nghe
     _textController.dispose(); // cũng nên dispose controller
+    context.read<TabCubit>().clearCurrentTab();
     super.dispose();
   }
+
   @override
   void initState() {
     super.initState();
     _textController.text = widget.url;
   }
+
   //Gợi ý tìm kiếm
   Future<List<String>> fetchGoogleSuggestions(String query) async {
     final url = Uri.parse(
-        'https://suggestqueries.google.com/complete/search?client=firefox&q=$query');
+      'https://suggestqueries.google.com/complete/search?client=firefox&q=$query',
+    );
     final response = await http.get(url);
     if (response.statusCode == 200) {
       final List<dynamic> data = json.decode(response.body);
@@ -66,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return [];
     }
   }
+
   //chạy theo url
   void _goToUrl() {
     String input = _textController.text.trim();
@@ -79,9 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
       finalUrl = 'https://www.google.com/search?q=$input';
     }
 
-    webViewController?.loadUrl(
-      urlRequest: URLRequest(url: WebUri(finalUrl)),
-    );
+    webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(finalUrl)));
     setState(() {
       isTyping = false;
       searchSuggestions = [];
@@ -106,7 +104,10 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 if (!isFullScreen)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 8,
+                    ),
                     child: Column(
                       children: [
                         // Thanh tìm kiếm
@@ -120,27 +121,35 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.lock, size: 18, color: Colors.grey),
+                                  const Icon(
+                                    Icons.lock,
+                                    size: 18,
+                                    color: Colors.grey,
+                                  ),
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: TextField(
                                       controller: _textController,
-                                      
+
                                       decoration: const InputDecoration(
                                         border: InputBorder.none,
                                         isDense: true,
                                       ),
                                       onTap: () {
-                                        _textController.selection = TextSelection(
-                                        baseOffset: 0,
-                                        extentOffset: _textController.text.length,
-                                      );
+                                        _textController
+                                            .selection = TextSelection(
+                                          baseOffset: 0,
+                                          extentOffset:
+                                              _textController.text.length,
+                                        );
                                       },
                                       onChanged: (value) async {
                                         if (value.isNotEmpty) {
                                           final suggestions =
-                                              await fetchGoogleSuggestions(value);
-                                          if(!mounted) return;
+                                              await fetchGoogleSuggestions(
+                                                value,
+                                              );
+                                          if (!mounted) return;
                                           setState(() {
                                             searchSuggestions = suggestions;
                                             isTyping = true;
@@ -156,7 +165,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.arrow_forward_ios, size: 18),
+                                    icon: const Icon(
+                                      Icons.arrow_forward_ios,
+                                      size: 18,
+                                    ),
                                     onPressed: _goToUrl,
                                   ),
                                 ],
@@ -169,116 +181,142 @@ class _HomeScreenState extends State<HomeScreen> {
                         // Thanh toolbar
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                           IconButton(
-                            icon: const Icon(Icons.home),
-                            onPressed: () async {
-                              final homepageCubit = context.read<HomepageCubit>();
-                              await homepageCubit.loadHomepage();
+                          children:
+                              [
+                                    IconButton(
+                                      icon: const Icon(Icons.home),
+                                      onPressed: () async {
+                                        final homepageCubit =
+                                            context.read<HomepageCubit>();
+                                        await homepageCubit.loadHomepage();
 
-                              _homepageSub = homepageCubit.stream.listen((state) {
-                                if(!mounted) return;
-                                state.maybeWhen(
-                                  loaded: (url) {
-                                    webViewController?.loadUrl(
-                                      urlRequest: URLRequest(url: WebUri(url)),
-                                    );
-                                    setState(() {
-                                      _textController.text = url;
-                                    });
-                                  },
-                                  orElse: () {},
-                                );
-                              });
-                            },
-                          ),
+                                        _homepageSub = homepageCubit.stream
+                                            .listen((state) {
+                                              if (!mounted) return;
+                                              state.maybeWhen(
+                                                loaded: (url) {
+                                                  webViewController?.loadUrl(
+                                                    urlRequest: URLRequest(
+                                                      url: WebUri(url),
+                                                    ),
+                                                  );
+                                                  setState(() {
+                                                    _textController.text = url;
+                                                  });
+                                                },
+                                                orElse: () {},
+                                              );
+                                            });
+                                      },
+                                    ),
 
-                            IconButton(
-                              icon: const Icon(Icons.bookmarks),
-                              onPressed: () async {
-                                final title = await webViewController?.getTitle();
-                                final url =
-                                    (await webViewController?.getUrl())?.toString();
-                                if (title != null && url != null) {
-                                  Navigator.pushNamed(
-                                    context,
-                                    '/bookmarks',
-                                    arguments: {'title': title, 'url': url},
-                                  );
-                                }
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.replay),
-                              onPressed: () => webViewController?.reload(),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.arrow_back_ios),
-                              onPressed: () async {
-                                if (await webViewController?.canGoBack() ?? false) {
-                                  webViewController?.goBack();
-                                }
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.arrow_forward_ios),
-                              onPressed: () async {
-                                if (await webViewController?.canGoForward() ?? false) {
-                                  webViewController?.goForward();
-                                }
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.more_horiz),
-                              onPressed: () async {
-                                final title = await webViewController?.getTitle();
-                                final url =
-                                    (await webViewController?.getUrl())?.toString();
-                                showOptions(context, title, url);
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.settings),
-                              onPressed: () {
-                                showOptionSetting(context);
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.grid_view),
-                              onPressed: () async {
-                                final title = await webViewController?.getTitle();
-                                final url =
-                                    (await webViewController?.getUrl())?.toString();                                
-                                final screenshot = await webViewController?.takeScreenshot() as Uint8List;
-                                if (!mounted) return;
-                                const int id = 1;
+                                    IconButton(
+                                      icon: const Icon(Icons.bookmarks),
+                                      onPressed: () async {
+                                        final title =
+                                            await webViewController?.getTitle();
+                                        final url =
+                                            (await webViewController?.getUrl())
+                                                ?.toString();
+                                        if (title != null && url != null) {
+                                          Navigator.pushNamed(
+                                            context,
+                                            '/bookmarks',
+                                            arguments: {
+                                              'title': title,
+                                              'url': url,
+                                            },
+                                          );
+                                        }
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.replay),
+                                      onPressed:
+                                          () => webViewController?.reload(),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.arrow_back_ios),
+                                      onPressed: () async {
+                                        if (await webViewController
+                                                ?.canGoBack() ??
+                                            false) {
+                                          webViewController?.goBack();
+                                        }
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.arrow_forward_ios),
+                                      onPressed: () async {
+                                        if (await webViewController
+                                                ?.canGoForward() ??
+                                            false) {
+                                          webViewController?.goForward();
+                                        }
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.more_horiz),
+                                      onPressed: () async {
+                                        final title =
+                                            await webViewController?.getTitle();
+                                        final url =
+                                            (await webViewController?.getUrl())
+                                                ?.toString();
+                                        showOptions(context, title, url);
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.settings),
+                                      onPressed: () {
+                                        showOptionSetting(context);
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.grid_view),
+                                      onPressed: () async {
+                                        final title =
+                                            await webViewController?.getTitle();
+                                        final url =
+                                            (await webViewController?.getUrl())
+                                                ?.toString();
+                                        final screenshot =
+                                            await webViewController
+                                                    ?.takeScreenshot()
+                                                as Uint8List;
+                                        if (!mounted) return;
+                                        final int id = tabId ?? 1;
 
-                                 context.read<TabCubit>().addOrUpdateTab(
-                                  id, // id hiện tại (ví dụ: 1)
-                                  thumbnail: screenshot ?? Uint8List(0),
-                                  url: url??"",
-                                  title: title ?? "",
-                                );
+                                        context.read<TabCubit>().addOrUpdateTab(
+                                          id, // id hiện tại (ví dụ: 1)
+                                          thumbnail: screenshot ?? Uint8List(0),
+                                          url: url ?? "",
+                                          title: title ?? "",
+                                        );
 
-                                // mở màn hình tab
-                                Navigator.pushNamed(context, '/tab');
-                              },
-                            ),
+                                        // mở màn hình tab
+                                        Navigator.pushNamed(context, '/tab');
+                                      },
+                                    ),
 
-
-                            IconButton(
-                              icon: const Icon(Icons.download),
-                              onPressed: () {},
-                            ),
-                          ]
-                              .map(
-                                (iconBtn) => Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 2),
-                                  child: SizedBox(width: 40, height: 40, child: iconBtn),
-                                ),
-                              )
-                              .toList(),
+                                    IconButton(
+                                      icon: const Icon(Icons.download),
+                                      onPressed: () {},
+                                    ),
+                                  ]
+                                  .map(
+                                    (iconBtn) => Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 2,
+                                      ),
+                                      child: SizedBox(
+                                        width: 40,
+                                        height: 40,
+                                        child: iconBtn,
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
                         ),
                       ],
                     ),
@@ -301,20 +339,22 @@ class _HomeScreenState extends State<HomeScreen> {
                           final title = await controller.getTitle();
                           final urlString = url.toString();
 
-                          if(!mounted)return;
+                          if (!mounted) return;
                           setState(() {
                             _textController.text = urlString;
                             progress = 100;
                             currentTitle = title ?? '';
                             currentUrl = urlString;
                           });
-                         
+
                           // Thêm vào history nếu bật
-                          final screenshot = await webViewController?.takeScreenshot() as Uint8List;
+                          final screenshot =
+                              await webViewController?.takeScreenshot()
+                                  as Uint8List;
                           //final id = 1;
                           addHistory(context, currentTitle, currentTitle);
-                           context.read<TabCubit>().addOrUpdateTab(
-                            id, // id hiện tại (ví dụ: 1)
+                          context.read<TabCubit>().addOrUpdateTab(
+                            tabId ?? 1, // id hiện tại (ví dụ: 1)
                             thumbnail: screenshot,
                             url: urlString,
                             title: title ?? "",
@@ -329,8 +369,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       if (progress < 100)
                         LinearProgressIndicator(
                           value: progress / 100.0,
-                          valueColor:
-                              const AlwaysStoppedAnimation<Color>(Colors.blue),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Colors.blue,
+                          ),
                         ),
 
                       // Thanh zoom
@@ -379,8 +420,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: FloatingActionButton(
                             backgroundColor: Colors.white.withOpacity(0.9),
                             shape: const CircleBorder(),
-                            onPressed: () =>
-                                setState(() => isFullScreen = !isFullScreen),
+                            onPressed:
+                                () => setState(
+                                  () => isFullScreen = !isFullScreen,
+                                ),
                             child: Icon(
                               isFullScreen
                                   ? Icons.fullscreen_exit
@@ -396,52 +439,50 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-             if (isTyping) 
+            if (isTyping)
               Positioned.fill(
                 child: GestureDetector(
                   onTap: () {
                     setState(() => isTyping = false);
                   },
                   behavior: HitTestBehavior.translucent,
-                  child: Container(
-                    color: Colors.transparent),
+                  child: Container(color: Colors.transparent),
                 ),
               ),
             //Widget gợi ý tìm kiếm
             if (isTyping && searchSuggestions.isNotEmpty)
-            Positioned(
-              top: 60, // vị trí ngay dưới thanh tìm kiếm
-              left: 10,
-              right: 10,
-              child: Material(
-                elevation: 4,
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  height: 300,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: ListView.builder(
-                    itemCount: searchSuggestions.length,
-                    itemBuilder: (context, index) {
-                      final suggestion = searchSuggestions[index];
-                      return ListTile(
-                        title: Text(suggestion),
-                        onTap: () {
-                          _textController.text = suggestion;
-                          _goToUrl();
-                        },
-                      );
-                    },
+              Positioned(
+                top: 60, // vị trí ngay dưới thanh tìm kiếm
+                left: 10,
+                right: 10,
+                child: Material(
+                  elevation: 4,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    height: 300,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: ListView.builder(
+                      itemCount: searchSuggestions.length,
+                      itemBuilder: (context, index) {
+                        final suggestion = searchSuggestions[index];
+                        return ListTile(
+                          title: Text(suggestion),
+                          onTap: () {
+                            _textController.text = suggestion;
+                            _goToUrl();
+                          },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
     );
   }
 }
-
