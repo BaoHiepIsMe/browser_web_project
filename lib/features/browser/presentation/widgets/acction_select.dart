@@ -82,12 +82,6 @@ void showOptions(BuildContext context, String? title, String? url,DeviceType? cu
                     onDeviceChanged(nextDeviceType);
                     await webViewController?.reload();
 
-                    final feedbackMessage = nextDeviceType==DeviceType.desktop?
-                      "Switched to Desktop Website":
-                      "Switched to Mobile Website";
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(feedbackMessage)),
-                    );
 
                   }
                 },

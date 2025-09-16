@@ -163,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     source: """
       var viewport = document.querySelector('meta[name=viewport]');
       if (viewport) {
-        viewport.setAttribute('content', 'width=400, initial-scale=${zoomLevel}, user-scalable=yes');
+        viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, user-scalable=yes');
       } else {
         var meta = document.createElement('meta');
         meta.name = 'viewport';
@@ -172,12 +172,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
       
       // Remove fixed width constraints for responsive zoom
-      document.body.style.maxWidth = 'none';
-      document.body.style.margin = 'unset';
-      document.body.style.width = 'auto';
+      document.body.style.maxWidth = '';
+      document.body.style.margin = '';
+      document.body.style.width = '';
       
-      // Apply zoom to viewport instead of body
-      document.body.style.zoom = '${zoomLevel.toStringAsFixed(2)}';
+      document.body.style.zoom = '1.0';
     """,
   );
   debugPrint("📱 Applied Mobile settings with zoom: ${zoomLevel}x");
@@ -194,7 +193,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     source: """
       var viewport = document.querySelector('meta[name=viewport]');
       if (viewport) {
-        viewport.setAttribute('content', 'width=device-width, initial-scale=${zoomLevel}, user-scalable=yes');
+        viewport.setAttribute('content', 'width=1024, initial-scale=${zoomLevel}, user-scalable=yes');
+
       } else {
         var meta = document.createElement('meta');
         meta.name = 'viewport';
