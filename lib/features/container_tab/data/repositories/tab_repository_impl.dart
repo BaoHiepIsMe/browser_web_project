@@ -42,7 +42,7 @@ class TabRepositoryImpl implements TabRepository {
     await datasource.toggleLock(id);
   }
 
-    @override
+  @override
   Future<void> updateTabCurrent(
     int id, {
     required Uint8List thumbnail,
@@ -56,5 +56,4 @@ class TabRepositoryImpl implements TabRepository {
       title: title,
     );
   }
-
 }

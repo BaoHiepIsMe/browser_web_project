@@ -4,7 +4,7 @@ import 'package:browser_web_project/features/container_tab/data/datasource/tab_d
 import 'package:shared_preferences/shared_preferences.dart';
 import '../model/tab_model.dart';
 
-class TabLocalDatasource implements TabDatasource{
+class TabLocalDatasource implements TabDatasource {
   static const String keyTabs = "tabs_key";
 
   @override
@@ -35,13 +35,36 @@ class TabLocalDatasource implements TabDatasource{
   @override
   Future<void> closeTab(int id) async {
     final tabs = await getAllTabs();
-    tabs.removeWhere((t) => t.id == id);
-    await _saveTabs(tabs);
+    final index = tabs.indexWhere((t) => t.id == id);
+    if (index != -1) {
+      final current = tabs[index];
+      tabs[index] = TabModel(
+        id: current.id,
+        thumbnail: Uint8List(0),
+        url: '',
+        title: '',
+        isLocked: current.isLocked,
+      );
+      await _saveTabs(tabs);
+    }
   }
 
   @override
   Future<void> closeAllTabs() async {
-    await _saveTabs([]);
+    final tabs = await getAllTabs();
+    final resetTabs =
+        tabs
+            .map(
+              (t) => TabModel(
+                id: t.id,
+                thumbnail: Uint8List(0),
+                url: '',
+                title: '',
+                isLocked: t.isLocked,
+              ),
+            )
+            .toList();
+    await _saveTabs(resetTabs);
   }
 
   @override
@@ -60,14 +83,14 @@ class TabLocalDatasource implements TabDatasource{
       await _saveTabs(tabs);
     }
   }
-  
-     @override
+
+  @override
   Future<void> updateTabCurrent(
-      int id, {
-      required Uint8List thumbnail,
-      required String url,
-      required String title,
-    }) async {
+    int id, {
+    required Uint8List thumbnail,
+    required String url,
+    required String title,
+  }) async {
     final tabs = await getAllTabs();
     final index = tabs.indexWhere((t) => t.id == id);
     if (index != -1) {
@@ -82,5 +105,4 @@ class TabLocalDatasource implements TabDatasource{
       await _saveTabs(tabs);
     }
   }
-
 }

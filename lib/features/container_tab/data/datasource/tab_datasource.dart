@@ -10,10 +10,9 @@ abstract class TabDatasource {
   Future<void> toggleLock(int id);
   @override
   Future<void> updateTabCurrent(
-      int id, {
-      required Uint8List thumbnail,
-      required String url,
-      required String title,
-    });
-
+    int id, {
+    required Uint8List thumbnail,
+    required String url,
+    required String title,
+  });
 }

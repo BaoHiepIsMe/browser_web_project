@@ -1,5 +1,5 @@
-import 'package:browser_web_project/features/container_tab/domain/entities/tab_entity.dart';
-import 'package:browser_web_project/features/container_tab/domain/repositories/tab_repository.dart';
+import '../entities/tab_entity.dart';
+import '../repositories/tab_repository.dart';
 
 class GetTabs {
   final TabRepository repository;
@@ -9,4 +9,3 @@ class GetTabs {
     return await repository.getTabs();
   }
 }
-

@@ -8,9 +8,10 @@ abstract class TabRepository {
   Future<void> toggleLock(int id);
   Future<void> closeAllTabs();
   Future<List<TabEntity>> getTabs();
-  Future<void> updateTabCurrent(int id, {
-        required Uint8List thumbnail,
-        required String url,
-        required String title,
-     });
-    }
+  Future<void> updateTabCurrent(
+    int id, {
+    required Uint8List thumbnail,
+    required String url,
+    required String title,
+  });
+}
