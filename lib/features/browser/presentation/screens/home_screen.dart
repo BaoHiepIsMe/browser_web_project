@@ -235,8 +235,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Download image (sử dụng Permission phù hợp theo platform)
+  /// Enhanced image download with content type detection and auto extension
   Future<void> _downloadImage(String imageUrl) async {
     try {
+      // Request storage permission
       PermissionStatus status;
       if (Platform.isIOS) {
         status = await Permission.photos.status;
@@ -251,33 +253,165 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       }
 
-      if (status.isGranted) {
-        final uri = Uri.parse(imageUrl);
-        String fileName = uri.pathSegments.isNotEmpty
-            ? uri.pathSegments.last
-            : 'image_${DateTime.now().millisecondsSinceEpoch}.png';
-
-        final result = await BrowserDownloadIntegration.handleDownloadWithContext(
-          context,
-          imageUrl,
-          fileName,
-        );
-
-        if (result) {
+      if (!status.isGranted) {
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Đang tải $fileName...')),
+            const SnackBar(content: Text('❌ Quyền lưu trữ bị từ chối')),
           );
         }
+        return;
+      }
+
+      debugPrint("📥 Starting enhanced image download: $imageUrl");
+
+      // Generate smart filename with extension detection
+      String fileName = await _generateImageFileName(imageUrl);
+      
+      debugPrint("📁 Generated filename: $fileName");
+
+      final result = await BrowserDownloadIntegration.handleDownloadWithContext(
+        context,
+        imageUrl,
+        fileName,
+      );
+
+      if (!mounted) return;
+
+      if (result) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('✅ Đang tải $fileName...'),
+            backgroundColor: Colors.green,
+          ),
+        );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Quyền lưu trữ bị từ chối')),
+          const SnackBar(
+            content: Text('❌ Không thể tải ảnh'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } catch (e) {
-      debugPrint('Download error: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Tải ảnh thất bại')),
-      );
+      debugPrint('❌ Enhanced download error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('❌ Lỗi tải ảnh: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  /// Generate smart filename for images with auto extension detection
+  Future<String> _generateImageFileName(String imageUrl) async {
+    try {
+      final uri = Uri.parse(imageUrl);
+      String baseName;
+      String extension = '';
+
+      // Try to get filename from URL path
+      if (uri.pathSegments.isNotEmpty) {
+        final lastSegment = uri.pathSegments.last;
+        if (lastSegment.contains('.')) {
+          // URL already has extension
+          baseName = lastSegment;
+          extension = lastSegment.substring(lastSegment.lastIndexOf('.'));
+        } else {
+          baseName = lastSegment;
+        }
+      } else {
+        baseName = 'image_${DateTime.now().millisecondsSinceEpoch}';
+      }
+
+      // If no extension found, try to detect from Content-Type
+      if (extension.isEmpty) {
+        try {
+          final dio = Dio();
+          final response = await dio.head(
+            imageUrl,
+            options: Options(
+              followRedirects: true,
+              validateStatus: (status) => status != null && status < 400,
+              headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+              },
+            ),
+          ).timeout(const Duration(seconds: 5));
+
+          final contentType = response.headers.value('content-type')?.toLowerCase();
+          debugPrint("🔍 Content-Type detected: $contentType");
+
+          if (contentType != null) {
+            extension = _getExtensionFromContentType(contentType);
+            debugPrint("📝 Extension from Content-Type: $extension");
+          }
+        } catch (e) {
+          debugPrint("⚠️ Could not get Content-Type: $e");
+        }
+      }
+
+      // Fallback to .jpg if still no extension
+      if (extension.isEmpty) {
+        extension = '.jpg';
+        debugPrint("🔄 Using fallback extension: $extension");
+      }
+
+      // Clean basename (remove special characters)
+      baseName = baseName.replaceAll(RegExp(r'[^\w\-_\.]'), '_');
+      
+      // Ensure extension starts with dot
+      if (!extension.startsWith('.')) {
+        extension = '.$extension';
+      }
+
+      // If basename already has extension, don't duplicate
+      if (baseName.endsWith(extension)) {
+        return baseName;
+      }
+
+      return '$baseName$extension';
+    } catch (e) {
+      debugPrint("❌ Error generating filename: $e");
+      return 'image_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    }
+  }
+
+  /// Get file extension from Content-Type header
+  String _getExtensionFromContentType(String contentType) {
+    // Remove charset and other parameters
+    final mimeType = contentType.split(';').first.trim();
+    
+    switch (mimeType) {
+      case 'image/jpeg':
+      case 'image/jpg':
+        return '.jpg';
+      case 'image/png':
+        return '.png';
+      case 'image/gif':
+        return '.gif';
+      case 'image/webp':
+        return '.webp';
+      case 'image/bmp':
+        return '.bmp';
+      case 'image/svg+xml':
+        return '.svg';
+      case 'image/tiff':
+        return '.tiff';
+      case 'image/x-icon':
+      case 'image/vnd.microsoft.icon':
+        return '.ico';
+      case 'image/heic':
+        return '.heic';
+      case 'image/heif':
+        return '.heif';
+      case 'image/avif':
+        return '.avif';
+      default:
+        debugPrint("⚠️ Unknown image MIME type: $mimeType");
+        return '.jpg'; // Safe fallback
     }
   }
 
