@@ -230,9 +230,9 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       } else {
         // Android / others
-        status = await Permission.storage.status;
+        status = await Permission.photos.status;
         if (status.isDenied) {
-          status = await Permission.storage.request();
+          status = await Permission.photos.request();
         }
       }
 
