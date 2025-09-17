@@ -44,11 +44,36 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String currentTitle = '';
   String currentUrl = '';
+  String? _savedUrlToLoad;
 
   @override
   void initState() {
     super.initState();
     _textController.text = widget.url;
+    _restoreSavedState();
+  }
+
+  Future<void> _restoreSavedState() async {
+    try {
+      final savedZoom = await AppStateService.getZoomLevel();
+      final savedDevice = await AppStateService.getDeviceType();
+      final savedUrl = await AppStateService.getCurrentUrl();
+      final savedFullscreen = await AppStateService.getFullScreenState();
+
+      if (!mounted) return;
+      setState(() {
+        zoomLevel = savedZoom;
+        currentDeviceType = savedDevice;
+        isFullScreen = savedFullscreen;
+        _savedUrlToLoad = (savedUrl != null && savedUrl.isNotEmpty) ? savedUrl : null;
+        if (_savedUrlToLoad != null) {
+          _textController.text = _savedUrlToLoad!;
+        }
+      });
+      debugPrint("♻️ Restored state → device: ${savedDevice.name}, zoom: ${savedZoom.toStringAsFixed(2)}x, fullscreen: $savedFullscreen, url: ${_savedUrlToLoad ?? '(none)'}");
+    } catch (e) {
+      debugPrint('Failed to restore saved state: $e');
+    }
   }
 
   void _switchDeviceView(DeviceType deviceType) {
@@ -189,6 +214,8 @@ class _HomeScreenState extends State<HomeScreen> {
     webViewController?.evaluateJavascript(
       source: "document.body.style.zoom = '$zoom'",
     );
+    // Persist zoom level
+    AppStateService.saveZoomLevel(zoomLevel);
   }
 
   /// Hiện popup xác nhận tải ảnh (giữ nguyên logic)
@@ -694,15 +721,38 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Stack(
                 children: [
                   InAppWebView(
-                    initialUrlRequest: URLRequest(url: WebUri(widget.url)),
                     initialSettings: InAppWebViewSettings(
                       javaScriptEnabled: true,
                       supportZoom: true,
                       disableContextMenu: true,
+                      useShouldOverrideUrlLoading: true,
+                      useOnDownloadStart: true,
+                      javaScriptCanOpenWindowsAutomatically: true,
+                      supportMultipleWindows: true,
                     ),
+
                     onWebViewCreated: (controller) async {
                       webViewController = controller;
                       await BrowserDownloadIntegration.setupDownloadHandling(controller);
+                      // Apply UA based on restored device before any load
+                      await controller.setSettings(
+                        settings: InAppWebViewSettings(
+                          userAgent: currentDeviceType == DeviceType.mobile
+                              ? "Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Mobile/15E148 Safari/604.1"
+                              : "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+                        ),
+                      );
+                      // If we have a saved URL, load it (overrides initial)
+                      if (_savedUrlToLoad != null && _savedUrlToLoad!.isNotEmpty) {
+                        await controller.loadUrl(
+                          urlRequest: URLRequest(url: WebUri(_savedUrlToLoad!)),
+                        );
+                      } else {
+                        // Fallback to initial widget URL
+                        await controller.loadUrl(
+                          urlRequest: URLRequest(url: WebUri(widget.url)),
+                        );
+                      }
                     },
                     onLoadStop: (controller, url) async {
                       final title = await controller.getTitle();
@@ -714,6 +764,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         currentTitle = title ?? '';
                         currentUrl = urlString;
                       });
+
+                      // Persist current URL after navigation completes
+                      await AppStateService.saveCurrentUrl(urlString);
 
                       if (title != null && title.isNotEmpty) {
                         final historyCubit = context.read<HistoryCubit>();
@@ -737,49 +790,71 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       // keep zoom consistent
                       _zoomWeb();
+
+                      // Re-apply device-specific settings on each load to ensure correct viewport/UA tweaks
+                      switch (currentDeviceType) {
+                        case DeviceType.mobile:
+                          _applyMobileSettings();
+                          break;
+                        case DeviceType.desktop:
+                          _applyDesktopSettings();
+                          break;
+                      }
                     },
                     onProgressChanged: (controller, p) {
                       setState(() => progress = p);
                     },
 
-                    shouldOverrideUrlLoading: (controller, navigationAction) async {
-                      final url = navigationAction.request.url?.toString() ?? '';
+                    // Handle links that request a new window (target=_blank, window.open)
+                    onCreateWindow: (controller, createWindowRequest) async {
                       try {
-                        if (DownloadDependencyInjection.webViewInterceptor.shouldInterceptNavigation(url)) {
-                          // Log headers for debug and try to determine filename
-                          await _logContentType(url);
-
-                          String? fileName;
-                          try {
-                            fileName = await DownloadDependencyInjection.webViewInterceptor
-                                .getFilenameFromContentDisposition(url);
-                          } catch (e) {
-                            debugPrint("getFilenameFromContentDisposition error: $e");
-                          }
-
-                          if (fileName == null) {
+                        final uri = createWindowRequest.request.url;
+                        if (uri != null) {
+                          final url = uri.toString();
+                          // Prefer download interception if it's a file
+                          if (DownloadDependencyInjection.webViewInterceptor.shouldInterceptNavigation(url)) {
+                            String? fileName;
                             try {
-                              fileName = DownloadDependencyInjection.webViewInterceptor.getSuggestedFileName(url);
-                            } catch (_) {
-                              fileName = null;
-                            }
+                              fileName = await DownloadDependencyInjection.webViewInterceptor.getFilenameFromContentDisposition(url);
+                            } catch (_) {}
+                            fileName ??= DownloadDependencyInjection.webViewInterceptor.getSuggestedFileName(url);
+                            fileName ??= "download_${DateTime.now().millisecondsSinceEpoch}";
+                            await BrowserDownloadIntegration.handleDownloadWithContext(
+                              context,
+                              url,
+                              fileName,
+                            );
+                          } else {
+                            // Otherwise, open in the same webview
+                            await controller.loadUrl(urlRequest: URLRequest(url: WebUri(url)));
                           }
-
-                          fileName ??= "download_${DateTime.now().millisecondsSinceEpoch}";
-
-                          await BrowserDownloadIntegration.handleDownloadWithContext(
-                            context,
-                            url,
-                            fileName,
-                          );
-
-                          return NavigationActionPolicy.CANCEL;
                         }
+                        return true;
                       } catch (e) {
-                        debugPrint('Error intercepting download: $e');
+                        debugPrint('onCreateWindow error: $e');
+                        return false;
                       }
-                      return NavigationActionPolicy.ALLOW;
                     },
+
+                    // Native download start hook
+                    onDownloadStartRequest: (controller, request) async {
+                      try {
+                        final url = request.url.toString();
+                        String? fileName = request.suggestedFilename;
+                        fileName ??= await DownloadDependencyInjection.webViewInterceptor.getFilenameFromContentDisposition(url);
+                        fileName ??= DownloadDependencyInjection.webViewInterceptor.getSuggestedFileName(url);
+                        fileName ??= "download_${DateTime.now().millisecondsSinceEpoch}";
+                        await BrowserDownloadIntegration.handleDownloadWithContext(
+                          context,
+                          url,
+                          fileName,
+                        );
+                      } catch (e) {
+                        debugPrint('onDownloadStartRequest error: $e');
+                      }
+                    },
+
+                    
 
                     contextMenu: ContextMenu(
                       settings: ContextMenuSettings(
@@ -854,7 +929,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: FloatingActionButton(
                       backgroundColor: Colors.white.withOpacity(0.9),
                       shape: const CircleBorder(),
-                      onPressed: () => setState(() => isFullScreen = !isFullScreen),
+                      onPressed: () async {
+                        setState(() => isFullScreen = !isFullScreen);
+                        await AppStateService.saveFullScreenState(isFullScreen);
+                      },
                       child: Icon(isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen, color: Colors.black87),
                     ),
                   ),
