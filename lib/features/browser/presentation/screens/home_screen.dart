@@ -795,7 +795,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-
             /// WebView + overlay (Stack)
             Expanded(
               child: Stack(
