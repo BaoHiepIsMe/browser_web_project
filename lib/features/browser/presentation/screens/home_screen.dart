@@ -9,7 +9,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:browser_web_project/features/browser/presentation/widgets/acction_select.dart';
-
 import 'package:browser_web_project/features/settings/presentation/screens/action_setting.dart';
 
 import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
@@ -18,7 +17,6 @@ import 'package:browser_web_project/features/download/di/download_dependency_inj
 import 'package:browser_web_project/features/download/integration/browser_download_integration.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 import 'package:browser_web_project/features/browser/services/app_state_service.dart';
-
 class HomeScreen extends StatefulWidget {
   final String url;
 
@@ -28,12 +26,10 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+class _HomeScreenState extends State<HomeScreen> {
   DeviceType currentDeviceType = DeviceType.mobile;
   InAppWebViewController? webViewController;
   final TextEditingController _textController = TextEditingController();
-
-  
 
   // Đoạn dùng để đo vị trí search bar cho overlay suggestions
   final GlobalKey _searchBarKey = GlobalKey();
@@ -42,7 +38,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   double zoomLevel = 1.0;
   bool isFullScreen = false;
   int progress = 0;
-  bool _isStateLoaded = false;
 
   List<String> searchSuggestions = [];
   bool isTyping = false;
@@ -53,84 +48,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _loadSavedState();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _saveCurrentState();
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-    
-    switch (state) {
-      case AppLifecycleState.paused:
-      case AppLifecycleState.detached:
-        _saveCurrentState();
-        break;
-      case AppLifecycleState.resumed:
-        // Optionally reload state when app resumes
-        break;
-      default:
-        break;
-    }
-  }
-
-  Future<void> _loadSavedState() async {
-    try {
-      final savedZoom = await AppStateService.getZoomLevel();
-      final savedDeviceType = await AppStateService.getDeviceType();
-      final savedFullScreen = await AppStateService.getFullScreenState();
-      final savedUrl = await AppStateService.getCurrentUrl();
-
-      setState(() {
-        zoomLevel = savedZoom;
-        currentDeviceType = savedDeviceType;
-        isFullScreen = savedFullScreen;
-        _isStateLoaded = true;
-        
-        // Use saved URL if available, otherwise use the provided URL
-        if (savedUrl != null && savedUrl.isNotEmpty) {
-          _textController.text = savedUrl;
-        } else {
-          _textController.text = widget.url;
-        }
-      });
-
-      debugPrint("📱 State loaded - Zoom: ${zoomLevel}x, Device: ${currentDeviceType.name}, FullScreen: $isFullScreen");
-    } catch (e) {
-      debugPrint("❌ Error loading saved state: $e");
-      // Fallback to defaults
-      setState(() {
-        _textController.text = widget.url;
-        _isStateLoaded = true;
-      });
-    }
-  }
-
-  Future<void> _saveCurrentState() async {
-    try {
-      await AppStateService.saveZoomLevel(zoomLevel);
-      await AppStateService.saveDeviceType(currentDeviceType);
-      await AppStateService.saveFullScreenState(isFullScreen);
-      
-      // Save current URL from WebView if available
-      final currentWebUrl = await webViewController?.getUrl();
-      if (currentWebUrl != null) {
-        await AppStateService.saveCurrentUrl(currentWebUrl.toString());
-      } else {
-        await AppStateService.saveCurrentUrl(_textController.text);
-      }
-      
-      debugPrint("💾 State saved - Zoom: ${zoomLevel}x, Device: ${currentDeviceType.name}, FullScreen: $isFullScreen");
-    } catch (e) {
-      debugPrint("❌ Error saving state: $e");
-    }
+    _textController.text = widget.url;
   }
 
   void _switchDeviceView(DeviceType deviceType) {
@@ -213,7 +131,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   );
   debugPrint("🖥️ Applied Desktop settings with zoom: ${zoomLevel}x");
 }
-  
 
   // Gợi ý tìm kiếm
   Future<List<String>> fetchGoogleSuggestions(String query) async {
@@ -257,11 +174,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     webViewController?.evaluateJavascript(
       source: "document.body.style.zoom = '$zoom'",
     );
-
-    AppStateService.saveZoomLevel(zoomLevel);
   }
-
-  
 
   /// Hiện popup xác nhận tải ảnh (giữ nguyên logic)
   void _showImageDownloadDialog(String imageSrc) {
@@ -508,6 +421,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           onPressed: () async {
             final title = await webViewController?.getTitle();
             final url = (await webViewController?.getUrl())?.toString();
+            // showOptions(context, title, url);
             showOptions(context, title, url,currentDeviceType,  // Pass current device type
       _switchDeviceView,webViewController);
           },
@@ -554,23 +468,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    // Show loading until state is loaded
-    if (!_isStateLoaded) {
-      return const Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
-              Text('Đang tải trạng thái...'),
-            ],
-          ),
-        ),
-      );
-    }
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -595,7 +492,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           const Icon(Icons.lock, size: 18, color: Colors.grey),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: TextField( 
+                            child: TextField(
                               controller: _textController,
                               decoration: const InputDecoration(
                                 border: InputBorder.none,
@@ -638,7 +535,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: Stack(
                 children: [
                   InAppWebView(
-                    initialUrlRequest: URLRequest(url: WebUri(_textController.text)),
+                    initialUrlRequest: URLRequest(url: WebUri(widget.url)),
                     initialSettings: InAppWebViewSettings(
                       javaScriptEnabled: true,
                       supportZoom: true,
@@ -658,15 +555,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         currentTitle = title ?? '';
                         currentUrl = urlString;
                       });
-
-                      switch (currentDeviceType) {
-                        case DeviceType.mobile:
-                          _applyMobileSettings();
-                          break;
-                        case DeviceType.desktop:
-                          _applyDesktopSettings();
-                          break;
-                      }
 
                       if (title != null && title.isNotEmpty) {
                         final historyCubit = context.read<HistoryCubit>();
@@ -690,8 +578,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
                       // keep zoom consistent
                       _zoomWeb();
-
-                      AppStateService.saveCurrentUrl(urlString);
                     },
                     onProgressChanged: (controller, p) {
                       setState(() => progress = p);
@@ -809,13 +695,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     child: FloatingActionButton(
                       backgroundColor: Colors.white.withOpacity(0.9),
                       shape: const CircleBorder(),
-                      onPressed: () {
-                        setState(() {
-                          isFullScreen = !isFullScreen;
-                        });
-                        // Save fullscreen state immediately
-                        AppStateService.saveFullScreenState(isFullScreen);
-                      },
+                      onPressed: () => setState(() => isFullScreen = !isFullScreen),
                       child: Icon(isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen, color: Colors.black87),
                     ),
                   ),
