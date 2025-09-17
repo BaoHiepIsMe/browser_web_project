@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
 import '../cubits/history_cubit.dart';
-import 'package:browser_web_project/features/browser/presentation/screens/home_screen.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -123,10 +122,8 @@ class HistoryScreen extends StatelessWidget {
       onTap: () {
         final url = item.url;
         if (url.isNotEmpty) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => HomeScreen(url: url)),
-          );
+          // Instead of creating new HomeScreen, pop back with URL
+          Navigator.pop(context, url);
         }
       },
       child: Container(

@@ -150,6 +150,11 @@ class _HomeScreenState extends State<HomeScreen> {
   // Navigate theo input
   void _goToUrl() {
     String input = _textController.text.trim();
+    _navigateToUrl(input);
+  }
+
+  /// Navigate to specific URL (can be called from outside)
+  void _navigateToUrl(String input) {
     String finalUrl;
 
     if (input.startsWith('http://') || input.startsWith('https://')) {
@@ -160,11 +165,21 @@ class _HomeScreenState extends State<HomeScreen> {
       finalUrl = 'https://www.google.com/search?q=$input';
     }
 
+    // Update text controller to show the URL
+    _textController.text = input;
+
     webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(finalUrl)));
     setState(() {
       isTyping = false;
       searchSuggestions = [];
     });
+
+    debugPrint("🔗 Navigating to: $finalUrl");
+  }
+
+  /// Public method to navigate to URL from external sources (like history)
+  void navigateToUrl(String url) {
+    _navigateToUrl(url);
   }
 
   /// Zoom page
@@ -422,8 +437,18 @@ class _HomeScreenState extends State<HomeScreen> {
             final title = await webViewController?.getTitle();
             final url = (await webViewController?.getUrl())?.toString();
             // showOptions(context, title, url);
-            showOptions(context, title, url,currentDeviceType,  // Pass current device type
-      _switchDeviceView,webViewController);
+            showOptions(
+              context, 
+              title, 
+              url,
+              currentDeviceType,  // Pass current device type
+              _switchDeviceView,
+              webViewController,
+              onUrlSelected: (selectedUrl) {
+                // Handle URL selected from history
+                navigateToUrl(selectedUrl);
+              },
+            );
           },
         ),
         IconButton(

@@ -12,7 +12,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 
 void showOptions(BuildContext context, String? title, String? url,DeviceType? currentDeviceType,
-  Function(DeviceType)? onDeviceChanged,InAppWebViewController? webViewController,) {
+  Function(DeviceType)? onDeviceChanged,InAppWebViewController? webViewController, {Function(String)? onUrlSelected}) {
   final String urlUse = url ?? "";
 
   void setBookMarks(BuildContext context, String title, String url) {
@@ -66,9 +66,16 @@ void showOptions(BuildContext context, String? title, String? url,DeviceType? cu
           child: CupertinoActionSheet(
             actions: [
               CupertinoActionSheetAction(
-                onPressed: () {
+                onPressed: () async {
                   Navigator.pop(context);
-                  Navigator.pushNamed(context, '/history');
+                  
+                  // Navigate to history and wait for result
+                  final selectedUrl = await Navigator.pushNamed(context, '/history');
+                  
+                  // If URL was selected from history, navigate to it
+                  if (selectedUrl != null && selectedUrl is String && onUrlSelected != null) {
+                    onUrlSelected(selectedUrl);
+                  }
                 },
                 child: const Text("View History",
                     style: TextStyle(color: CupertinoColors.activeBlue)),
