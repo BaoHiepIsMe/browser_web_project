@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io' show Platform;
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
@@ -41,6 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<String> searchSuggestions = [];
   bool isTyping = false;
+  bool isSearchFocused = false;
 
   String currentTitle = '';
   String currentUrl = '';
@@ -197,7 +199,9 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       isTyping = false;
       searchSuggestions = [];
+      isSearchFocused = false;
     });
+    FocusScope.of(context).unfocus();
 
     debugPrint("🔗 Navigating to: $finalUrl");
   }
@@ -542,6 +546,7 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         IconButton(
           icon: const Icon(Icons.home),
+          color: CupertinoColors.activeBlue,
           onPressed: () async {
             final homepageCubit = context.read<HomepageCubit>();
             await homepageCubit.loadHomepage();
@@ -560,6 +565,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         IconButton(
           icon: const Icon(Icons.bookmarks),
+          color: CupertinoColors.activeBlue,
           onPressed: () async {
             final title = await webViewController?.getTitle();
             final url = (await webViewController?.getUrl())?.toString();
@@ -574,10 +580,12 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         IconButton(
           icon: const Icon(Icons.replay),
+          color: CupertinoColors.activeBlue,
           onPressed: () => webViewController?.reload(),
         ),
         IconButton(
           icon: const Icon(Icons.arrow_back_ios),
+          color: CupertinoColors.activeBlue,
           onPressed: () async {
             if (await webViewController?.canGoBack() ?? false) {
               webViewController?.goBack();
@@ -586,6 +594,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         IconButton(
           icon: const Icon(Icons.arrow_forward_ios),
+          color: CupertinoColors.activeBlue,
           onPressed: () async {
             if (await webViewController?.canGoForward() ?? false) {
               webViewController?.goForward();
@@ -594,6 +603,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         IconButton(
           icon: const Icon(Icons.more_horiz),
+          color: CupertinoColors.activeBlue,
           onPressed: () async {
             final title = await webViewController?.getTitle();
             final url = (await webViewController?.getUrl())?.toString();
@@ -614,14 +624,17 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         IconButton(
           icon: const Icon(Icons.settings),
+          color: CupertinoColors.activeBlue,
           onPressed: () => showOptionSetting(context),
         ),
         IconButton(
           icon: const Icon(Icons.grid_view),
+          color: CupertinoColors.activeBlue,
           onPressed: () {},
         ),
         IconButton(
           icon: const Icon(Icons.download),
+          color: CupertinoColors.activeBlue,
           onPressed: () {
             Navigator.pushNamed(context, '/downloads');
           },
@@ -655,7 +668,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Color.fromRGBO(242, 241, 247, 1),
       body: SafeArea(
         child: Column(
           children: [
@@ -666,56 +679,122 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   children: [
                     // Search bar (gắn key để đo vị trí)
-                    Container(
-                      key: _searchBarKey,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        color: Colors.grey[200],
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.lock, size: 18, color: Colors.grey),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: TextField(
-                              controller: _textController,
-                              decoration: const InputDecoration(
-                                border: InputBorder.none,
-                                isDense: true,
-                                hintText: 'Nhập URL hoặc từ khóa...',
-                              ),
-                              onChanged: (value) async {
-                                if (value.isNotEmpty) {
-                                  final suggestions = await fetchGoogleSuggestions(value);
-                                  setState(() {
-                                    searchSuggestions = suggestions;
-                                    isTyping = true;
-                                  });
-                                  _updateSuggestionsPosition();
-                                } else {
-                                  setState(() {
-                                    searchSuggestions = [];
-                                    isTyping = false;
-                                  });
-                                }
-                              },
-                              onSubmitted: (_) => _goToUrl(),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            key: _searchBarKey,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              color: Color.fromRGBO(230, 229, 233, 1),
+                            ),
+                            child: Row(
+                              children: [
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: TextField( 
+                                    controller: _textController,
+                                    textAlignVertical: TextAlignVertical.center,
+                                    textAlign: TextAlign.center,
+                                    decoration: const InputDecoration(
+                                      border: InputBorder.none,
+                                      isDense: true,
+                                      hintText: 'Nhập URL hoặc từ khóa...',
+                                    ),
+                                    onTap: () {
+                                      setState(() {
+                                        isSearchFocused = true;
+                                      });
+                                    },
+                                    onChanged: (value) async {
+                                      if (value.isNotEmpty) {
+                                        final suggestions = await fetchGoogleSuggestions(value);
+                                        setState(() {
+                                          searchSuggestions = suggestions;
+                                          isTyping = true;
+                                        });
+                                        _updateSuggestionsPosition();
+                                      } else {
+                                        setState(() {
+                                          searchSuggestions = [];
+                                          isTyping = false;
+                                        });
+                                      }
+                                    },
+                                    onSubmitted: (_) => _goToUrl(),
+                                  ),
+                                  
+                                ),
+                                if (isSearchFocused)
+                                    GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          _textController.clear();
+                                          searchSuggestions = [];
+                                          isTyping = false;
+                                        });
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(4),
+                                        child: const Icon(
+                                          Icons.close,
+                                          size: 18,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    ),
+                              ],
                             ),
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.arrow_forward_ios, size: 18),
-                            onPressed: _goToUrl,
+                        ),
+                        // Animated Cancel button with slide effect
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeInOut,
+                          width: isSearchFocused ? 80 : 0,
+                          constraints: BoxConstraints(
+                            minHeight: 0,
+                            maxHeight: 48,
                           ),
-                        ],
-                      ),
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 200),
+                            opacity: isSearchFocused ? 1.0 : 0.0,
+                            child: Container(
+                              margin: const EdgeInsets.only(left: 8),
+                              alignment: Alignment.center,
+                              child: GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    isSearchFocused = false;
+                                    isTyping = false;
+                                    searchSuggestions = [];
+                                  });
+                                  // Remove focus from TextField
+                                  FocusScope.of(context).unfocus();
+                                },
+                                child: Text(
+                                  'Cancel',
+                                  style: TextStyle(
+                                    color: CupertinoColors.activeBlue,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                  overflow: TextOverflow.clip,
+                                  maxLines: 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
+                    
                     _buildToolbar(),
                   ],
                 ),
               ),
-
             /// WebView + overlay (Stack)
             Expanded(
               child: Stack(
@@ -882,13 +961,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.95),
+                          color: Color.fromRGBO(242, 241, 247, 1),
                           boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
                         ),
                         child: Row(
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.zoom_out),
+                              icon: const Icon(Icons.zoom_out,color: CupertinoColors.activeBlue),
                               onPressed: () {
                                 final newZoom = (zoomLevel - 0.05).clamp(0.5, 1.0);
                                 debugPrint("🔍 Zoom out: ${zoomLevel.toStringAsFixed(2)}x → ${newZoom.toStringAsFixed(2)}x");
@@ -898,6 +977,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             Expanded(
                               child: Slider(
+                                activeColor: CupertinoColors.activeBlue,
+                                inactiveColor: CupertinoColors.activeBlue,
+                                thumbColor: CupertinoColors.white,
                                 value: zoomLevel,
                                 min: 0.50,
                                 max: 1.0,
@@ -909,7 +991,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.zoom_in),
+                              icon: const Icon(Icons.zoom_in,color: CupertinoColors.activeBlue,),
                               onPressed: () {
                                 final newZoom = (zoomLevel + 0.05).clamp(0.5, 1.0);
                                 debugPrint("🔍 Zoom in: ${zoomLevel.toStringAsFixed(2)}x → ${newZoom.toStringAsFixed(2)}x");
@@ -927,18 +1009,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: 10,
                     bottom: 100,
                     child: FloatingActionButton(
-                      backgroundColor: Colors.white.withOpacity(0.9),
-                      shape: const CircleBorder(),
+                      backgroundColor: Color.fromRGBO(242, 241, 247, 1),
+                      shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(100), 
+      side: const BorderSide(color: Colors.black, width: 0.5), 
+    ),
+                      elevation: 0,
+
                       onPressed: () async {
                         setState(() => isFullScreen = !isFullScreen);
                         await AppStateService.saveFullScreenState(isFullScreen);
                       },
-                      child: Icon(isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen, color: Colors.black87),
+                      child: Icon(isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen, color: CupertinoColors.activeBlue,),
                     ),
                   ),
 
                   // overlay để bắt tap ngoài khi hiển thị suggestion
-                  if (isTyping && searchSuggestions.isNotEmpty)
+                  if (isTyping && searchSuggestions.isNotEmpty || isSearchFocused)
                     Positioned.fill(
                       child: GestureDetector(
                         onTap: () {
@@ -974,6 +1061,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 title: Text(s, maxLines: 1, overflow: TextOverflow.ellipsis),
                                 onTap: () {
                                   _textController.text = s;
+                                  setState(() {
+                                    isSearchFocused = false;
+                                    isTyping = false;
+                                    searchSuggestions = [];
+                                  });
                                   _goToUrl();
                                 },
                               );
