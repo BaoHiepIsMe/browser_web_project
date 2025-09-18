@@ -49,7 +49,7 @@ class BrowserCubit extends Cubit<BrowserState> {
 
   Future<void> navigateToUrlAction(String url) async {
     try {
-      await this.navigateToUrl(url);
+      await navigateToUrl(url);
       final currentState = state;
       if (currentState is _Loaded) {
         final updatedEntity = currentState.browserEntity.copyWith(

@@ -15,7 +15,7 @@ class OtherSettings extends StatelessWidget {
       child:  Column(
         children: [
           //Version
-          Container(
+          SizedBox(
             height: 50,
             child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -44,7 +44,7 @@ class OtherSettings extends StatelessWidget {
           Divider(height: 1,indent: 56),
 
           //Support Code
-           Container(
+           SizedBox(
             height: 50,
             child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class AllowPopUps extends StatefulWidget {
+  const AllowPopUps({super.key});
+
   @override
   _AllowPopUpsState createState() => _AllowPopUpsState();
 }
