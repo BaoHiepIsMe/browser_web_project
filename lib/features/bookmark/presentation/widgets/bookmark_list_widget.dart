@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'bookmark_item_widget.dart';
 import 'edit_bookmark_dialog.dart';
 import 'bookmark_action_button.dart';
 
 class BookmarkListWidget extends StatelessWidget {
+
   final List<BookmarkEntity> bookmarks;
   final bool isEditMode;
   final String title;
@@ -31,8 +33,11 @@ class BookmarkListWidget extends StatelessWidget {
   }
 
   Widget _buildEditModeList(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Container(
-      color: Colors.grey[100],
+      color: BrowserColors.getScaffoldBackground(isDarkMode),
       child: Column(
         children: [
           ReorderableListView(
@@ -58,7 +63,7 @@ class BookmarkListWidget extends StatelessWidget {
           Expanded(
             child: SingleChildScrollView(
               child: Container(
-                color: Colors.grey[100],
+                color: BrowserColors.getScaffoldBackground(isDarkMode),
                 child: Column(
                   children: [
                     const SizedBox(height: 16),
@@ -75,8 +80,11 @@ class BookmarkListWidget extends StatelessWidget {
   }
 
   Widget _buildNormalModeList(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Container(
-      color: Colors.grey[100],
+      color: BrowserColors.getScaffoldBackground(isDarkMode),
       child: ListView(
         children: [
           ...bookmarks.map(
@@ -95,6 +103,8 @@ class BookmarkListWidget extends StatelessWidget {
   }
 
   List<Widget> _buildActionButtons(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
     return [
       BookmarkActionButton(
         text: "Add Current Page",
@@ -117,12 +127,12 @@ class BookmarkListWidget extends StatelessWidget {
           // TODO: Export logic
         },
       ),
-      const Padding(
+      Padding(
         padding: EdgeInsets.symmetric(horizontal: 16),
         child: Text(
           "You can manage the exported files in the system's Files app.",
           style: TextStyle(
-            color: Colors.black,
+            color: BrowserColors.getPrimaryTextColor(isDarkMode),
             fontSize: 13,
           ),
         ),
@@ -134,12 +144,12 @@ class BookmarkListWidget extends StatelessWidget {
           // TODO: Import logic
         },
       ),
-      const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Text(
           "The imported bookmarks will be merged with the existing ones.",
           style: TextStyle(
-            color: Colors.black,
+            color: BrowserColors.getPrimaryTextColor(isDarkMode),
             fontSize: 13,
           ),
         ),

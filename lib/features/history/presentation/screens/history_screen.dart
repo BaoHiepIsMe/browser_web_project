@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/features/history/history.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
         child: Column(
           children: [
@@ -27,7 +31,7 @@ class HistoryScreen extends StatelessWidget {
                             child: Text(
                               "TIP: The history button can be added to the navigation bar in settings",
                               style: TextStyle(
-                                color: Colors.black,
+                                color: BrowserColors.getSecondaryTextColor(isDarkMode),
                                 fontSize: 13,
                               ),
                             ),
@@ -42,7 +46,7 @@ class HistoryScreen extends StatelessWidget {
                             child: Text(
                               "The maximum number of history items is 100. Older items will start to be deleted automatically when the max is reached",
                               style: TextStyle(
-                                color: Colors.black,
+                                color: BrowserColors.getSecondaryTextColor(isDarkMode),
                                 fontSize: 13,
                               ),
                             ),
@@ -64,22 +68,25 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black),
+            icon: Icon(Icons.close, color: BrowserColors.getPrimaryTextColor(isDarkMode)),
             onPressed: () => Navigator.pop(context),
           ),
-          const Expanded(
+          Expanded(
             child: Text(
               'History',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: BrowserColors.getPrimaryTextColor(isDarkMode),
               ),
             ),
           ),
@@ -87,9 +94,12 @@ class HistoryScreen extends StatelessWidget {
             onPressed: () {
               context.read<HistoryCubit>().clearAllHistory();
             },
-            child: const Text(
+            child: Text(
               "Clear",
-              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: BrowserColors.darkError, 
+                fontWeight: FontWeight.bold
+              ),
             ),
           ),
         ],
@@ -98,24 +108,34 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildEnableSwitch(BuildContext context, bool enabled) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: BrowserColors.getCardColor(isDarkMode),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: BrowserColors.getBorderColor(isDarkMode),
+          width: 0.5,
+        ),
       ),
       child: Row(
         children: [
-          const Icon(Icons.history, color: Colors.blue),
+          Icon(
+            Icons.history, 
+            color: BrowserColors.getAccentColor(isDarkMode)
+          ),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Text(
               'Enable History',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: BrowserColors.getPrimaryTextColor(isDarkMode),
               ),
             ),
           ),
@@ -123,7 +143,7 @@ class HistoryScreen extends StatelessWidget {
             value: enabled,
             onChanged:
                 (value) => context.read<HistoryCubit>().toggleEnable(value),
-            activeThumbColor: Colors.green,
+            activeColor: BrowserColors.darkSuccess,
           ),
         ],
       ),
@@ -131,6 +151,9 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildHistoryItem(HistoryEntity item, BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Dismissible(
@@ -141,16 +164,13 @@ class HistoryScreen extends StatelessWidget {
         onDismissed: (direction) => _onDismissed(context, item),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: BrowserColors.getCardColor(isDarkMode),
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                spreadRadius: 1,
-                blurRadius: 3,
-                offset: const Offset(0, 1),
-              ),
-            ],
+            border: Border.all(
+              color: BrowserColors.getBorderColor(isDarkMode),
+              width: 0.5,
+            ),
+            
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -169,12 +189,12 @@ class HistoryScreen extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: Colors.blue.withOpacity(0.1),
+                      color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.history,
-                      color: Colors.blue,
+                      color: BrowserColors.getAccentColor(isDarkMode),
                       size: 20,
                     ),
                   ),
@@ -186,10 +206,10 @@ class HistoryScreen extends StatelessWidget {
                       children: [
                         Text(
                           item.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
-                            color: Colors.black,
+                            color: BrowserColors.getPrimaryTextColor(isDarkMode),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -202,7 +222,7 @@ class HistoryScreen extends StatelessWidget {
                                 item.url,
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Colors.grey[600],
+                                  color: BrowserColors.getSecondaryTextColor(isDarkMode),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -211,7 +231,7 @@ class HistoryScreen extends StatelessWidget {
                               ' • ${_formatTimestamp(item.timestamp)}',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.grey[600],
+                                color: BrowserColors.getSecondaryTextColor(isDarkMode),
                               ),
                             ),
                           ],
@@ -234,7 +254,7 @@ class HistoryScreen extends StatelessWidget {
   Widget _buildDismissBackground() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.red,
+        color: BrowserColors.darkError,
         borderRadius: BorderRadius.circular(12),
       ),
       alignment: Alignment.centerRight,
@@ -266,28 +286,13 @@ class HistoryScreen extends StatelessWidget {
     );
   }
 
-  void _showDeleteDialog(BuildContext context, HistoryEntity item) async {
-    final confirmed = await CommonDialog.showConfirmation(
-      context: context,
-      title: 'Delete History',
-      message: 'Are you sure you want to delete "${item.title}"?',
-      confirmText: 'Delete',
-      icon: Icons.history,
-      isDestructive: true,
-    );
-
-    if (confirmed == true && context.mounted) {
-      context.read<HistoryCubit>().remove(item.url);
-    }
-  }
-
   void _onDismissed(BuildContext context, HistoryEntity item) {
     context.read<HistoryCubit>().remove(item.url);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('History "${item.title}" deleted'),
         duration: const Duration(seconds: 3),
-        backgroundColor: Colors.red,
+        backgroundColor: BrowserColors.darkError,
         action: SnackBarAction(
           label: 'Undo',
           textColor: Colors.white,

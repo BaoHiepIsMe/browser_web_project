@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/download/download.dart';
 
 class DownloadScreen extends StatefulWidget {
@@ -22,8 +23,11 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
         child: Column(
           children: [
@@ -83,24 +87,34 @@ class _DownloadScreenState extends State<DownloadScreen> {
   }
 
   Widget _buildEmptyState(String message) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.download_outlined, size: 64, color: Colors.grey[400]),
+          Icon(
+            Icons.download_outlined, 
+            size: 64, 
+            color: BrowserColors.getSecondaryTextColor(isDarkMode),
+          ),
           const SizedBox(height: 16),
           Text(
             message,
             style: TextStyle(
               fontSize: 18,
-              color: Colors.grey[600],
+              color: BrowserColors.getSecondaryTextColor(isDarkMode),
               fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'Files you download will appear here',
-            style: TextStyle(fontSize: 14, color: Colors.grey[500]),
+            style: TextStyle(
+              fontSize: 14, 
+              color: BrowserColors.getSecondaryTextColor(isDarkMode),
+            ),
           ),
         ],
       ),
@@ -108,13 +122,23 @@ class _DownloadScreenState extends State<DownloadScreen> {
   }
 
   Widget _buildLoadingState() {
-    return const Center(
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 16),
-          Text('Loading downloads...'),
+          CircularProgressIndicator(
+            color: BrowserColors.getAccentColor(isDarkMode),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Loading downloads...',
+            style: TextStyle(
+              color: BrowserColors.getPrimaryTextColor(isDarkMode),
+            ),
+          ),
         ],
       ),
     );

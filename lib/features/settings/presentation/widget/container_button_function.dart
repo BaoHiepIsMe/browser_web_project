@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/homepage/homepage.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/features/history/history.dart';
@@ -26,13 +27,18 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
   }
 
   void _showHomepageOptions(BuildContext context, String currentUrl) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     showModalBottomSheet(
       context: context,
+      backgroundColor: BrowserColors.getSurfaceColor(isDarkMode),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (BuildContext context) {
         return Container(
+          
           padding: EdgeInsets.symmetric(vertical: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -41,23 +47,32 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: BrowserColors.getBorderColor(isDarkMode),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               SizedBox(height: 16),
               ListTile(
-                
-                title: Text('Edit Homepage URL'),
+                leading: Icon(Icons.edit, color: BrowserColors.getAccentColor(isDarkMode)),
+                title: Text(
+                  'Edit Homepage URL',
+                  style: TextStyle(color: BrowserColors.getPrimaryTextColor(isDarkMode)),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _showEditHomepageDialog(context, currentUrl);
                 },
               ),
               ListTile(
-                leading: Icon(Icons.refresh, color: Colors.orange),
-                title: Text('Reset to Default'),
-                subtitle: Text('Set to Google'),
+                leading: Icon(Icons.refresh, color: BrowserColors.getAccentColor(isDarkMode)),
+                title: Text(
+                  'Reset to Default',
+                  style: TextStyle(color: BrowserColors.getPrimaryTextColor(isDarkMode)),
+                ),
+                subtitle: Text(
+                  'Set to Google',
+                  style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   context.read<HomepageCubit>().saveHomepage(
@@ -136,11 +151,14 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Padding(
       padding: EdgeInsets.only(bottom: 25),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: BrowserColors.getCardColor(isDarkMode),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Column(
@@ -150,28 +168,60 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
               builder: (context, state) {
                 return state.when(
                   initial: () => ListTile(
-                    leading: Icon(Icons.home, color: Colors.blue),
-                    title: Text('Home Page', style: TextStyle(fontWeight: FontWeight.w500)),
-                    subtitle: Text('Tap to set homepage URL', style: TextStyle(color: Colors.grey[600])),
+                    leading: Icon(Icons.home, color: BrowserColors.getAccentColor(isDarkMode)),
+                    title: Text(
+                      'Home Page', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Tap to set homepage URL', 
+                      style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
+                    ),
                     
                     onTap: () => _showEditHomepageDialog(context, 'https://www.google.com'),
                   ),
                   loading: () => ListTile(
-                    leading: Icon(Icons.home, color: Colors.blue),
-                    title: Text('Home Page', style: TextStyle(fontWeight: FontWeight.w500)),
-                    subtitle: Text('Loading...', style: TextStyle(color: Colors.grey[600])),
+                    leading: Icon(Icons.home, color: BrowserColors.getAccentColor(isDarkMode)),
+                    title: Text(
+                      'Home Page', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Loading...', 
+                      style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
+                    ),
                     trailing: SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          BrowserColors.getAccentColor(isDarkMode),
+                        ),
+                      ),
                     ),
                   ),
                   loaded: (url) => ListTile(
-                    leading: Icon(Icons.home, color: Colors.blue),
-                    title: Text('Home Page', style: TextStyle(fontWeight: FontWeight.w500)),
+                    leading: Icon(Icons.home, color: BrowserColors.getAccentColor(isDarkMode)),
+                    title: Text(
+                      'Home Page', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      ),
+                    ),
                     subtitle: Text(
                       url.length > 45 ? '${url.substring(0, 42)}...' : url,
-                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                      style: TextStyle(
+                        color: BrowserColors.getSecondaryTextColor(isDarkMode), 
+                        fontSize: 13,
+                      ),
                     ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -185,36 +235,76 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     onLongPress: () => _showHomepageOptions(context, url),
                   ),
                   error: (message) => ListTile(
-                    leading: Icon(Icons.home, color: Colors.blue),
-                    title: Text('Home Page', style: TextStyle(fontWeight: FontWeight.w500)),
-                    subtitle: Text('Tap to set homepage URL', style: TextStyle(color: Colors.red[600])),
+                    leading: Icon(Icons.home, color: BrowserColors.getAccentColor(isDarkMode)),
+                    title: Text(
+                      'Home Page', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Tap to set homepage URL', 
+                      style: TextStyle(color: isDarkMode ? BrowserColors.darkError : BrowserColors.lightError),
+                    ),
                     
                     onTap: () => _showEditHomepageDialog(context, 'https://www.google.com'),
                   ),
                 );
               },
             ),
-            Divider(height: 1, indent: 56),
+            Divider(
+              height: 1, 
+              indent: 56,
+              color: BrowserColors.getBorderColor(isDarkMode),
+            ),
 
             // Bookmarks
             BlocBuilder<BookmarkCubit, BookmarkState>(
               builder: (context, state) {
                 return state.when(
                   initial: () => ListTile(
-                    leading: Icon(Icons.bookmark_border_outlined, color: Colors.blue),
-                    title: Text('Bookmarks', style: TextStyle(fontWeight: FontWeight.w500)),
-                    subtitle: Text('Loading...', style: TextStyle(color: Colors.grey[600])),
-                    trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey[400], size: 16),
+                    leading: Icon(Icons.bookmark_border_outlined, color: BrowserColors.getAccentColor(isDarkMode)),
+                    title: Text(
+                      'Bookmarks', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Loading...', 
+                      style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
+                    ),
+                    trailing: Icon(
+                      Icons.arrow_forward_ios, 
+                      color: BrowserColors.getSecondaryTextColor(isDarkMode), 
+                      size: 16,
+                    ),
                     onTap: () => Navigator.pushNamed(context, '/bookmarks'),
                   ),
                   loading: () => ListTile(
-                    leading: Icon(Icons.bookmark_border_outlined, color: Colors.blue),
-                    title: Text('Bookmarks', style: TextStyle(fontWeight: FontWeight.w500)),
-                    subtitle: Text('Loading...', style: TextStyle(color: Colors.grey[600])),
+                    leading: Icon(Icons.bookmark_border_outlined, color: BrowserColors.getAccentColor(isDarkMode)),
+                    title: Text(
+                      'Bookmarks', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Loading...', 
+                      style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
+                    ),
                     trailing: SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          BrowserColors.getAccentColor(isDarkMode),
+                        ),
+                      ),
                     ),
                   ),
                   loaded: (bookmarks) {
@@ -224,45 +314,102 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                       : '$bookmarkCount bookmark${bookmarkCount == 1 ? '' : 's'}';
                     
                     return ListTile(
-                      leading: Icon(Icons.bookmark_border_outlined, color: Colors.blue),
-                      title: Text('Bookmarks', style: TextStyle(fontWeight: FontWeight.w500)),
-                      subtitle: Text(subtitle, style: TextStyle(color: Colors.grey[600])),
-                      trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey[400], size: 16),
+                      leading: Icon(Icons.bookmark_border_outlined, color: BrowserColors.getAccentColor(isDarkMode)),
+                      title: Text(
+                        'Bookmarks', 
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                        ),
+                      ),
+                      subtitle: Text(
+                        subtitle, 
+                        style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
+                      ),
+                      trailing: Icon(
+                        Icons.arrow_forward_ios, 
+                        color: BrowserColors.getSecondaryTextColor(isDarkMode), 
+                        size: 16,
+                      ),
                       onTap: () => Navigator.pushNamed(context, '/bookmarks'),
                     );
                   },
                   error: (message) => ListTile(
-                    leading: Icon(Icons.bookmark_border_outlined, color: Colors.blue),
-                    title: Text('Bookmarks', style: TextStyle(fontWeight: FontWeight.w500)),
-                    subtitle: Text('Error loading bookmarks', style: TextStyle(color: Colors.red[600])),
-                    trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey[400], size: 16),
+                    leading: Icon(Icons.bookmark_border_outlined, color: BrowserColors.getAccentColor(isDarkMode)),
+                    title: Text(
+                      'Bookmarks', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Error loading bookmarks', 
+                      style: TextStyle(color: isDarkMode ? BrowserColors.darkError : BrowserColors.lightError),
+                    ),
+                    trailing: Icon(
+                      Icons.arrow_forward_ios, 
+                      color: BrowserColors.getSecondaryTextColor(isDarkMode), 
+                      size: 16,
+                    ),
                     onTap: () => Navigator.pushNamed(context, '/bookmarks'),
                   ),
                 );
               },
             ),
 
-            Divider(height: 1, indent: 56),
+            Divider(
+              height: 1, 
+              indent: 56,
+              color: BrowserColors.getBorderColor(isDarkMode),
+            ),
 
             // History
             BlocBuilder<HistoryCubit, HistoryState>(
               builder: (context, state) {
                 return state.when(
                   initial: () => ListTile(
-                    leading: Icon(Icons.history, color: Colors.blue),
-                    title: Text('History', style: TextStyle(fontWeight: FontWeight.w500)),
-                    subtitle: Text('Loading...', style: TextStyle(color: Colors.grey[600])),
-                    trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey[400], size: 16),
+                    leading: Icon(Icons.history, color: BrowserColors.getAccentColor(isDarkMode)),
+                    title: Text(
+                      'History', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Loading...', 
+                      style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
+                    ),
+                    trailing: Icon(
+                      Icons.arrow_forward_ios, 
+                      color: BrowserColors.getSecondaryTextColor(isDarkMode), 
+                      size: 16,
+                    ),
                     onTap: () => Navigator.pushNamed(context, '/history'),
                   ),
                   loading: () => ListTile(
-                    leading: Icon(Icons.history, color: Colors.blue),
-                    title: Text('History', style: TextStyle(fontWeight: FontWeight.w500)),
-                    subtitle: Text('Loading...', style: TextStyle(color: Colors.grey[600])),
+                    leading: Icon(Icons.history, color: BrowserColors.getAccentColor(isDarkMode)),
+                    title: Text(
+                      'History', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Loading...', 
+                      style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
+                    ),
                     trailing: SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          BrowserColors.getAccentColor(isDarkMode),
+                        ),
+                      ),
                     ),
                   ),
                   loaded: (items, enabled) {
@@ -278,23 +425,48 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     }
                     
                     return ListTile(
-                      leading: Icon(Icons.history, color: Colors.blue),
-                      title: Text('History', style: TextStyle(fontWeight: FontWeight.w500)),
+                      leading: Icon(Icons.history, color: BrowserColors.getAccentColor(isDarkMode)),
+                      title: Text(
+                        'History', 
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                        ),
+                      ),
                       subtitle: Text(
                         subtitle, 
                         style: TextStyle(
-                          color: !enabled ? Colors.orange[600] : Colors.grey[600]
+                          color: !enabled 
+                            ? (isDarkMode ? Colors.orange[300] : Colors.orange[600])
+                            : BrowserColors.getSecondaryTextColor(isDarkMode)
                         )
                       ),
-                      trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey[400], size: 16),
+                      trailing: Icon(
+                        Icons.arrow_forward_ios, 
+                        color: BrowserColors.getSecondaryTextColor(isDarkMode), 
+                        size: 16,
+                      ),
                       onTap: () => Navigator.pushNamed(context, '/history'),
                     );
                   },
                   error: (message) => ListTile(
-                    leading: Icon(Icons.history, color: Colors.blue),
-                    title: Text('History', style: TextStyle(fontWeight: FontWeight.w500)),
-                    subtitle: Text('Error loading history', style: TextStyle(color: Colors.red[600])),
-                    trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey[400], size: 16),
+                    leading: Icon(Icons.history, color: BrowserColors.getAccentColor(isDarkMode)),
+                    title: Text(
+                      'History', 
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Error loading history', 
+                      style: TextStyle(color: isDarkMode ? BrowserColors.darkError : BrowserColors.lightError),
+                    ),
+                    trailing: Icon(
+                      Icons.arrow_forward_ios, 
+                      color: BrowserColors.getSecondaryTextColor(isDarkMode), 
+                      size: 16,
+                    ),
                     onTap: () => Navigator.pushNamed(context, '/history'),
                   ),
                 );

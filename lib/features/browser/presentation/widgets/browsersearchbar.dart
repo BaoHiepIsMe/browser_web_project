@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 
 class BrowserSearchBar extends StatelessWidget {
   final TextEditingController controller;
@@ -24,6 +25,9 @@ class BrowserSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Row(
       children: [
         Expanded(
@@ -40,7 +44,14 @@ class BrowserSearchBar extends StatelessWidget {
                       ? AppConstants.spacing8
                       : AppConstants.spacing2,
             ),
-            decoration: BrowserTheme.getSearchBarDecoration(),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppConstants.radius10),
+              color: BrowserColors.getCardColor(isDarkMode),
+              border: Border.all(
+                color: BrowserColors.getBorderColor(isDarkMode),
+                width: 1,
+              ),
+            ),
             child: Row(
               children: [
                 SizedBox(width: AppConstants.spacing6),
@@ -49,7 +60,11 @@ class BrowserSearchBar extends StatelessWidget {
                     controller: controller,
                     textAlignVertical: TextAlignVertical.center,
                     textAlign: TextAlign.center,
-                    style: BrowserTheme.getUrlInputStyle(),
+                    style: TextStyle(
+                      color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
                     decoration: InputDecoration(
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -58,7 +73,10 @@ class BrowserSearchBar extends StatelessWidget {
                       disabledBorder: InputBorder.none,
                       isDense: true,
                       hintText: 'Nhập URL hoặc từ khóa...',
-                      hintStyle: BrowserTheme.getSearchHintStyle(),
+                      hintStyle: TextStyle(
+                        color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                        fontSize: 14,
+                      ),
                     ),
                     onTap: () {
                       onTap(); // Gọi callback ban đầu
@@ -77,10 +95,10 @@ class BrowserSearchBar extends StatelessWidget {
                     onTap: onClear,
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      child: const Icon(
+                      child: Icon(
                         Icons.close,
                         size: 18,
-                        color: Colors.grey,
+                        color: BrowserColors.getSecondaryTextColor(isDarkMode),
                       ),
                     ),
                   ),
@@ -102,10 +120,10 @@ class BrowserSearchBar extends StatelessWidget {
               alignment: Alignment.center,
               child: GestureDetector(
                 onTap: onCancel,
-                child: const Text(
+                child: Text(
                   'Cancel',
                   style: TextStyle(
-                    color: CupertinoColors.activeBlue,
+                    color: BrowserColors.getAccentColor(isDarkMode),
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
                   ),

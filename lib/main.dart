@@ -1,9 +1,12 @@
 // Flutter imports
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 // Core theme imports
 import 'core/core.dart';
+import 'core/services/auto_theme_service.dart';
+import 'core/utils/debug_helper.dart';
 
 // App barrel import
 import 'features/bookmark/bookmark.dart';
@@ -12,10 +15,16 @@ import 'features/container_tab/container_tab.dart';
 import 'features/download/download.dart';
 import 'features/history/history.dart';
 import 'features/homepage/homepage.dart';
-import 'features/settings/settings.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize auto theme service first
+  final autoThemeService = AutoThemeService();
+  await autoThemeService.initialize();
+  
+  // Set up debug helper
+  DebugHelper.setAutoThemeService(autoThemeService);
 
   // Initialize download system
   try {
@@ -155,7 +164,10 @@ void main() async {
               )..loadTabs(),
         ),
       ],
-      child: const MyApp(),
+      child: ChangeNotifierProvider<AutoThemeService>.value(
+        value: autoThemeService,
+        child: const MyApp(),
+      ),
     ),
   );
 }
@@ -165,39 +177,38 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: "Web Browser",
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: AppThemeManager.currentThemeMode,
-      routes: {
-        '/bookmarks': (context) => const BookmarksScreen(),
-        '/history': (context) => const HistoryScreen(),
-
-        '/tab': (context) => const TabContainer(),
-
-        '/downloads': (context) => const DownloadScreen(),
+    return Consumer<AutoThemeService>(
+      builder: (context, autoThemeService, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: "Web Browser",
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: autoThemeService.currentThemeMode,
+          routes: {
+            '/bookmarks': (context) => const BookmarksScreen(),
+            '/history': (context) => const HistoryScreen(),
+            '/tab': (context) => const TabContainer(),
+            '/downloads': (context) => const DownloadScreen(),
+          },
+          home: BlocBuilder<HomepageCubit, HomepageState>(
+            builder: (context, state) {
+              return state.when(
+                initial: () => const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                ),
+                loading: () => const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                ),
+                loaded: (url) => HomeScreen(url: url),
+                error: (message) => Scaffold(
+                  body: Center(child: Text("Error: $message")),
+                ),
+              );
+            },
+          ),
+        );
       },
-
-      home: BlocBuilder<HomepageCubit, HomepageState>(
-        builder: (context, state) {
-          return state.when(
-            initial:
-                () => const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
-                ),
-            loading:
-                () => const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
-                ),
-            loaded: (url) => HomeScreen(url: url),
-            error:
-                (message) =>
-                    Scaffold(body: Center(child: Text("Error: $message"))),
-          );
-        },
-      ),
     );
   }
 }

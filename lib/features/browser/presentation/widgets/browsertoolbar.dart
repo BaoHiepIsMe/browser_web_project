@@ -1,6 +1,9 @@
+import 'package:browser_web_project/core/theme/app_styles.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
+
 
 class BrowserToolbar extends StatelessWidget {
   final InAppWebViewController? webViewController;
@@ -33,26 +36,31 @@ class BrowserToolbar extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        _buildToolbarButton(icon: Icons.home_outlined, onPressed: onHome),
-        _buildToolbarButton(icon: Icons.bookmarks_outlined, onPressed: onBookmarks),
-        _buildToolbarButton(icon: Icons.replay, onPressed: onReload),
-        _buildToolbarButton(icon: Icons.arrow_back_ios, onPressed: onBack),
+        _buildToolbarButton(context, icon: Icons.home_outlined, onPressed: onHome),
+        _buildToolbarButton(context, icon: Icons.bookmarks_outlined, onPressed: onBookmarks),
+        _buildToolbarButton(context, icon: Icons.replay, onPressed: onReload),
+        _buildToolbarButton(context, icon: Icons.arrow_back_ios, onPressed: onBack),
         _buildToolbarButton(
+          context,
           icon: Icons.arrow_forward_ios,
           onPressed: onForward,
         ),
-        _buildToolbarButton(icon: Icons.more_horiz_outlined, onPressed: onMore),
-        _buildToolbarButton(icon: Icons.settings, onPressed: onSettings),
-        _buildToolbarButton(icon: Icons.grid_view, onPressed: onTabs),
-        _buildToolbarButton(icon: Icons.download, onPressed: onDownloads),
+        _buildToolbarButton(context, icon: Icons.more_horiz_outlined, onPressed: onMore),
+        _buildToolbarButton(context, icon: Icons.settings, onPressed: onSettings),
+        _buildToolbarButton(context, icon: Icons.grid_view, onPressed: onTabs),
+        _buildToolbarButton(context, icon: Icons.download, onPressed: onDownloads),
       ],
     );
   }
 
-  Widget _buildToolbarButton({
+  Widget _buildToolbarButton(
+    BuildContext context, {
     required IconData icon,
     required VoidCallback onPressed,
   }) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: SizedBox(
@@ -60,7 +68,7 @@ class BrowserToolbar extends StatelessWidget {
         height: 40,
         child: IconButton(
           icon: Icon(icon),
-          color: CupertinoColors.activeBlue,
+          color: BrowserColors.getAccentColor(isDarkMode),
           onPressed: onPressed,
         ),
       ),

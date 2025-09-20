@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 
 class UpgradeToPro extends StatelessWidget {
   const UpgradeToPro({super.key});

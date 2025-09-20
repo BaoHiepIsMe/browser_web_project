@@ -25,6 +25,7 @@ import 'package:browser_web_project/features/download/di/download_dependency_inj
 import 'package:browser_web_project/features/download/integration/browser_download_integration.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 import 'package:browser_web_project/features/browser/services/app_state_service.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 
 class HomeScreen extends StatefulWidget {
   final String url;
@@ -371,17 +372,13 @@ class _HomeScreenState extends State<HomeScreen> {
     imageDownloadService.showImageDownloadDialog(imageSrc, context: context);
   }
 
-  double _getSearchBarBottom() {
-  final RenderBox renderBox = _searchBarKey.currentContext!.findRenderObject() as RenderBox;
-  final position = renderBox.localToGlobal(Offset.zero);
-  return position.dy + renderBox.size.height;
-}
-
-
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: const Color.fromRGBO(242, 241, 247, 1),
+      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
         child: Column(
           children: [
@@ -551,7 +548,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   // Progress bar
                   if (progress < 100) 
-                    LinearProgressIndicator(value: progress / 100),
+                    LinearProgressIndicator(
+                      value: progress / 100,
+                      backgroundColor: BrowserColors.getBorderColor(isDarkMode),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        BrowserColors.getProgressIndicatorColor(isDarkMode),
+                      ),
+                    ),
 
                   // Zoom controls
                   if (!isFullScreen)
@@ -567,19 +570,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: 10,
                     bottom: 100,
                     child: FloatingActionButton(
-                      backgroundColor: const Color.fromRGBO(242, 241, 247, 1),
+                      backgroundColor: BrowserColors.getFloatingActionButtonColor(isDarkMode),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(100), 
-                        side: const BorderSide(color: Colors.black, width: 0.5), 
+                        side: BorderSide(
+                          color: BrowserColors.getFloatingActionButtonBorderColor(isDarkMode), 
+                          width: 0.8,
+                        ), 
                       ),
-                      elevation: 0,
+                      elevation: isDarkMode ? 4 : 2,
                       onPressed: () async {
                         setState(() => isFullScreen = !isFullScreen);
                         await AppStateService.saveFullScreenState(isFullScreen);
                       },
                       child: Icon(
                         isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
-                        color: CupertinoColors.activeBlue,
+                        color: BrowserColors.getFloatingActionButtonIconColor(isDarkMode),
+                        size: 24,
                       ),
                     ),
                   ),
@@ -595,7 +602,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           });
                         },
                         behavior: HitTestBehavior.opaque,
-                        child: Container(color: Colors.transparent),
+                        child: Container(
+                          color: BrowserColors.getOverlayColor(isDarkMode),
+                        ),
                       ),
                     ),
 

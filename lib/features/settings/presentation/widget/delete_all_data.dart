@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 
 class DeleteAllData extends StatelessWidget {
   const DeleteAllData({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Padding(
       padding: EdgeInsets.only(bottom: 30),
       child: Column(
@@ -14,8 +18,12 @@ class DeleteAllData extends StatelessWidget {
             height: 50,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: BrowserColors.getCardColor(isDarkMode),
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: BrowserColors.getBorderColor(isDarkMode),
+                width: 1,
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -28,19 +36,25 @@ class DeleteAllData extends StatelessWidget {
                         child: Icon(
                           Icons.delete_outline_rounded,
                           size: 23,
-                          color: Colors.red,
+                          color: isDarkMode ? BrowserColors.darkError : BrowserColors.lightError,
                         ),
                       ),
                       Text(
                         "Delete All Data",
-                        style: TextStyle(fontSize: 20, color: Colors.red),
+                        style: TextStyle(
+                          fontSize: 20, 
+                          color: isDarkMode ? BrowserColors.darkError : BrowserColors.lightError,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Padding(
                   padding: EdgeInsets.only(right: 10),
-                  child: Icon(Icons.chevron_right, color: Colors.grey),
+                  child: Icon(
+                    Icons.chevron_right, 
+                    color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                  ),
                 ),
               ],
             ),
@@ -49,7 +63,9 @@ class DeleteAllData extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 10),
             child: Text(
               'Deletes all saved data except bookmarks and settings.',
-              style: TextStyle(color: Colors.grey[600]),
+              style: TextStyle(
+                color: BrowserColors.getSecondaryTextColor(isDarkMode),
+              ),
             ),
           ),
         ],

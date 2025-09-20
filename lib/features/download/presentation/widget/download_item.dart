@@ -2,6 +2,7 @@ import 'dart:math' as Math;
 
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/features/download/domain/entities/download_entity.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 
 class DownloadItem extends StatelessWidget {
   final DownloadEntity download;
@@ -21,19 +22,14 @@ class DownloadItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: BrowserColors.getCardColor(isDarkMode),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 3,
-            offset: const Offset(0, 1),
-          ),
-        ],
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -61,10 +57,10 @@ class DownloadItem extends StatelessWidget {
                 children: [
                   Text(
                     download.fileName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: Colors.black,
+                      color: BrowserColors.getPrimaryTextColor(isDarkMode),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -88,7 +84,7 @@ class DownloadItem extends StatelessWidget {
                           ' • ${_formatBytes(download.fileSize > 0 ? download.fileSize : download.downloadedBytes)}',
                           style: TextStyle(
                             fontSize: 13,
-                            color: Colors.grey[600],
+                            color: BrowserColors.getSecondaryTextColor(isDarkMode),
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -107,7 +103,7 @@ class DownloadItem extends StatelessWidget {
                     const SizedBox(height: 6),
                     LinearProgressIndicator(
                       value: (download.progress ?? 0) / 100,
-                      backgroundColor: Colors.grey[300],
+                      backgroundColor: BrowserColors.getBorderColor(isDarkMode),
                       valueColor: AlwaysStoppedAnimation<Color>(_getStatusColor()),
                       minHeight: 2,
                     ),
@@ -122,7 +118,11 @@ class DownloadItem extends StatelessWidget {
               children: [
                 if (download.status == DownloadStatus.downloading)
                   IconButton(
-                    icon: const Icon(Icons.pause, size: 18),
+                    icon: Icon(
+                      Icons.pause, 
+                      size: 18,
+                      color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                    ),
                     onPressed: onPause,
                     tooltip: 'Pause',
                     padding: const EdgeInsets.all(4),
@@ -130,7 +130,11 @@ class DownloadItem extends StatelessWidget {
                   ),
                 if (download.status == DownloadStatus.paused)
                   IconButton(
-                    icon: const Icon(Icons.play_arrow, size: 18),
+                    icon: Icon(
+                      Icons.play_arrow, 
+                      size: 18,
+                      color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                    ),
                     onPressed: onResume,
                     tooltip: 'Resume',
                     padding: const EdgeInsets.all(4),
@@ -139,14 +143,22 @@ class DownloadItem extends StatelessWidget {
                 if (download.status == DownloadStatus.downloading ||
                     download.status == DownloadStatus.paused)
                   IconButton(
-                    icon: const Icon(Icons.stop, size: 18),
+                    icon: Icon(
+                      Icons.stop, 
+                      size: 18,
+                      color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                    ),
                     onPressed: onCancel,
                     tooltip: 'Cancel',
                     padding: const EdgeInsets.all(4),
                     constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                   ),
                 IconButton(
-                  icon: const Icon(Icons.remove, size: 18),
+                  icon: Icon(
+                    Icons.remove, 
+                    size: 18,
+                    color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                  ),
                   onPressed: onRemove,
                   tooltip: 'Options',
                   padding: const EdgeInsets.all(4),

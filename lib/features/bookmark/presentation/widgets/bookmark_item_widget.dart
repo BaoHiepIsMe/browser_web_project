@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/features/browser/browser.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 
 class BookmarkItemWidget extends StatelessWidget {
   final BookmarkEntity bookmark;
@@ -27,18 +28,13 @@ class BookmarkItemWidget extends StatelessWidget {
   }
 
   Widget _buildEditModeItem(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: BrowserColors.getCardColor(isDarkMode),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 3,
-            offset: const Offset(0, 1),
-          ),
-        ],
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -49,12 +45,13 @@ class BookmarkItemWidget extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(20),
+                
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.bookmark,
-                color: Colors.blue,
+                color: BrowserColors.getAccentColor(isDarkMode),
                 size: 20,
               ),
             ),
@@ -68,10 +65,10 @@ class BookmarkItemWidget extends StatelessWidget {
                   children: [
                     Text(
                       bookmark.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
-                        color: Colors.black,
+                        color: BrowserColors.getPrimaryTextColor(isDarkMode),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -81,7 +78,7 @@ class BookmarkItemWidget extends StatelessWidget {
                       bookmark.url,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.grey[600],
+                        color: BrowserColors.getSecondaryTextColor(isDarkMode),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -96,14 +93,22 @@ class BookmarkItemWidget extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.info_outline, size: 18),
+                  icon: Icon(
+                    Icons.info_outline, 
+                    size: 18,
+                    color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                  ),
                   onPressed: onEdit,
                   tooltip: 'Edit',
                   padding: const EdgeInsets.all(4),
                   constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.remove, size: 18),
+                  icon: Icon(
+                    Icons.remove, 
+                    size: 18,
+                    color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                  ),
                   onPressed: () => _showDeleteDialog(context),
                   tooltip: 'Delete',
                   padding: const EdgeInsets.all(4),
@@ -125,6 +130,9 @@ class BookmarkItemWidget extends StatelessWidget {
   }
 
   Widget _buildNormalModeItem(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Dismissible(
       key: Key(bookmark.url),
       direction: DismissDirection.endToStart,
@@ -133,16 +141,8 @@ class BookmarkItemWidget extends StatelessWidget {
       onDismissed: (direction) => _onDismissed(context),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: BrowserColors.getCardColor(isDarkMode),
           borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
-              spreadRadius: 1,
-              blurRadius: 3,
-              offset: const Offset(0, 1),
-            ),
-          ],
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -155,12 +155,12 @@ class BookmarkItemWidget extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
+                    color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.bookmark,
-                    color: Colors.blue,
+                    color: BrowserColors.getAccentColor(isDarkMode),
                     size: 20,
                   ),
                 ),
@@ -172,10 +172,10 @@ class BookmarkItemWidget extends StatelessWidget {
                     children: [
                       Text(
                         bookmark.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
-                          color: Colors.black,
+                          color: BrowserColors.getPrimaryTextColor(isDarkMode),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -185,7 +185,7 @@ class BookmarkItemWidget extends StatelessWidget {
                         bookmark.url,
                         style: TextStyle(
                           fontSize: 13,
-                          color: Colors.grey[600],
+                          color: BrowserColors.getSecondaryTextColor(isDarkMode),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -198,7 +198,7 @@ class BookmarkItemWidget extends StatelessWidget {
                 IconButton(
                   icon: Icon(
                     Icons.info_outline,
-                    color: AppColors.activeBlue,
+                    color: BrowserColors.getAccentColor(isDarkMode),
                     size: 18,
                   ),
                   onPressed: onEdit,
