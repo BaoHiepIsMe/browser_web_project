@@ -41,7 +41,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     final url = args?['url'] ?? 'No URL';
 
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+      backgroundColor: Colors.grey[100],
       body: SafeArea(
         child: Column(
           children: [

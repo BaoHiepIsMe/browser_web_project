@@ -18,148 +18,208 @@ class BookmarkItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Shared container decoration
-    final containerDecoration = BoxDecoration(
-      borderRadius: BorderRadius.circular(12),
-    );
-
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: containerDecoration,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: isEditMode ? 
-        _buildEditModeItem(context, containerDecoration) :
-        _buildNormalModeItem(context, containerDecoration),
+        _buildEditModeItem(context) :
+        _buildNormalModeItem(context),
     );
   }
 
-  Widget _buildEditModeItem(BuildContext context, BoxDecoration containerDecoration) {
-    return GestureDetector(
-      onTap: () => _navigateToUrl(context),
-      child: Container(
-        decoration: containerDecoration.copyWith(color: Colors.white),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+  Widget _buildEditModeItem(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            // Delete button in edit mode
-            _buildDeleteButton(context),
+            // Bookmark icon
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: Colors.blue.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Icon(
+                Icons.bookmark,
+                color: Colors.blue,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 8),
+            // Bookmark content
+            Expanded(
+              child: GestureDetector(
+                onTap: () => _navigateToUrl(context),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      bookmark.title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      bookmark.url,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey[600],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(width: 12),
-            const Icon(Icons.bookmark, color: Colors.blue),
-            const SizedBox(width: 10),
-            _buildBookmarkContent(),
-            // Edit button in edit mode
-            _buildEditButton(),
-            // Reorder handle in edit mode - more prominent
-            _buildReorderHandle(),
+            // Action buttons in edit mode
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.info_outline, size: 18),
+                  onPressed: onEdit,
+                  tooltip: 'Edit',
+                  padding: const EdgeInsets.all(4),
+                  constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.remove, size: 18),
+                  onPressed: () => _showDeleteDialog(context),
+                  tooltip: 'Delete',
+                  padding: const EdgeInsets.all(4),
+                  constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.drag_handle, size: 18),
+                  onPressed: null,
+                  tooltip: 'Drag to reorder',
+                  padding: const EdgeInsets.all(4),
+                  constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                ),
+              ],
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildNormalModeItem(BuildContext context, BoxDecoration containerDecoration) {
+  Widget _buildNormalModeItem(BuildContext context) {
     return Dismissible(
       key: Key(bookmark.url),
       direction: DismissDirection.endToStart,
       confirmDismiss: (direction) => _showDeleteConfirmation(context),
-      background: _buildDismissBackground(containerDecoration),
+      background: _buildDismissBackground(),
       onDismissed: (direction) => _onDismissed(context),
-      child: GestureDetector(
-        onTap: () => _navigateToUrl(context),
-        child: Container(
-          decoration: containerDecoration.copyWith(color: Colors.white),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            children: [
-              const Icon(Icons.bookmark, color: Colors.blue),
-              const SizedBox(width: 10),
-              _buildBookmarkContent(),
-              // Subtle info icon to indicate swipe action - now editable
-              GestureDetector(
-                onTap: onEdit,
-                child: Icon(
-                  Icons.info_outline,
-                  color: AppColors.activeBlue,
-                  size: 25,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDeleteButton(BuildContext context) {
-    return GestureDetector(
-      onTap: () => _showDeleteDialog(context),
       child: Container(
-        width: 28,
-        height: 28,
-        decoration: const BoxDecoration(
-          color: Colors.red,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.remove,
+        decoration: BoxDecoration(
           color: Colors.white,
-          size: 20,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.1),
+              spreadRadius: 1,
+              blurRadius: 3,
+              offset: const Offset(0, 1),
+            ),
+          ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildBookmarkContent() {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            bookmark.title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: GestureDetector(
+            onTap: () => _navigateToUrl(context),
+            child: Row(
+              children: [
+                // Bookmark icon
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Icon(
+                    Icons.bookmark,
+                    color: Colors.blue,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // Bookmark content
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        bookmark.title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        bookmark.url,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey[600],
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Info button for editing
+                IconButton(
+                  icon: Icon(
+                    Icons.info_outline,
+                    color: AppColors.activeBlue,
+                    size: 18,
+                  ),
+                  onPressed: onEdit,
+                  tooltip: 'Edit',
+                  padding: const EdgeInsets.all(4),
+                  constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                ),
+              ],
             ),
           ),
-          Text(
-            bookmark.url,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: Colors.black),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEditButton() {
-    return GestureDetector(
-      onTap: onEdit,
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        child: Icon(
-          Icons.edit,
-          color: AppColors.activeBlue,
-          size: 20,
         ),
       ),
     );
   }
 
-  Widget _buildReorderHandle() {
+  Widget _buildDismissBackground() {
     return Container(
-      padding: const EdgeInsets.all(8),
-      child: Icon(
-        Icons.drag_handle,
-        color: Colors.grey.shade500,
-        size: 24,
+      decoration: BoxDecoration(
+        color: Colors.red,
+        borderRadius: BorderRadius.circular(12),
       ),
-    );
-  }
-
-  Widget _buildDismissBackground(BoxDecoration containerDecoration) {
-    return Container(
-      decoration: containerDecoration.copyWith(color: Colors.red),
       alignment: Alignment.centerRight,
       padding: const EdgeInsets.only(right: 20),
       child: const Column(

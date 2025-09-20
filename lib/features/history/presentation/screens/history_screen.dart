@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/features/history/history.dart';
 
 class HistoryScreen extends StatelessWidget {
@@ -8,7 +9,7 @@ class HistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+      backgroundColor: Colors.grey[100],
       body: SafeArea(
         child: Column(
           children: [
@@ -130,59 +131,169 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildHistoryItem(HistoryEntity item, BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        final url = item.url;
-        if (url.isNotEmpty) {
-          // Instead of creating new HomeScreen, pop back with URL
-          Navigator.pop(context, url);
-        }
-      },
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.history, color: Colors.blue),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Dismissible(
+        key: Key(item.url),
+        direction: DismissDirection.endToStart,
+        confirmDismiss: (direction) => _showDeleteConfirmation(context, item),
+        background: _buildDismissBackground(),
+        onDismissed: (direction) => _onDismissed(context, item),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.1),
+                spreadRadius: 1,
+                blurRadius: 3,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: GestureDetector(
+              onTap: () {
+                final url = item.url;
+                if (url.isNotEmpty) {
+                  // Instead of creating new HomeScreen, pop back with URL
+                  Navigator.pop(context, url);
+                }
+              },
+              child: Row(
                 children: [
-                  Text(
-                    item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                  // History icon
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(
+                      Icons.history,
+                      color: Colors.blue,
+                      size: 20,
                     ),
                   ),
-                  Text(
-                    item.url,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: Colors.black),
+                  const SizedBox(width: 8),
+                  // History content
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.title,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                item.url,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey[600],
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Text(
+                              ' • ${_formatTimestamp(item.timestamp)}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  Text(
-                    _formatTimestamp(item.timestamp),
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
+                  const SizedBox(width: 12),
+                  // Delete button
+                  
                 ],
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
-              onPressed: () {
-                context.read<HistoryCubit>().remove(item.url);
-              },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDismissBackground() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.red,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(right: 20),
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'Delete',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<bool?> _showDeleteConfirmation(BuildContext context, HistoryEntity item) async {
+    return await CommonDialog.showConfirmation(
+      context: context,
+      title: 'Delete History',
+      message: 'Are you sure you want to delete "${item.title}"?',
+      confirmText: 'Delete',
+      icon: Icons.history,
+      isDestructive: true,
+    );
+  }
+
+  void _showDeleteDialog(BuildContext context, HistoryEntity item) async {
+    final confirmed = await CommonDialog.showConfirmation(
+      context: context,
+      title: 'Delete History',
+      message: 'Are you sure you want to delete "${item.title}"?',
+      confirmText: 'Delete',
+      icon: Icons.history,
+      isDestructive: true,
+    );
+
+    if (confirmed == true && context.mounted) {
+      context.read<HistoryCubit>().remove(item.url);
+    }
+  }
+
+  void _onDismissed(BuildContext context, HistoryEntity item) {
+    context.read<HistoryCubit>().remove(item.url);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('History "${item.title}" deleted'),
+        duration: const Duration(seconds: 3),
+        backgroundColor: Colors.red,
+        action: SnackBarAction(
+          label: 'Undo',
+          textColor: Colors.white,
+          onPressed: () {
+            context.read<HistoryCubit>().add(item);
+          },
         ),
       ),
     );

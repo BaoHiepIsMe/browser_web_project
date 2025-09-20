@@ -31,60 +31,66 @@ class BookmarkListWidget extends StatelessWidget {
   }
 
   Widget _buildEditModeList(BuildContext context) {
-    return Column(
-      children: [
-        ReorderableListView(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          onReorder: (oldIndex, newIndex) {
-            onReorder(bookmarks, oldIndex, newIndex);
-          },
-          children: bookmarks.asMap().entries.map((entry) {
-            final bookmark = entry.value;
-            return ReorderableDragStartListener(
-              index: entry.key,
-              key: ValueKey(bookmark.url),
-              child: BookmarkItemWidget(
-                bookmark: bookmark,
-                isEditMode: isEditMode,
-                onEdit: () => EditBookmarkDialog.show(context, bookmark),
-              ),
-            );
-          }).toList(),
-        ),
-        // Action buttons below reorderable list  
-        Expanded(
-          child: SingleChildScrollView(
-            child: Container(
-              color: Colors.grey[200],
-              child: Column(
-                children: [
-                  const SizedBox(height: 16),
-                  ..._buildActionButtons(context),
-                  const SizedBox(height: 24),
-                ],
+    return Container(
+      color: Colors.grey[100],
+      child: Column(
+        children: [
+          ReorderableListView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            onReorder: (oldIndex, newIndex) {
+              onReorder(bookmarks, oldIndex, newIndex);
+            },
+            children: bookmarks.asMap().entries.map((entry) {
+              final bookmark = entry.value;
+              return ReorderableDragStartListener(
+                index: entry.key,
+                key: ValueKey(bookmark.url),
+                child: BookmarkItemWidget(
+                  bookmark: bookmark,
+                  isEditMode: isEditMode,
+                  onEdit: () => EditBookmarkDialog.show(context, bookmark),
+                ),
+              );
+            }).toList(),
+          ),
+          // Action buttons below reorderable list  
+          Expanded(
+            child: SingleChildScrollView(
+              child: Container(
+                color: Colors.grey[100],
+                child: Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    ..._buildActionButtons(context),
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildNormalModeList(BuildContext context) {
-    return ListView(
-      children: [
-        ...bookmarks.map(
-          (bookmark) => BookmarkItemWidget(
-            bookmark: bookmark,
-            isEditMode: isEditMode,
-            onEdit: () => EditBookmarkDialog.show(context, bookmark),
+    return Container(
+      color: Colors.grey[100],
+      child: ListView(
+        children: [
+          ...bookmarks.map(
+            (bookmark) => BookmarkItemWidget(
+              bookmark: bookmark,
+              isEditMode: isEditMode,
+              onEdit: () => EditBookmarkDialog.show(context, bookmark),
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        ..._buildActionButtons(context),
-        const SizedBox(height: 24),
-      ],
+          const SizedBox(height: 16),
+          ..._buildActionButtons(context),
+          const SizedBox(height: 24),
+        ],
+      ),
     );
   }
 
