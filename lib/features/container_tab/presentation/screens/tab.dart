@@ -66,21 +66,15 @@ class _TabContainerState extends State<TabContainer> {
                               GestureDetector(
                                 onTap: () {
                                   if (!isEmptyTab) {
-                                    context.read<TabCubit>().setCurrentTab(
-                                      tab.id,
-                                    ); // đặt id tab hiện tại
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) =>
-                                                HomeScreen(url: tab.url),
-                                      ),
-                                    );
-                                  } else {
-                                    context.read<TabCubit>().setCurrentTab(
-                                      tab.id,
-                                    ); // đặt id tab hiện tại
+    context.read<TabCubit>().switchToTab(tab.id); // Thay đổi ở đây
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => HomeScreen(url: tab.url),
+      ),
+    );
+  } else {
+                                    context.read<TabCubit>().switchToTab(tab.id); // đặt id tab hiện tại
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(

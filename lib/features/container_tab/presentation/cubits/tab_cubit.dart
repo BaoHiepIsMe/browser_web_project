@@ -201,6 +201,12 @@ class TabCubit extends Cubit<TabState> {
     }
   }
 
+  Future<void> switchToTab(int tabId) async {
+  setCurrentTab(tabId);
+  final tabs = await getTabsUsecase();
+  emit(TabState.success(tabs));
+}
+
   int? _currentTabId;
   int? get currentTabId => _currentTabId;
   void setCurrentTab(int id) => _currentTabId = id;

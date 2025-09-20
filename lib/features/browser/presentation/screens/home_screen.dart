@@ -41,6 +41,8 @@ class _HomeScreenState extends State<HomeScreen> {
   DeviceType currentDeviceType = DeviceType.mobile;
   InAppWebViewController? webViewController;
 
+  String get currentTabId => context.read<TabCubit>().currentTabId?.toString() ?? 'default';
+
   int? get tabId => context.read<TabCubit>().currentTabId;
 
   final TextEditingController _textController = TextEditingController();
@@ -81,10 +83,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _restoreSavedState() async {
     try {
-      final savedZoom = await AppStateService.getZoomLevel();
-      final savedDevice = await AppStateService.getDeviceType();
-      final savedUrl = await AppStateService.getCurrentUrl();
-      final savedFullscreen = await AppStateService.getFullScreenState();
+      // Use tab-specific state
+      final tabId = currentTabId;
+      final savedZoom = await AppStateService.getTabZoomLevel(tabId);
+      final savedDevice = await AppStateService.getTabDeviceType(tabId);
+      final savedUrl = await AppStateService.getTabUrl(tabId);
+      final savedFullscreen = await AppStateService.getTabFullScreenState(tabId);
 
       if (!mounted) return;
       setState(() {
@@ -96,9 +100,9 @@ class _HomeScreenState extends State<HomeScreen> {
           _textController.text = _savedUrlToLoad!;
         }
       });
-      debugPrint("♻️ Restored state → device: ${savedDevice.name}, zoom: ${savedZoom.toStringAsFixed(2)}x, fullscreen: $savedFullscreen, url: ${_savedUrlToLoad ?? '(none)'}");
+      debugPrint("♻️ Restored tab $tabId state → device: ${savedDevice.name}, zoom: ${savedZoom.toStringAsFixed(2)}x, fullscreen: $savedFullscreen, url: ${_savedUrlToLoad ?? '(none)'}");
     } catch (e) {
-      debugPrint('Failed to restore saved state: $e');
+      debugPrint('Failed to restore saved state for tab $currentTabId: $e');
     }
   }
 
@@ -107,8 +111,8 @@ class _HomeScreenState extends State<HomeScreen> {
       currentDeviceType = deviceType;
     });
 
-    // Save device type immediately when changed
-    AppStateService.saveDeviceType(deviceType);
+    // Save device type for current tab
+    AppStateService.saveTabState(currentTabId, deviceType: deviceType);
 
     // Apply device-specific settings using WebView controller
     switch (deviceType) {
@@ -120,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
         break;
     }
     
-    debugPrint("🔄 Device switched to: ${deviceType.name}");
+    debugPrint("🔄 Tab $currentTabId device switched to: ${deviceType.name}");
   }
 
   void _applyMobileSettings() {
@@ -222,6 +226,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
     webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(finalUrl)));
+
+    AppStateService.saveTabState(currentTabId, url: finalUrl);
     setState(() {
       isTyping = false;
       searchSuggestions = [];
@@ -240,12 +246,12 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Zoom page
   void _zoomWeb() {
     final zoom = zoomLevel.toStringAsFixed(2);
-    debugPrint("🔍 Zoom level changed: ${zoom}x (${(zoomLevel * 100).toInt()}%)");
+    debugPrint("🔍 Tab $currentTabId zoom level changed: ${zoom}x (${(zoomLevel * 100).toInt()}%)");
     webViewController?.evaluateJavascript(
       source: "document.body.style.zoom = '$zoom'",
     );
-    // Persist zoom level
-    AppStateService.saveZoomLevel(zoomLevel);
+    // Persist zoom level for current tab
+    AppStateService.saveTabState(currentTabId, zoomLevel: zoomLevel);
   }
 
   /// Hiện popup xác nhận tải ảnh (giữ nguyên logic)
@@ -894,7 +900,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       });
 
                       // Persist current URL after navigation completes
-                      await AppStateService.saveCurrentUrl(urlString);
+                      await AppStateService.saveTabState(currentTabId, url: urlString);
 
                       if (title != null && title.isNotEmpty) {
                         final historyCubit = context.read<HistoryCubit>();
