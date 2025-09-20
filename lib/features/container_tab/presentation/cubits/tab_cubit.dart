@@ -1,10 +1,4 @@
-import 'package:browser_web_project/features/container_tab/domain/entities/tab_entity.dart';
-import 'package:browser_web_project/features/container_tab/domain/usecases/add_tab_usecase.dart';
-import 'package:browser_web_project/features/container_tab/domain/usecases/close_all_tab_usecase.dart';
-import 'package:browser_web_project/features/container_tab/domain/usecases/close_tab_usecase.dart';
-import 'package:browser_web_project/features/container_tab/domain/usecases/get_tab_usecase.dart';
-import 'package:browser_web_project/features/container_tab/domain/usecases/toggle_lock.dart';
-import 'package:browser_web_project/features/container_tab/domain/usecases/update_tab_current_usecase.dart';
+import 'package:browser_web_project/features/container_tab/container_tab.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -202,10 +196,10 @@ class TabCubit extends Cubit<TabState> {
   }
 
   Future<void> switchToTab(int tabId) async {
-  setCurrentTab(tabId);
-  final tabs = await getTabsUsecase();
-  emit(TabState.success(tabs));
-}
+    setCurrentTab(tabId);
+    final tabs = await getTabsUsecase();
+    emit(TabState.success(tabs));
+  }
 
   int? _currentTabId;
   int? get currentTabId => _currentTabId;

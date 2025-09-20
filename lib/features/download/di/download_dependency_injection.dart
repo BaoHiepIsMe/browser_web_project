@@ -11,7 +11,6 @@ import 'package:browser_web_project/features/download/presentation/cubits/downlo
 import 'package:browser_web_project/features/download/data/services/image_download_service.dart';
 import 'package:browser_web_project/features/download/data/datasources/image_download_datasource.dart';
 import 'package:browser_web_project/features/download/data/repositories/image_download_repository_impl.dart';
-import 'package:browser_web_project/features/download/domain/repositories/image_download_repository.dart';
 import 'package:browser_web_project/features/download/domain/usecases/download_image_usecase.dart';
 import 'package:browser_web_project/features/download/domain/usecases/generate_image_filename_usecase.dart';
 import 'package:browser_web_project/features/download/domain/usecases/request_storage_permission_usecase.dart';
@@ -20,32 +19,38 @@ class DownloadDependencyInjection {
   static Future<void> initialize() async {
     // Initialize shared preferences
     final prefs = await SharedPreferences.getInstance();
-    
+
     // Create services
     final downloadService = DownloadService();
     final downloadManager = DownloadManager(downloadService);
     final webViewInterceptor = WebViewDownloadInterceptor(downloadManager);
-    
+
     // Create repository
     final downloadRepository = DownloadRepositoryImpl(downloadService, prefs);
-    
+
     // Create image download dependencies
     final dio = Dio();
     final imageDownloadDataSource = ImageDownloadDataSourceImpl(dio: dio);
-    final imageDownloadRepository = ImageDownloadRepositoryImpl(dataSource: imageDownloadDataSource);
-    
+    final imageDownloadRepository = ImageDownloadRepositoryImpl(
+      dataSource: imageDownloadDataSource,
+    );
+
     // Create image download use cases
     final downloadImageUseCase = DownloadImageUseCase(imageDownloadRepository);
-    final generateImageFileNameUseCase = GenerateImageFileNameUseCase(imageDownloadRepository);
-    final requestStoragePermissionUseCase = RequestStoragePermissionUseCase(imageDownloadRepository);
-    
+    final generateImageFileNameUseCase = GenerateImageFileNameUseCase(
+      imageDownloadRepository,
+    );
+    final requestStoragePermissionUseCase = RequestStoragePermissionUseCase(
+      imageDownloadRepository,
+    );
+
     // Create image download service
     final imageDownloadService = ImageDownloadService(
       downloadImageUseCase: downloadImageUseCase,
       generateImageFileNameUseCase: generateImageFileNameUseCase,
       requestStoragePermissionUseCase: requestStoragePermissionUseCase,
     );
-    
+
     // Store instances for later use
     _instances = {
       'downloadService': downloadService,
@@ -76,9 +81,14 @@ class DownloadDependencyInjection {
     _instances['downloadManager'] = updatedDownloadManager;
   }
 
-  static DownloadService get downloadService => get<DownloadService>('downloadService');
-  static DownloadManager get downloadManager => get<DownloadManager>('downloadManager');
-  static WebViewDownloadInterceptor get webViewInterceptor => get<WebViewDownloadInterceptor>('webViewInterceptor');
-  static DownloadRepository get downloadRepository => get<DownloadRepository>('downloadRepository');
-  static ImageDownloadService get imageDownloadService => get<ImageDownloadService>('imageDownloadService');
+  static DownloadService get downloadService =>
+      get<DownloadService>('downloadService');
+  static DownloadManager get downloadManager =>
+      get<DownloadManager>('downloadManager');
+  static WebViewDownloadInterceptor get webViewInterceptor =>
+      get<WebViewDownloadInterceptor>('webViewInterceptor');
+  static DownloadRepository get downloadRepository =>
+      get<DownloadRepository>('downloadRepository');
+  static ImageDownloadService get imageDownloadService =>
+      get<ImageDownloadService>('imageDownloadService');
 }

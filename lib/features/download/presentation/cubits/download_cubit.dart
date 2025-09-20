@@ -43,13 +43,18 @@ class DownloadCubit extends Cubit<DownloadState> {
 
   Future<void> addDownload(DownloadEntity download) async {
     try {
-      await addDownloadUseCase(download, (progress) {
-        updateProgress(download.id, progress);
-      }, (filesize){
-        updateFileSize(download.id, filesize);
-      }, (downloadedBytes){
-        updateDownloadedBytes(download.id, downloadedBytes);
-      });
+      await addDownloadUseCase(
+        download,
+        (progress) {
+          updateProgress(download.id, progress);
+        },
+        (filesize) {
+          updateFileSize(download.id, filesize);
+        },
+        (downloadedBytes) {
+          updateDownloadedBytes(download.id, downloadedBytes);
+        },
+      );
       await getDownloads();
     } catch (e) {
       emit(DownloadError(e.toString()));
@@ -97,40 +102,46 @@ class DownloadCubit extends Cubit<DownloadState> {
   }
 
   Future<void> pauseDownload(String id) async {
-  try {
-    await pauseDownloadUseCase(id);
+    try {
+      await pauseDownloadUseCase(id);
 
-    if (state is DownloadLoaded) {
-      final downloads = (state as DownloadLoaded).downloads;
+      if (state is DownloadLoaded) {
+        final downloads = (state as DownloadLoaded).downloads;
 
-      final updated = downloads.map((d) {
-        if (d.id == id) {
-          return d.copyWith(
-            status: DownloadStatus.paused,
-            // giữ nguyên progress và downloadedBytes
-            progress: d.progress,
-            downloadedBytes: d.downloadedBytes,
-          );
-        }
-        return d;
-      }).toList();
+        final updated =
+            downloads.map((d) {
+              if (d.id == id) {
+                return d.copyWith(
+                  status: DownloadStatus.paused,
+                  // giữ nguyên progress và downloadedBytes
+                  progress: d.progress,
+                  downloadedBytes: d.downloadedBytes,
+                );
+              }
+              return d;
+            }).toList();
 
-      emit(DownloadLoaded(updated));
+        emit(DownloadLoaded(updated));
+      }
+    } catch (e) {
+      emit(DownloadError(e.toString()));
     }
-  } catch (e) {
-    emit(DownloadError(e.toString()));
   }
-}
-
 
   Future<void> resumeDownload(String id) async {
     try {
-      await resumeDownloadUseCase(id, (progress) {
-      updateProgress(id, progress);}, (filesize){
-        updateFileSize(id, filesize);
-      }, (downloadedBytes){
-        updateDownloadedBytes(id, downloadedBytes);
-      });
+      await resumeDownloadUseCase(
+        id,
+        (progress) {
+          updateProgress(id, progress);
+        },
+        (filesize) {
+          updateFileSize(id, filesize);
+        },
+        (downloadedBytes) {
+          updateDownloadedBytes(id, downloadedBytes);
+        },
+      );
       await getDownloads();
     } catch (e) {
       emit(DownloadError(e.toString()));
@@ -155,9 +166,10 @@ class DownloadCubit extends Cubit<DownloadState> {
             if (d.id == downloadId) {
               return d.copyWith(
                 progress: progress,
-                status: progress >= 100 
-              ? DownloadStatus.completed 
-              : DownloadStatus.downloading,
+                status:
+                    progress >= 100
+                        ? DownloadStatus.completed
+                        : DownloadStatus.downloading,
               );
             }
             return d;
@@ -167,16 +179,17 @@ class DownloadCubit extends Cubit<DownloadState> {
     }
   }
 
-    void updateFileSize(String downloadId, int fileSize) {
+  void updateFileSize(String downloadId, int fileSize) {
     if (state is DownloadLoaded) {
       final downloads = (state as DownloadLoaded).downloads;
 
-      final updated = downloads.map((d) {
-        if (d.id == downloadId) {
-          return d.copyWith(fileSize: fileSize);
-        }
-        return d;
-      }).toList();
+      final updated =
+          downloads.map((d) {
+            if (d.id == downloadId) {
+              return d.copyWith(fileSize: fileSize);
+            }
+            return d;
+          }).toList();
 
       emit(DownloadLoaded(updated));
     }
@@ -186,17 +199,17 @@ class DownloadCubit extends Cubit<DownloadState> {
     if (state is DownloadLoaded) {
       final downloads = (state as DownloadLoaded).downloads;
 
-      final updated = downloads.map((d) {
-        if (d.id == downloadId) {
-          return d.copyWith(downloadedBytes: downloadedBytes);
-        }
-        return d;
-      }).toList();
+      final updated =
+          downloads.map((d) {
+            if (d.id == downloadId) {
+              return d.copyWith(downloadedBytes: downloadedBytes);
+            }
+            return d;
+          }).toList();
 
       emit(DownloadLoaded(updated));
     }
   }
-
 
   Future<void> _handleCompletedDownload(DownloadEntity download) async {
     try {
@@ -237,7 +250,12 @@ class DownloadCubit extends Cubit<DownloadState> {
         progress: 100,
       );
 
-      await addDownloadUseCase(download, (progress) {}, (filesize){}, (downloadedBytes){});
+      await addDownloadUseCase(
+        download,
+        (progress) {},
+        (filesize) {},
+        (downloadedBytes) {},
+      );
       await getDownloads();
 
       print('Completed download added to list: $fileName');

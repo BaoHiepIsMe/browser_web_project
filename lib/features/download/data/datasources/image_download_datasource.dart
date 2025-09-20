@@ -1,13 +1,15 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/features/download/domain/entities/image_download_entity.dart';
 import 'package:browser_web_project/features/download/integration/browser_download_integration.dart';
 
 abstract class ImageDownloadDataSource {
-  Future<bool> downloadImage(ImageDownloadEntity imageDownload, BuildContext context);
+  Future<bool> downloadImage(
+    ImageDownloadEntity imageDownload,
+    BuildContext context,
+  );
   Future<String> generateImageFileName(String imageUrl);
   Future<String> getExtensionFromContentType(String contentType);
   Future<bool> requestStoragePermission();
@@ -19,7 +21,10 @@ class ImageDownloadDataSourceImpl implements ImageDownloadDataSource {
   ImageDownloadDataSourceImpl({required this.dio});
 
   @override
-  Future<bool> downloadImage(ImageDownloadEntity imageDownload, BuildContext context) async {
+  Future<bool> downloadImage(
+    ImageDownloadEntity imageDownload,
+    BuildContext context,
+  ) async {
     try {
       return await BrowserDownloadIntegration.handleDownloadWithContext(
         context,
@@ -53,18 +58,22 @@ class ImageDownloadDataSourceImpl implements ImageDownloadDataSource {
 
       if (extension.isEmpty) {
         try {
-          final response = await dio.head(
-            imageUrl,
-            options: Options(
-              followRedirects: true,
-              validateStatus: (status) => status != null && status < 400,
-              headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-              },
-            ),
-          ).timeout(const Duration(seconds: 5));
+          final response = await dio
+              .head(
+                imageUrl,
+                options: Options(
+                  followRedirects: true,
+                  validateStatus: (status) => status != null && status < 400,
+                  headers: {
+                    'User-Agent':
+                        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                  },
+                ),
+              )
+              .timeout(const Duration(seconds: 5));
 
-          final contentType = response.headers.value('content-type')?.toLowerCase();
+          final contentType =
+              response.headers.value('content-type')?.toLowerCase();
           debugPrint("🔍 Content-Type detected: $contentType");
 
           if (contentType != null) {
@@ -82,7 +91,7 @@ class ImageDownloadDataSourceImpl implements ImageDownloadDataSource {
       }
 
       baseName = baseName.replaceAll(RegExp(r'[^\w\-_\.]'), '_');
-      
+
       if (!extension.startsWith('.')) {
         extension = '.$extension';
       }
@@ -101,7 +110,7 @@ class ImageDownloadDataSourceImpl implements ImageDownloadDataSource {
   @override
   Future<String> getExtensionFromContentType(String contentType) async {
     final mimeType = contentType.split(';').first.trim();
-    
+
     switch (mimeType) {
       case 'image/jpeg':
       case 'image/jpg':

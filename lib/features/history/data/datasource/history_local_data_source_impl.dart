@@ -12,18 +12,18 @@ class HistoryLocalDataSourceImpl implements HistoryLocalDataSource {
   Future<void> addHistory(HistoryModel history) async {
     final prefs = await SharedPreferences.getInstance();
     final historyList = await getHistory();
-    
+
     // Remove existing entry with same URL if exists
     historyList.removeWhere((item) => item.url == history.url);
-    
+
     // Add new history at the beginning
     historyList.insert(0, history);
-    
+
     // Keep only the latest 100 items
     if (historyList.length > _maxHistoryItems) {
       historyList.removeRange(_maxHistoryItems, historyList.length);
     }
-    
+
     final historyJsonList = historyList.map((item) => item.toJson()).toList();
     await prefs.setString(_historyKey, jsonEncode(historyJsonList));
   }
@@ -32,9 +32,9 @@ class HistoryLocalDataSourceImpl implements HistoryLocalDataSource {
   Future<void> removeHistory(String url) async {
     final prefs = await SharedPreferences.getInstance();
     final historyList = await getHistory();
-    
+
     historyList.removeWhere((item) => item.url == url);
-    
+
     final historyJsonList = historyList.map((item) => item.toJson()).toList();
     await prefs.setString(_historyKey, jsonEncode(historyJsonList));
   }
@@ -43,11 +43,11 @@ class HistoryLocalDataSourceImpl implements HistoryLocalDataSource {
   Future<List<HistoryModel>> getHistory() async {
     final prefs = await SharedPreferences.getInstance();
     final historyJson = prefs.getString(_historyKey);
-    
+
     if (historyJson == null) {
       return [];
     }
-    
+
     try {
       final List<dynamic> historyJsonList = jsonDecode(historyJson);
       return historyJsonList
@@ -75,4 +75,4 @@ class HistoryLocalDataSourceImpl implements HistoryLocalDataSource {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_historyEnabledKey, enabled);
   }
-} 
+}

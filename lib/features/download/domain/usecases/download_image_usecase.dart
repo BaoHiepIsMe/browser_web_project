@@ -7,7 +7,10 @@ class DownloadImageUseCase {
 
   DownloadImageUseCase(this.repository);
 
-  Future<bool> call(ImageDownloadEntity imageDownload, {required BuildContext context}) async {
+  Future<bool> call(
+    ImageDownloadEntity imageDownload, {
+    required BuildContext context,
+  }) async {
     return await repository.downloadImage(imageDownload, context: context);
   }
 }

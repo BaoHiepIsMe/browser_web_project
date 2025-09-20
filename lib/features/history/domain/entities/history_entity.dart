@@ -8,4 +8,4 @@ class HistoryEntity {
     required this.url,
     required this.timestamp,
   });
-} 
+}

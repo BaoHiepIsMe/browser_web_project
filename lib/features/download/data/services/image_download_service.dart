@@ -16,7 +16,10 @@ class ImageDownloadService {
     required this.requestStoragePermissionUseCase,
   });
 
-  Future<bool> downloadImage(String imageUrl, {required BuildContext context}) async {
+  Future<bool> downloadImage(
+    String imageUrl, {
+    required BuildContext context,
+  }) async {
     try {
       // Check permission first
       final hasPermission = await requestStoragePermissionUseCase();
@@ -29,7 +32,7 @@ class ImageDownloadService {
 
       // Generate filename
       final fileName = await generateImageFileNameUseCase(imageUrl);
-      
+
       debugPrint("📁 Generated filename: $fileName");
 
       // Create download entity
@@ -40,19 +43,22 @@ class ImageDownloadService {
       );
 
       // Download image
-      final success = await downloadImageUseCase(imageDownload, context: context);
+      final success = await downloadImageUseCase(
+        imageDownload,
+        context: context,
+      );
 
       if (success) {
         _showSnackBar(
-          context, 
-          '✅ Đang tải $fileName...', 
+          context,
+          '✅ Đang tải $fileName...',
           backgroundColor: Colors.green,
         );
         return true;
       } else {
         _showSnackBar(
-          context, 
-          '❌ Không thể tải ảnh', 
+          context,
+          '❌ Không thể tải ảnh',
           backgroundColor: Colors.red,
         );
         return false;
@@ -60,15 +66,18 @@ class ImageDownloadService {
     } catch (e) {
       debugPrint('❌ Enhanced download error: $e');
       _showSnackBar(
-        context, 
-        '❌ Lỗi tải ảnh: ${e.toString()}', 
+        context,
+        '❌ Lỗi tải ảnh: ${e.toString()}',
         backgroundColor: Colors.red,
       );
       return false;
     }
   }
 
-  void showImageDownloadDialog(String imageSrc, {required BuildContext context}) {
+  void showImageDownloadDialog(
+    String imageSrc, {
+    required BuildContext context,
+  }) {
     showDialog(
       context: context,
       builder: (_) {
@@ -114,12 +123,13 @@ class ImageDownloadService {
     _showSnackBar(context, 'Đã copy URL ảnh');
   }
 
-  void _showSnackBar(BuildContext context, String message, {Color? backgroundColor}) {
+  void _showSnackBar(
+    BuildContext context,
+    String message, {
+    Color? backgroundColor,
+  }) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: backgroundColor,
-      ),
+      SnackBar(content: Text(message), backgroundColor: backgroundColor),
     );
   }
 }

@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:browser_web_project/features/download/presentation/widget/download_app_bar.dart';
-import 'package:browser_web_project/features/download/presentation/widget/download_item.dart';
-import 'package:browser_web_project/features/download/presentation/cubits/download_cubit.dart';
-import 'package:browser_web_project/features/download/presentation/cubits/download_state.dart';
-import 'package:browser_web_project/features/download/domain/entities/download_entity.dart';
+import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/features/download/download.dart';
 
 class DownloadScreen extends StatefulWidget {
   const DownloadScreen({super.key});
@@ -154,33 +151,18 @@ class _DownloadScreenState extends State<DownloadScreen> {
     );
   }
 
-  void _showClearAllDialog(BuildContext context) {
-    showDialog(
+  void _showClearAllDialog(BuildContext context) async {
+    final confirmed = await CommonDialog.showConfirmation(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Clear All Downloads'),
-          content: const Text(
-            'Are you sure you want to remove all downloads? This action cannot be undone.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                context.read<DownloadCubit>().clearDownloads();
-                Navigator.of(context).pop();
-              },
-              child: const Text(
-                'Clear All',
-                style: TextStyle(color: Colors.red),
-              ),
-            ),
-          ],
-        );
-      },
+      title: 'Clear All Downloads',
+      message: 'Are you sure you want to remove all downloads? This action cannot be undone.',
+      confirmText: 'Clear All',
+      icon: Icons.delete_sweep,
+      isDestructive: true,
     );
+
+    if (confirmed == true && context.mounted) {
+      context.read<DownloadCubit>().clearDownloads();
+    }
   }
 }

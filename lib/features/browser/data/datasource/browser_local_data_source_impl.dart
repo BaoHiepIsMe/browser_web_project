@@ -16,7 +16,7 @@ class BrowserLocalDataSourceImpl implements BrowserLocalDataSource {
   @override
   Future<BrowserModel> getBrowserInfo() async {
     final prefs = await SharedPreferences.getInstance();
-    
+
     final url = prefs.getString(_urlKey) ?? 'https://www.google.com';
     final title = prefs.getString(_titleKey) ?? '';
     final zoomLevel = prefs.getDouble(_zoomLevelKey) ?? 1.0;
@@ -89,7 +89,7 @@ class BrowserLocalDataSourceImpl implements BrowserLocalDataSource {
   @override
   Future<void> updateBrowserState(BrowserModel browserModel) async {
     final prefs = await SharedPreferences.getInstance();
-    
+
     await prefs.setString(_urlKey, browserModel.url);
     await prefs.setString(_titleKey, browserModel.title);
     await prefs.setDouble(_zoomLevelKey, browserModel.zoomLevel);

@@ -6,7 +6,17 @@ class AddDownloadUseCase {
 
   AddDownloadUseCase(this.repository);
 
-  Future<DownloadEntity> call(DownloadEntity download,Function(int progress) onProgress,Function(int filesize) onFileSize,Function(int downloadedBytes) onDownloadedBytes) async {
-    return await repository.addDownload(download, onProgress, onFileSize, onDownloadedBytes);
+  Future<DownloadEntity> call(
+    DownloadEntity download,
+    Function(int progress) onProgress,
+    Function(int filesize) onFileSize,
+    Function(int downloadedBytes) onDownloadedBytes,
+  ) async {
+    return await repository.addDownload(
+      download,
+      onProgress,
+      onFileSize,
+      onDownloadedBytes,
+    );
   }
 }

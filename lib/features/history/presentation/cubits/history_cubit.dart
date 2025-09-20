@@ -9,8 +9,8 @@ import '../../domain/usecases/clear_history_usecase.dart';
 import '../../domain/usecases/is_history_enabled_usecase.dart';
 import '../../domain/usecases/set_history_enabled_usecase.dart';
 
-part 'history_state.dart';             
-part 'history_cubit.freezed.dart'; 
+part 'history_state.dart';
+part 'history_cubit.freezed.dart';
 
 class HistoryCubit extends Cubit<HistoryState> {
   final AddHistoryUseCase addHistory;
@@ -71,4 +71,4 @@ class HistoryCubit extends Cubit<HistoryState> {
     await setHistoryEnabled(enabled);
     await loadHistory();
   }
-} 
+}

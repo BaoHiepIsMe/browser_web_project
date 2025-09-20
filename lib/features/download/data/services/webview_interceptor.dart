@@ -17,7 +17,7 @@ class WebViewDownloadInterceptor {
         if (args.isNotEmpty) {
           final url = args[0] as String;
           final fileName = args.length > 1 ? args[1] as String : null;
-          _handleDownloadRequest(url, fileName);  
+          _handleDownloadRequest(url, fileName);
         }
       },
     );
@@ -121,7 +121,7 @@ class WebViewDownloadInterceptor {
           }
         }
       }
-      
+
       // Check query parameters for filename
       final queryParams = uri.queryParameters;
       if (queryParams.containsKey('filename')) {
@@ -141,20 +141,20 @@ class WebViewDownloadInterceptor {
           }
         }
       }
-      
+
       return null;
     } catch (e) {
       debugPrint('Error getting suggested filename: $e');
       return null;
     }
   }
-  
+
   /// Fetch HTTP headers to check for Content-Disposition and extract filename
   Future<String?> getFilenameFromContentDisposition(String url) async {
     try {
       // Create a Dio instance for more control over the request
       final dio = Dio();
-      
+
       // First, try using HEAD request which is faster and uses less bandwidth
       try {
         final headResponse = await dio.head(
@@ -164,16 +164,23 @@ class WebViewDownloadInterceptor {
             validateStatus: (status) => status! < 400,
             headers: {
               'Accept': '*/*',
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+              'User-Agent':
+                  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
             },
           ),
         );
-        
-        final contentDisposition = headResponse.headers.value('content-disposition');
+
+        final contentDisposition = headResponse.headers.value(
+          'content-disposition',
+        );
         if (contentDisposition != null) {
-          final extractedName = extractFilenameFromContentDisposition(contentDisposition);
+          final extractedName = extractFilenameFromContentDisposition(
+            contentDisposition,
+          );
           if (extractedName != null) {
-            debugPrint('Found filename from HEAD Content-Disposition: $extractedName');
+            debugPrint(
+              'Found filename from HEAD Content-Disposition: $extractedName',
+            );
             return extractedName;
           }
         }
@@ -181,7 +188,7 @@ class WebViewDownloadInterceptor {
         // If HEAD request fails, we'll try with GET later
         debugPrint('HEAD request failed, will try GET: $headError');
       }
-      
+
       // If HEAD didn't work, try with a range GET request to minimize data transfer
       // Some servers only include Content-Disposition in GET responses
       try {
@@ -193,47 +200,55 @@ class WebViewDownloadInterceptor {
             validateStatus: (status) => status! < 400,
             headers: {
               'Accept': '*/*',
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-              'Range': 'bytes=0-1', // Request only the first byte to minimize transfer
+              'User-Agent':
+                  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+              'Range':
+                  'bytes=0-1', // Request only the first byte to minimize transfer
             },
           ),
         );
-        
+
         // Cancel the download immediately since we only need headers
         getResponse.data?.stream.listen(null).cancel();
-        
-        final contentDisposition = getResponse.headers.value('content-disposition');
+
+        final contentDisposition = getResponse.headers.value(
+          'content-disposition',
+        );
         if (contentDisposition != null) {
-          final extractedName = extractFilenameFromContentDisposition(contentDisposition);
+          final extractedName = extractFilenameFromContentDisposition(
+            contentDisposition,
+          );
           if (extractedName != null) {
-            debugPrint('Found filename from GET Content-Disposition: $extractedName');
+            debugPrint(
+              'Found filename from GET Content-Disposition: $extractedName',
+            );
             return extractedName;
           }
         }
       } catch (getError) {
         debugPrint('GET request failed: $getError');
       }
-      
+
       return null;
     } catch (e) {
       debugPrint('Error fetching Content-Disposition: $e');
       return null;
     }
   }
-  
+
   /// Extract filename from Content-Disposition header
   String? extractFilenameFromContentDisposition(String disposition) {
     try {
       // Check for filename or filename*
       final filenameRegex = RegExp(r'filename="?([^"]+)"?');
       final filenameStarRegex = RegExp(r"filename\*=([^']+)'([^']*)'([^;]+)");
-      
+
       // First try with RFC 5987 encoded filename (filename*=) - this is the preferred approach for international chars
       final matchStar = filenameStarRegex.firstMatch(disposition);
       if (matchStar != null && matchStar.group(3) != null) {
         final charset = matchStar.group(1)?.toLowerCase();
         final encodedValue = matchStar.group(3)!;
-        
+
         // Handle UTF-8 and other encodings
         if (charset == 'utf-8' || charset == 'utf8') {
           // URL decode the UTF-8 value
@@ -243,17 +258,17 @@ class WebViewDownloadInterceptor {
           return Uri.decodeComponent(encodedValue);
         }
       }
-      
+
       // Then try with standard filename parameter
       final match = filenameRegex.firstMatch(disposition);
       if (match != null && match.group(1) != null) {
         String filename = match.group(1)!;
-        
+
         // Handle quoted-string format with potential escaping
         if (filename.startsWith('"') && filename.endsWith('"')) {
           filename = filename.substring(1, filename.length - 1);
         }
-        
+
         // Try to decode potential percent-encoded UTF-8 bytes
         try {
           // Some servers incorrectly encode UTF-8 chars even in the standard filename parameter
@@ -263,7 +278,7 @@ class WebViewDownloadInterceptor {
           return filename;
         }
       }
-      
+
       return null;
     } catch (e) {
       debugPrint('Error extracting filename: $e');

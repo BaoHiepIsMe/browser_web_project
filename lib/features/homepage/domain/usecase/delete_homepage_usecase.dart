@@ -5,7 +5,7 @@ class DeleteHomepageUsecase {
 
   DeleteHomepageUsecase(this.repository);
 
-  Future<void> call() async{
-    return await repository.deleteHomePage(); 
+  Future<void> call() async {
+    return await repository.deleteHomePage();
   }
 }

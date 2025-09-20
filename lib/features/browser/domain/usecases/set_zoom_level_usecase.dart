@@ -8,4 +8,4 @@ class SetZoomLevelUseCase {
   Future<void> call(double zoomLevel) async {
     await repository.setZoomLevel(zoomLevel);
   }
-} 
+}

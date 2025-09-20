@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 
 class BrowserToolbar extends StatelessWidget {
   final InAppWebViewController? webViewController;
@@ -34,42 +33,18 @@ class BrowserToolbar extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        _buildToolbarButton(
-          icon: Icons.home,
-          onPressed: onHome,
-        ),
-        _buildToolbarButton(
-          icon: Icons.bookmarks,
-          onPressed: onBookmarks,
-        ),
-        _buildToolbarButton(
-          icon: Icons.replay,
-          onPressed: onReload,
-        ),
-        _buildToolbarButton(
-          icon: Icons.arrow_back_ios,
-          onPressed: onBack,
-        ),
+        _buildToolbarButton(icon: Icons.home_outlined, onPressed: onHome),
+        _buildToolbarButton(icon: Icons.bookmarks_outlined, onPressed: onBookmarks),
+        _buildToolbarButton(icon: Icons.replay, onPressed: onReload),
+        _buildToolbarButton(icon: Icons.arrow_back_ios, onPressed: onBack),
         _buildToolbarButton(
           icon: Icons.arrow_forward_ios,
           onPressed: onForward,
         ),
-        _buildToolbarButton(
-          icon: Icons.more_horiz,
-          onPressed: onMore,
-        ),
-        _buildToolbarButton(
-          icon: Icons.settings,
-          onPressed: onSettings,
-        ),
-        _buildToolbarButton(
-          icon: Icons.grid_view,
-          onPressed: onTabs,
-        ),
-        _buildToolbarButton(
-          icon: Icons.download,
-          onPressed: onDownloads,
-        ),
+        _buildToolbarButton(icon: Icons.more_horiz_outlined, onPressed: onMore),
+        _buildToolbarButton(icon: Icons.settings, onPressed: onSettings),
+        _buildToolbarButton(icon: Icons.grid_view, onPressed: onTabs),
+        _buildToolbarButton(icon: Icons.download, onPressed: onDownloads),
       ],
     );
   }

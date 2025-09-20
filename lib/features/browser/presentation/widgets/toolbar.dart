@@ -47,10 +47,10 @@ class ToolbarWidget extends StatelessWidget {
             final url = (await controller?.getUrl())?.toString();
             final screenshot = await controller?.takeScreenshot() as Uint8List;
 
-             context.read<TabCubit>().addOrUpdateTab(
+            context.read<TabCubit>().addOrUpdateTab(
               id, // id hiện tại (ví dụ: 1)
               thumbnail: screenshot ?? Uint8List(0),
-              url: url??"",
+              url: url ?? "",
               title: title ?? "",
             );
 

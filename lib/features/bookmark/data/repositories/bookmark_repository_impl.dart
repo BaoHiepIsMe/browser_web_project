@@ -27,6 +27,6 @@ class BookmarkRepositoryImpl implements BookmarkRepository {
 
   @override
   Future<void> clearAll() {
-    return localDataSource.clearBookmarks(); 
+    return localDataSource.clearBookmarks();
   }
 }

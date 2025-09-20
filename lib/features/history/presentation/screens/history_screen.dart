@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
-import '../cubits/history_cubit.dart';
+import 'package:browser_web_project/features/history/history.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -22,12 +21,20 @@ class HistoryScreen extends StatelessWidget {
                       return ListView(
                         children: [
                           _buildEnableSwitch(context, enabled),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 30),
+                            child: Text(
+                              "TIP: The history button can be added to the navigation bar in settings",
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 16),
-                          ...items
-                              .map(
-                                (item) => _buildHistoryItem(item, context),
-                              )
-                              ,
+                          ...items.map(
+                            (item) => _buildHistoryItem(item, context),
+                          ),
 
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -43,7 +50,8 @@ class HistoryScreen extends StatelessWidget {
                         ],
                       );
                     },
-                    orElse: () => const Center(child: CircularProgressIndicator()),
+                    orElse:
+                        () => const Center(child: CircularProgressIndicator()),
                   );
                 },
               ),
@@ -78,7 +86,10 @@ class HistoryScreen extends StatelessWidget {
             onPressed: () {
               context.read<HistoryCubit>().clearAllHistory();
             },
-            child: const Text("Clear", style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+            child: const Text(
+              "Clear",
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -109,7 +120,8 @@ class HistoryScreen extends StatelessWidget {
           ),
           Switch(
             value: enabled,
-            onChanged: (value) => context.read<HistoryCubit>().toggleEnable(value),
+            onChanged:
+                (value) => context.read<HistoryCubit>().toggleEnable(value),
             activeThumbColor: Colors.green,
           ),
         ],
@@ -127,7 +139,7 @@ class HistoryScreen extends StatelessWidget {
         }
       },
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -143,6 +155,8 @@ class HistoryScreen extends StatelessWidget {
                 children: [
                   Text(
                     item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -151,6 +165,8 @@ class HistoryScreen extends StatelessWidget {
                   ),
                   Text(
                     item.url,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13, color: Colors.black),
                   ),
                   Text(
@@ -172,12 +188,10 @@ class HistoryScreen extends StatelessWidget {
     );
   }
 
-
-
   String _formatTimestamp(DateTime timestamp) {
     final now = DateTime.now();
     final difference = now.difference(timestamp);
-    
+
     if (difference.inDays > 0) {
       return '${difference.inDays}d ago';
     } else if (difference.inHours > 0) {

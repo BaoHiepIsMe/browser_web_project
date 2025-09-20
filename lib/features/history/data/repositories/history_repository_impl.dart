@@ -39,4 +39,4 @@ class HistoryRepositoryImpl implements HistoryRepository {
   Future<void> setHistoryEnabled(bool enabled) async {
     await localDataSource.setHistoryEnabled(enabled);
   }
-} 
+}

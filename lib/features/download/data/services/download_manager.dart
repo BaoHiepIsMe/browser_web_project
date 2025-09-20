@@ -8,9 +8,9 @@ import 'dart:convert'; // Import for UTF-8 decoding
 class DownloadManager {
   final DownloadService _downloadService;
   final DownloadCubit? _downloadCubit;
-  
-  DownloadManager(this._downloadService, {DownloadCubit? downloadCubit}) 
-      : _downloadCubit = downloadCubit;
+
+  DownloadManager(this._downloadService, {DownloadCubit? downloadCubit})
+    : _downloadCubit = downloadCubit;
 
   /// Show download dialog and handle download process
   Future<bool> handleDownloadRequest({
@@ -20,16 +20,17 @@ class DownloadManager {
   }) async {
     // Extract filename from URL if not provided
     final extractedFileName = fileName ?? _extractFileNameFromUrl(url);
-    
+
     // Show download confirmation dialog
     final result = await showDialog<DownloadEntity>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => DownloadDialog(
-        url: url,
-        fileName: extractedFileName,
-        onDownloadStart: (download) => _startDownload(download, context),
-      ),
+      builder:
+          (context) => DownloadDialog(
+            url: url,
+            fileName: extractedFileName,
+            onDownloadStart: (download) => _startDownload(download, context),
+          ),
     );
 
     if (result != null) {
@@ -37,10 +38,9 @@ class DownloadManager {
       debugPrint('Download started: ${result.fileName}');
       return true;
     } else {
-    
-    debugPrint('Download cancelled');
-    return false;
-  }
+      debugPrint('Download cancelled');
+      return false;
+    }
   }
 
   /// Extract filename from URL
@@ -67,7 +67,7 @@ class DownloadManager {
           }
         }
       }
-      
+
       // If no filename found in path, try to get it from query parameters
       final queryParams = uri.queryParameters;
       if (queryParams.containsKey('filename')) {
@@ -87,7 +87,7 @@ class DownloadManager {
           }
         }
       }
-      
+
       // Default filename
       return 'download_${DateTime.now().millisecondsSinceEpoch}';
     } catch (e) {
@@ -97,7 +97,10 @@ class DownloadManager {
   }
 
   /// Start the actual download process
-  Future<void> _startDownload(DownloadEntity download, BuildContext context) async {
+  Future<void> _startDownload(
+    DownloadEntity download,
+    BuildContext context,
+  ) async {
     try {
       // Add download to the cubit first (pending status)
       if (_downloadCubit != null) {
@@ -108,7 +111,7 @@ class DownloadManager {
         source: download.url,
         fileName: download.fileName,
         downloadId: download.id,
-        onProgress: (progress,received,total) {
+        onProgress: (progress, received, total) {
           final receivedMB = (received / (1024 * 1024)).toStringAsFixed(2);
           final totalMB = (total / (1024 * 1024)).toStringAsFixed(2);
           debugPrint("Downloading: $progress% ($receivedMB MB / $totalMB MB)");
@@ -127,7 +130,8 @@ class DownloadManager {
           }
         },
         onDownloadedBytes: (downloadedBytes) {
-          final downloadedMB = (downloadedBytes / (1024 * 1024)).toStringAsFixed(2);
+          final downloadedMB = (downloadedBytes / (1024 * 1024))
+              .toStringAsFixed(2);
           debugPrint("Downloaded: $downloadedMB MB");
           // Update downloaded bytes in cubit
           if (_downloadCubit != null) {
@@ -146,10 +150,10 @@ class DownloadManager {
           }
         },
       );
-      
+
       if (result['success'] == true) {
         debugPrint('Download completed: ${result['filePath']}');
-        
+
         // Update download status to completed
         if (_downloadCubit != null) {
           final completedDownload = download.copyWith(
@@ -161,7 +165,7 @@ class DownloadManager {
           );
           await _downloadCubit.updateDownload(completedDownload);
         }
-      } else if (result['paused'] == true){
+      } else if (result['paused'] == true) {
         debugPrint('Download paused: ${download.id}');
         // Update download status to paused
         if (_downloadCubit != null) {
@@ -198,18 +202,46 @@ class DownloadManager {
   /// Check if URL is downloadable
   bool isDownloadableUrl(String url) {
     final downloadableExtensions = [
-      '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
-      '.zip', '.rar', '.7z', '.tar', '.gz',
-      '.mp3', '.mp4', '.avi', '.mkv', '.mov', '.wmv',
-      '.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg',
-      '.txt', '.rtf', '.csv', '.json', '.xml',
-      '.apk', '.ipa', '.exe', '.msi', '.dmg',
+      '.pdf',
+      '.doc',
+      '.docx',
+      '.xls',
+      '.xlsx',
+      '.ppt',
+      '.pptx',
+      '.zip',
+      '.rar',
+      '.7z',
+      '.tar',
+      '.gz',
+      '.mp3',
+      '.mp4',
+      '.avi',
+      '.mkv',
+      '.mov',
+      '.wmv',
+      '.jpg',
+      '.jpeg',
+      '.png',
+      '.gif',
+      '.bmp',
+      '.svg',
+      '.txt',
+      '.rtf',
+      '.csv',
+      '.json',
+      '.xml',
+      '.apk',
+      '.ipa',
+      '.exe',
+      '.msi',
+      '.dmg',
     ];
 
     final lowerUrl = url.toLowerCase();
     return downloadableExtensions.any((ext) => lowerUrl.contains(ext)) ||
-           lowerUrl.contains('download') ||
-           lowerUrl.contains('attachment');
+        lowerUrl.contains('download') ||
+        lowerUrl.contains('attachment');
   }
 
   /// Get file size information for a URL
@@ -229,7 +261,9 @@ class DownloadManager {
   String _formatFileSize(int bytes) {
     if (bytes < 1024) return '$bytes B';
     if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    if (bytes < 1024 * 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    }
     return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
   }
 }

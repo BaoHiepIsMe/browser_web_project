@@ -8,4 +8,4 @@ class SetHistoryEnabledUseCase {
   Future<void> call(bool enabled) async {
     return await repository.setHistoryEnabled(enabled);
   }
-} 
+}

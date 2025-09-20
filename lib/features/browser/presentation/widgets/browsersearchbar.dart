@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:browser_web_project/core/core.dart';
 
 class BrowserSearchBar extends StatelessWidget {
   final TextEditingController controller;
@@ -26,26 +27,47 @@ class BrowserSearchBar extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: const Color.fromRGBO(230, 229, 233, 1),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            padding: EdgeInsets.symmetric(
+              horizontal:
+                  isSearchFocused
+                      ? AppConstants.spacing16
+                      : AppConstants.spacing8,
+              vertical:
+                  isSearchFocused
+                      ? AppConstants.spacing8
+                      : AppConstants.spacing2,
             ),
+            decoration: BrowserTheme.getSearchBarDecoration(),
             child: Row(
               children: [
-                const SizedBox(width: 6),
+                SizedBox(width: AppConstants.spacing6),
                 Expanded(
                   child: TextField(
                     controller: controller,
                     textAlignVertical: TextAlignVertical.center,
                     textAlign: TextAlign.center,
-                    decoration: const InputDecoration(
+                    style: BrowserTheme.getUrlInputStyle(),
+                    decoration: InputDecoration(
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
                       isDense: true,
                       hintText: 'Nhập URL hoặc từ khóa...',
+                      hintStyle: BrowserTheme.getSearchHintStyle(),
                     ),
-                    onTap: onTap,
+                    onTap: () {
+                      onTap(); // Gọi callback ban đầu
+                      // Select all text khi tap vào searchbar
+                      controller.selection = TextSelection(
+                        baseOffset: 0,
+                        extentOffset: controller.text.length,
+                      );
+                    },
                     onChanged: onChanged,
                     onSubmitted: (_) => onSubmitted(),
                   ),
@@ -71,10 +93,7 @@ class BrowserSearchBar extends StatelessWidget {
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
           width: isSearchFocused ? 80 : 0,
-          constraints: const BoxConstraints(
-            minHeight: 0,
-            maxHeight: 48,
-          ),
+          constraints: const BoxConstraints(minHeight: 0, maxHeight: 48),
           child: AnimatedOpacity(
             duration: const Duration(milliseconds: 200),
             opacity: isSearchFocused ? 1.0 : 0.0,

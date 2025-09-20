@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
@@ -10,7 +9,8 @@ class BrowserWebView extends StatelessWidget {
   final Function(InAppWebViewController) onWebViewCreated;
   final Function(InAppWebViewController, WebUri?) onLoadStop;
   final Function(InAppWebViewController, int) onProgressChanged;
-  final Future<bool?> Function(InAppWebViewController, CreateWindowAction) onCreateWindow;
+  final Future<bool?> Function(InAppWebViewController, CreateWindowAction)
+  onCreateWindow;
   final Function(InAppWebViewController, DownloadStartRequest) onDownloadStart;
   final Function(InAppWebViewHitTestResult) onCreateContextMenu;
 
@@ -41,18 +41,20 @@ class BrowserWebView extends StatelessWidget {
       ),
       onWebViewCreated: (controller) async {
         await onWebViewCreated(controller);
-        
+
         // Apply UA based on device type
         await controller.setSettings(
           settings: InAppWebViewSettings(
-            userAgent: deviceType == DeviceType.mobile
-                ? "Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Mobile/15E148 Safari/604.1"
-                : "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+            userAgent:
+                deviceType == DeviceType.mobile
+                    ? "Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Mobile/15E148 Safari/604.1"
+                    : "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
           ),
         );
-        
+
         // Load saved URL or initial URL
-        final urlToLoad = savedUrlToLoad?.isNotEmpty == true ? savedUrlToLoad! : initialUrl;
+        final urlToLoad =
+            savedUrlToLoad?.isNotEmpty == true ? savedUrlToLoad! : initialUrl;
         await controller.loadUrl(
           urlRequest: URLRequest(url: WebUri(urlToLoad)),
         );
@@ -62,9 +64,7 @@ class BrowserWebView extends StatelessWidget {
       onCreateWindow: onCreateWindow,
       onDownloadStartRequest: onDownloadStart,
       contextMenu: ContextMenu(
-        settings: ContextMenuSettings(
-          hideDefaultSystemContextMenuItems: true,
-        ),
+        settings: ContextMenuSettings(hideDefaultSystemContextMenuItems: true),
         onCreateContextMenu: onCreateContextMenu,
       ),
     );

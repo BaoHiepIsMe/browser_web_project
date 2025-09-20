@@ -63,4 +63,4 @@ class BrowserModel extends BrowserEntity {
       isFullScreen: json['isFullScreen'] ?? false,
     );
   }
-} 
+}

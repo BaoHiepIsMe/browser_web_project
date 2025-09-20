@@ -9,7 +9,10 @@ class ImageDownloadRepositoryImpl implements ImageDownloadRepository {
   ImageDownloadRepositoryImpl({required this.dataSource});
 
   @override
-  Future<bool> downloadImage(ImageDownloadEntity imageDownload, {required BuildContext context}) async {
+  Future<bool> downloadImage(
+    ImageDownloadEntity imageDownload, {
+    required BuildContext context,
+  }) async {
     return await dataSource.downloadImage(imageDownload, context);
   }
 

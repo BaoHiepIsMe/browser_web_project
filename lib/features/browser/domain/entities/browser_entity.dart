@@ -40,4 +40,4 @@ class BrowserEntity {
       isFullScreen: isFullScreen ?? this.isFullScreen,
     );
   }
-} 
+}

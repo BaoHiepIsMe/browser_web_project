@@ -25,9 +25,6 @@ class ZoomControls extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: const BoxDecoration(
           color: Color.fromRGBO(242, 241, 247, 1),
-          boxShadow: [
-            BoxShadow(color: Colors.black12, blurRadius: 4),
-          ],
         ),
         child: Row(
           children: [

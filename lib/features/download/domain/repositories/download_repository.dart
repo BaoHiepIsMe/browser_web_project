@@ -11,9 +11,7 @@ abstract class DownloadRepository {
   Future<DownloadEntity> updateDownload(DownloadEntity download);
   Future<void> removeDownload(String id);
   Future<void> clearDownloads();
-  Future<void> pauseDownload(
-    String id
-  );
+  Future<void> pauseDownload(String id);
   Future<void> resumeDownload(
     String id,
     Function(int progress) onProgress,

@@ -371,6 +371,13 @@ class _HomeScreenState extends State<HomeScreen> {
     imageDownloadService.showImageDownloadDialog(imageSrc, context: context);
   }
 
+  double _getSearchBarBottom() {
+  final RenderBox renderBox = _searchBarKey.currentContext!.findRenderObject() as RenderBox;
+  final position = renderBox.localToGlobal(Offset.zero);
+  return position.dy + renderBox.size.height;
+}
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -474,6 +481,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
+
+              
 
             // WebView with overlays
             Expanded(
