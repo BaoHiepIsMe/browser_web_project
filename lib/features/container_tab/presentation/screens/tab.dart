@@ -133,7 +133,9 @@ class _TabContainerState extends State<TabContainer> {
                                             ? const SizedBox.shrink()
                                             : Container(
                                               decoration: BoxDecoration(
-                                                color: AppColors.white,
+                                                color: isDarkMode 
+                                                    ? BrowserColors.darkCard 
+                                                    : AppColors.white,
                                                 borderRadius:
                                                     BorderRadius.circular(
                                                       AppConstants.radius16,
