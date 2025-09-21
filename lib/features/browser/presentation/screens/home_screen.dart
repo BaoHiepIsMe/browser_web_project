@@ -1,7 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show Platform;
+import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
+import 'package:flutter/foundation.dart';
+
+import 'dart:io' show Platform;
+
 import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
@@ -12,12 +18,16 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/acction_select.dart';
 import 'package:browser_web_project/features/settings/presentation/screens/action_setting.dart';
 
+
+
+
 import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
 import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
 import 'package:browser_web_project/features/download/di/download_dependency_injection.dart';
 import 'package:browser_web_project/features/download/integration/browser_download_integration.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 import 'package:browser_web_project/features/browser/services/app_state_service.dart';
+
 class HomeScreen extends StatefulWidget {
   final String url;
 
@@ -30,6 +40,11 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   DeviceType currentDeviceType = DeviceType.mobile;
   InAppWebViewController? webViewController;
+
+  String get currentTabId => context.read<TabCubit>().currentTabId?.toString() ?? 'default';
+
+  int? get tabId => context.read<TabCubit>().currentTabId;
+
   final TextEditingController _textController = TextEditingController();
 
   // Đoạn dùng để đo vị trí search bar cho overlay suggestions
@@ -48,6 +63,16 @@ class _HomeScreenState extends State<HomeScreen> {
   String currentUrl = '';
   String? _savedUrlToLoad;
 
+  StreamSubscription? _homepageSub;
+
+  @override
+  void dispose() {
+    _homepageSub?.cancel(); // Hủy lắng nghe
+    _textController.dispose(); // cũng nên dispose controller
+    context.read<TabCubit>().clearCurrentTab();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -55,12 +80,15 @@ class _HomeScreenState extends State<HomeScreen> {
     _restoreSavedState();
   }
 
+
   Future<void> _restoreSavedState() async {
     try {
-      final savedZoom = await AppStateService.getZoomLevel();
-      final savedDevice = await AppStateService.getDeviceType();
-      final savedUrl = await AppStateService.getCurrentUrl();
-      final savedFullscreen = await AppStateService.getFullScreenState();
+      // Use tab-specific state
+      final tabId = currentTabId;
+      final savedZoom = await AppStateService.getTabZoomLevel(tabId);
+      final savedDevice = await AppStateService.getTabDeviceType(tabId);
+      final savedUrl = await AppStateService.getTabUrl(tabId);
+      final savedFullscreen = await AppStateService.getTabFullScreenState(tabId);
 
       if (!mounted) return;
       setState(() {
@@ -72,9 +100,9 @@ class _HomeScreenState extends State<HomeScreen> {
           _textController.text = _savedUrlToLoad!;
         }
       });
-      debugPrint("♻️ Restored state → device: ${savedDevice.name}, zoom: ${savedZoom.toStringAsFixed(2)}x, fullscreen: $savedFullscreen, url: ${_savedUrlToLoad ?? '(none)'}");
+      debugPrint("♻️ Restored tab $tabId state → device: ${savedDevice.name}, zoom: ${savedZoom.toStringAsFixed(2)}x, fullscreen: $savedFullscreen, url: ${_savedUrlToLoad ?? '(none)'}");
     } catch (e) {
-      debugPrint('Failed to restore saved state: $e');
+      debugPrint('Failed to restore saved state for tab $currentTabId: $e');
     }
   }
 
@@ -83,8 +111,8 @@ class _HomeScreenState extends State<HomeScreen> {
       currentDeviceType = deviceType;
     });
 
-    // Save device type immediately when changed
-    AppStateService.saveDeviceType(deviceType);
+    // Save device type for current tab
+    AppStateService.saveTabState(currentTabId, deviceType: deviceType);
 
     // Apply device-specific settings using WebView controller
     switch (deviceType) {
@@ -96,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
         break;
     }
     
-    debugPrint("🔄 Device switched to: ${deviceType.name}");
+    debugPrint("🔄 Tab $currentTabId device switched to: ${deviceType.name}");
   }
 
   void _applyMobileSettings() {
@@ -192,10 +220,14 @@ class _HomeScreenState extends State<HomeScreen> {
       finalUrl = 'https://www.google.com/search?q=$input';
     }
 
+
     // Update text controller to show the URL
     _textController.text = input;
 
+
     webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(finalUrl)));
+
+    AppStateService.saveTabState(currentTabId, url: finalUrl);
     setState(() {
       isTyping = false;
       searchSuggestions = [];
@@ -214,12 +246,12 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Zoom page
   void _zoomWeb() {
     final zoom = zoomLevel.toStringAsFixed(2);
-    debugPrint("🔍 Zoom level changed: ${zoom}x (${(zoomLevel * 100).toInt()}%)");
+    debugPrint("🔍 Tab $currentTabId zoom level changed: ${zoom}x (${(zoomLevel * 100).toInt()}%)");
     webViewController?.evaluateJavascript(
       source: "document.body.style.zoom = '$zoom'",
     );
-    // Persist zoom level
-    AppStateService.saveZoomLevel(zoomLevel);
+    // Persist zoom level for current tab
+    AppStateService.saveTabState(currentTabId, zoomLevel: zoomLevel);
   }
 
   /// Hiện popup xác nhận tải ảnh (giữ nguyên logic)
@@ -630,7 +662,29 @@ class _HomeScreenState extends State<HomeScreen> {
         IconButton(
           icon: const Icon(Icons.grid_view),
           color: CupertinoColors.activeBlue,
-          onPressed: () {},
+          onPressed: () async {
+                                        final title =
+                                            await webViewController?.getTitle();
+                                        final url =
+                                            (await webViewController?.getUrl())
+                                                ?.toString();
+                                        final screenshot =
+                                            await webViewController
+                                                    ?.takeScreenshot()
+                                                as Uint8List;
+                                        if (!mounted) return;
+                                        final int id = tabId ?? 1;
+
+                                        context.read<TabCubit>().addOrUpdateTab(
+                                          id, // id hiện tại (ví dụ: 1)
+                                          thumbnail: screenshot ?? Uint8List(0),
+                                          url: url ?? "",
+                                          title: title ?? "",
+                                        );
+
+                                        // mở màn hình tab
+                                        Navigator.pushNamed(context, '/tab');
+                                      },
         ),
         IconButton(
           icon: const Icon(Icons.download),
@@ -672,6 +726,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
+
             /// Thanh tìm kiếm + toolbar
             if (!isFullScreen)
               Padding(
@@ -845,7 +900,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       });
 
                       // Persist current URL after navigation completes
-                      await AppStateService.saveCurrentUrl(urlString);
+                      await AppStateService.saveTabState(currentTabId, url: urlString);
 
                       if (title != null && title.isNotEmpty) {
                         final historyCubit = context.read<HistoryCubit>();
@@ -1077,6 +1132,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
+
           ],
         ),
       ),
