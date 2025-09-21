@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 
 import 'dart:io' show Platform;
@@ -77,6 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _textController.text = widget.url;
+    requestStoragePermission();
     _restoreSavedState();
   }
 
@@ -296,6 +298,35 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
+
+  Future<bool> requestStoragePermission() async {
+  if (Platform.isAndroid) {
+    final androidInfo = await DeviceInfoPlugin().androidInfo;
+    final sdkInt = androidInfo.version.sdkInt;
+
+    if (sdkInt <= 29) {
+      // Android 10 trở xuống
+      final status = await Permission.storage.request();
+      return status.isGranted;
+    } else if (sdkInt >= 30) {
+      // Android 11 trở lên
+      if (await Permission.manageExternalStorage.isGranted) {
+        return true;
+      } else {
+        // Chuyển hướng đến trang cài đặt
+        final status = await Permission.manageExternalStorage.request();
+        if (status.isGranted) {
+          return true;
+        } else {
+          // Nếu vẫn chưa cấp, mở trang settings
+          await openAppSettings();
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
 
   /// Download image (sử dụng Permission phù hợp theo platform)
   /// Enhanced image download with content type detection and auto extension
