@@ -16,9 +16,10 @@ class BrowserColors {
   static const Color darkError = Color(0xFFF85149);                // Error red
   
   // Light mode colors - thiết kế sáng hiện đại
-  static const Color lightBackground = Color.fromRGBO(241, 240, 245, 1);            // Very light gray
+  static const Color lightBackground = Color.fromRGBO(246, 245, 248, 1);            // Very light gray
   static const Color lightSurface = Color(0xFFFFFFFF);             // Pure white
-  static const Color lightCard = Color(0xFFF6F8FA);               // Light card
+  static const Color lightCard = Color.fromRGBO(243, 242, 247, 1);               // Light card
+  static const Color lightCard1 = Color.fromARGB(1, 243, 242, 1);                    // Light card
   static const Color lightBorder = Color.fromRGBO(230, 229, 234, 1);             // Light border
   static const Color lightAccent = Color(0xFF0969DA);             // Blue accent
   static const Color lightSecondary = Color(0xFF6F42C1);          // Purple accent
@@ -41,6 +42,9 @@ class BrowserColors {
   /// Get màu cho card elements
   static Color getCardColor(bool isDark) {
     return isDark ? darkCard : lightCard;
+  }
+  static Color getCardColor1(bool isDark) {
+    return isDark ? darkCard : lightCard1;
   }
   
   /// Get màu border

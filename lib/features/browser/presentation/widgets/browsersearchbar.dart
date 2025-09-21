@@ -34,19 +34,14 @@ class BrowserSearchBar extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut,
-            padding: EdgeInsets.symmetric(
-              horizontal:
-                  isSearchFocused
-                      ? AppConstants.spacing16
-                      : AppConstants.spacing8,
-              vertical:
-                  isSearchFocused
-                      ? AppConstants.spacing8
-                      : AppConstants.spacing2,
+            height: 48, // Fixed height cho consistency
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppConstants.spacing12,
+              
             ),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppConstants.radius10),
-              color: BrowserColors.getCardColor(isDarkMode),
+              borderRadius: BorderRadius.circular(20),
+              color: BrowserColors.getCardColor1(isDarkMode),
               border: Border.all(
                 color: BrowserColors.getBorderColor(isDarkMode),
                 width: 1,
@@ -54,7 +49,7 @@ class BrowserSearchBar extends StatelessWidget {
             ),
             child: Row(
               children: [
-                SizedBox(width: AppConstants.spacing6),
+                
                 Expanded(
                   child: TextField(
                     controller: controller,
