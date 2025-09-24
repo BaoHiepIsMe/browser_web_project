@@ -9,4 +9,4 @@ class HistoryState with _$HistoryState {
     required bool enabled,
   }) = _Loaded;
   const factory HistoryState.error(String message) = _Error;
-} 
+}

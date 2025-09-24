@@ -1,6 +1,7 @@
-import 'package:browser_web_project/features/browser/presentation/screens/home_screen.dart';
-import 'package:browser_web_project/features/container_tab/domain/entities/tab_entity.dart';
-import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
+import 'package:browser_web_project/features/browser/browser.dart';
+import 'package:browser_web_project/features/container_tab/container_tab.dart';
+import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -22,8 +23,11 @@ class _TabContainerState extends State<TabContainer> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: Colors.blue,
+      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
         child: Column(
           children: [
@@ -44,9 +48,9 @@ class _TabContainerState extends State<TabContainer> {
 
                       return GridView.count(
                         crossAxisCount: selectedGrid,
-                        padding: const EdgeInsets.all(12),
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
+                        padding: EdgeInsets.all(AppConstants.spacing12),
+                        mainAxisSpacing: AppConstants.tabMainAxisSpacing,
+                        crossAxisSpacing: AppConstants.tabCrossAxisSpacing,
                         childAspectRatio: 7 / 12,
                         children: List.generate(maxCells, (index) {
                           final expectedId = index + 1;
@@ -61,20 +65,31 @@ class _TabContainerState extends State<TabContainer> {
                               tab.title.isEmpty &&
                               tab.thumbnail.isEmpty;
 
+                          // Get current tab ID from TabCubit to determine if this tab is selected
+                          final currentTabId =
+                              context.read<TabCubit>().currentTabId;
+                          final bool isSelected = tab.id == currentTabId;
+
                           return Stack(
                             children: [
                               GestureDetector(
                                 onTap: () {
                                   if (!isEmptyTab) {
-    context.read<TabCubit>().switchToTab(tab.id); // Thay đổi ở đây
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => HomeScreen(url: tab.url),
-      ),
-    );
-  } else {
-                                    context.read<TabCubit>().switchToTab(tab.id); // đặt id tab hiện tại
+                                    context.read<TabCubit>().switchToTab(
+                                      tab.id,
+                                    ); // Thay đổi ở đây
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) =>
+                                                HomeScreen(url: tab.url),
+                                      ),
+                                    );
+                                  } else {
+                                    context.read<TabCubit>().switchToTab(
+                                      tab.id,
+                                    ); // đặt id tab hiện tại
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -87,37 +102,51 @@ class _TabContainerState extends State<TabContainer> {
                                   }
                                 },
                                 child: Container(
-                                  decoration: BoxDecoration(
-                                    color:
-                                        isEmptyTab
-                                            ? Colors.white
-                                            : Colors.lightBlue[100],
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 2,
-                                    ),
-                                  ),
+                                  decoration:
+                                      BrowserTheme.getTabContainerDecoration(
+                                        backgroundColor: isDarkMode 
+                                            ? BrowserColors.darkCard
+                                            : AppColors.lightBlue100,
+                                        selectedColor: isDarkMode
+                                            ? BrowserColors.darkSurface
+                                            : AppColors.white,
+                                        isSelected: isEmptyTab,
+                                      ).copyWith(
+                                        border: Border.all(
+                                          color:
+                                              isSelected
+                                                  ? BrowserColors.getAccentColor(isDarkMode)
+                                                  : isDarkMode
+                                                      ? BrowserColors.darkBorder
+                                                      : AppColors.white,
+                                          width:
+                                              isSelected
+                                                  ? AppConstants
+                                                      .borderWidthExtraThick
+                                                  : AppConstants
+                                                      .borderWidthThick,
+                                        ),
+                                      ),
                                   child: Center(
                                     child:
                                         isEmptyTab
                                             ? const SizedBox.shrink()
                                             : Container(
                                               decoration: BoxDecoration(
-                                                color: Colors.white,
+                                                color: isDarkMode 
+                                                    ? BrowserColors.darkCard 
+                                                    : AppColors.white,
                                                 borderRadius:
-                                                    BorderRadius.circular(16),
-                                                border: Border.all(
-                                                  color: Colors.white,
-                                                  width: 2,
-                                                ),
+                                                    BorderRadius.circular(
+                                                      AppConstants.radius16,
+                                                    ),
                                               ),
                                               child: Stack(
                                                 children: [
                                                   ClipRRect(
                                                     borderRadius:
                                                         BorderRadius.circular(
-                                                          16,
+                                                          AppConstants.radius16,
                                                         ),
                                                     child: Image.memory(
                                                       tab.thumbnail,
@@ -131,17 +160,39 @@ class _TabContainerState extends State<TabContainer> {
                                                     left: 0,
                                                     right: 0,
                                                     child: Container(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                            4,
-                                                          ),
-                                                      color: Colors.black54,
+                                                      padding: EdgeInsets.all(
+                                                        AppConstants.spacing10,
+                                                      ),
+                                                      decoration: BoxDecoration(
+                                                        color: AppColors.black
+                                                            .withOpacity(0.54),
+                                                        borderRadius: BorderRadius.only(
+                                                          bottomLeft:
+                                                              Radius.circular(
+                                                                AppConstants
+                                                                    .radius16,
+                                                              ),
+                                                          bottomRight:
+                                                              Radius.circular(
+                                                                AppConstants
+                                                                    .radius16,
+                                                              ),
+                                                        ),
+                                                      ),
                                                       child: Text(
                                                         tab.title,
-                                                        style: const TextStyle(
-                                                          color: Colors.white,
-                                                          fontSize: 12,
-                                                        ),
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style:
+                                                            BrowserTheme.getTabTitleStyle(
+                                                              color:
+                                                                  AppColors
+                                                                      .white,
+                                                            ).copyWith(
+                                                              fontSize:
+                                                                  AppStyles
+                                                                      .fontSize12,
+                                                            ),
                                                         overflow:
                                                             TextOverflow
                                                                 .ellipsis,
@@ -156,27 +207,27 @@ class _TabContainerState extends State<TabContainer> {
                               ),
 
                               // ID ở góc trên bên trái
-                              Positioned(
-                                top: 6,
-                                left: 6,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black54,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    '${tab.id}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              // Positioned(
+                              //   top: 6,
+                              //   left: 6,
+                              //   child: Container(
+                              //     padding: const EdgeInsets.symmetric(
+                              //       horizontal: 6,
+                              //       vertical: 2,
+                              //     ),
+                              //     decoration: BoxDecoration(
+                              //       color: Colors.black54,
+                              //       borderRadius: BorderRadius.circular(8),
+                              //     ),
+                              //     child: Text(
+                              //       '${tab.id}',
+                              //       style: const TextStyle(
+                              //         color: Colors.white,
+                              //         fontSize: 12,
+                              //       ),
+                              //     ),
+                              //   ),
+                              // ),
 
                               // nút đóng (dấu trừ) ở góc trên phải
                               Positioned(
@@ -192,16 +243,18 @@ class _TabContainerState extends State<TabContainer> {
                                     );
                                   },
                                   child: Container(
-                                    width: 28,
-                                    height: 28,
-                                    decoration: const BoxDecoration(
-                                      color: Colors.black54,
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: isDarkMode 
+                                          ? BrowserColors.darkError 
+                                          : Colors.red,
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(
                                       Icons.remove,
                                       color: Colors.white,
-                                      size: 18,
+                                      size: 40,
                                     ),
                                   ),
                                 ),
@@ -220,17 +273,20 @@ class _TabContainerState extends State<TabContainer> {
 
             // Thanh điều khiển dưới
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              color: Colors.blue,
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+              color: BrowserColors.getScaffoldBackground(isDarkMode),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // Cancel
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text(
+                    child: Text(
                       "Cancel",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                      style: TextStyle(
+                        color: BrowserColors.getAccentColor(isDarkMode),
+                        fontSize: 16,
+                      ),
                     ),
                   ),
 
@@ -247,13 +303,17 @@ class _TabContainerState extends State<TabContainer> {
 
                   // Close All
                   TextButton(
+                    
                     onPressed: () async {
                       await context.read<TabCubit>().closeAllTabs();
                       await context.read<TabCubit>().initTabs(selectedGrid);
                     },
-                    child: const Text(
+                    child: Text(
                       "Close All",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                      style: TextStyle(
+                        color: BrowserColors.getAccentColor(isDarkMode),
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                 ],
@@ -268,6 +328,7 @@ class _TabContainerState extends State<TabContainer> {
   // Hàm tạo button grid
   Widget buildGridButton(String label, int grid) {
     final bool isSelected = selectedGrid == grid;
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () async {
         setState(() => selectedGrid = grid);
@@ -276,30 +337,38 @@ class _TabContainerState extends State<TabContainer> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
+          color: isSelected 
+              ? (isDarkMode ? BrowserColors.darkCard : Colors.white)
+              : (isDarkMode 
+                  ? BrowserColors.darkSurface 
+                  : const Color.fromARGB(255, 225, 225, 227)),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isSelected ? Colors.white : Colors.black26,
-            width: 1,
-          ),
+          
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.black : Colors.white,
-            fontSize: 14,
-          ),
-        ),
+        child: Text(label, style: TextStyle(
+          fontWeight: FontWeight.bold,
+          color: isDarkMode 
+              ? BrowserColors.getPrimaryTextColor(isDarkMode)
+              : Colors.black, 
+          fontSize: 14)),
       ),
     );
   }
 
   Widget buildEmptyCell() {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white, // ô trống màu trắng
+        color: isDarkMode 
+            ? BrowserColors.darkCard 
+            : Colors.white, // ô trống màu trắng
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white, width: 2),
+        border: Border.all(
+          color: isDarkMode 
+              ? BrowserColors.darkBorder 
+              : Colors.white, 
+          width: 2
+        ),
       ),
     );
   }

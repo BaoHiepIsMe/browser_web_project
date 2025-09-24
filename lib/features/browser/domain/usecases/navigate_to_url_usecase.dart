@@ -9,4 +9,4 @@ class NavigateToUrlUseCase {
     final formattedUrl = url.startsWith("http") ? url : "https://$url";
     await repository.setUrl(formattedUrl);
   }
-} 
+}

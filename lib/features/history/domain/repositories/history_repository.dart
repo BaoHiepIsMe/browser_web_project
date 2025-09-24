@@ -7,4 +7,4 @@ abstract class HistoryRepository {
   Future<void> clearHistory();
   Future<bool> isHistoryEnabled();
   Future<void> setHistoryEnabled(bool enabled);
-} 
+}

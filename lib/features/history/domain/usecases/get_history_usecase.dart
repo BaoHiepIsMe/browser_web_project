@@ -9,4 +9,4 @@ class GetHistoryUseCase {
   Future<List<HistoryEntity>> call() async {
     return await repository.getHistory();
   }
-} 
+}

@@ -9,4 +9,4 @@ class AddHistoryUseCase {
   Future<void> call(HistoryEntity history) async {
     return await repository.addHistory(history);
   }
-} 
+}

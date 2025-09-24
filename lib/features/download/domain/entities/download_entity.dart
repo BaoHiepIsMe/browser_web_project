@@ -4,7 +4,7 @@ enum DownloadStatus {
   completed,
   failed,
   cancelled,
-  paused
+  paused,
 }
 
 class DownloadEntity {
@@ -88,9 +88,10 @@ class DownloadEntity {
       fileSize: json['fileSize'] as int,
       status: DownloadStatus.values[json['status'] as int],
       createdAt: DateTime.fromMillisecondsSinceEpoch(json['createdAt'] as int),
-      completedAt: json['completedAt'] != null 
-          ? DateTime.fromMillisecondsSinceEpoch(json['completedAt'] as int)
-          : null,
+      completedAt:
+          json['completedAt'] != null
+              ? DateTime.fromMillisecondsSinceEpoch(json['completedAt'] as int)
+              : null,
       progress: json['progress'] as int?,
       errorMessage: json['errorMessage'] as String?,
     );

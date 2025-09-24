@@ -1,0 +1,25 @@
+// Browser feature barrel export
+export 'data/datasource/browser_local_data_source.dart';
+export 'data/datasource/browser_local_data_source_impl.dart';
+export 'data/model/browser_model.dart';
+export 'data/repositories/browser_repository_impl.dart';
+export 'domain/entities/browser_entity.dart';
+export 'domain/entities/browser_infor.dart';
+export 'domain/repositories/browser_repository.dart';
+export 'domain/usecases/get_browser_info_usecase.dart';
+export 'domain/usecases/navigate_to_url_usecase.dart';
+export 'domain/usecases/set_zoom_level_usecase.dart';
+export 'domain/usecases/update_browser_state_usecase.dart';
+export 'presentation/cubits/browser_cubit.dart';
+export 'presentation/function_inweb/add_history.dart';
+export 'presentation/function_inweb/webview_controller.dart';
+export 'presentation/screens/home_screen.dart';
+export 'presentation/widgets/acction_select.dart';
+export 'presentation/widgets/browsersearchbar.dart';
+export 'presentation/widgets/browsertoolbar.dart';
+export 'presentation/widgets/browserwebview.dart';
+export 'presentation/widgets/device_selector.dart';
+export 'presentation/widgets/searchsuggestion.dart';
+export 'presentation/widgets/toolbar.dart';
+export 'presentation/widgets/zoomcontrol.dart';
+export 'services/app_state_service.dart';

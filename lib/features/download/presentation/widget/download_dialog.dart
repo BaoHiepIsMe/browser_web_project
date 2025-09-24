@@ -27,10 +27,7 @@ class _DownloadDialogState extends State<DownloadDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          Icon(
-            Icons.download,
-            color: Theme.of(context).primaryColor,
-          ),
+          Icon(Icons.download, color: Theme.of(context).primaryColor),
           const SizedBox(width: 8),
           const Text('Download File'),
         ],
@@ -46,10 +43,7 @@ class _DownloadDialogState extends State<DownloadDialog> {
           const SizedBox(height: 8),
           Text(
             'URL: ${widget.url}',
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 12,
-            ),
+            style: TextStyle(color: Colors.grey[600], fontSize: 12),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -94,7 +88,7 @@ class _DownloadDialogState extends State<DownloadDialog> {
         if (!_isDownloading) ...[
           TextButton(
             onPressed: () => Navigator.of(context).pop(null),
-            child: const Text('Cancel'),  
+            child: const Text('Cancel'),
           ),
           ElevatedButton.icon(
             onPressed: _startDownload,
@@ -103,7 +97,10 @@ class _DownloadDialogState extends State<DownloadDialog> {
           ),
         ] else ...[
           TextButton(
-            onPressed: _errorMessage != null ? () => Navigator.of(context).pop(null) : null,
+            onPressed:
+                _errorMessage != null
+                    ? () => Navigator.of(context).pop(null)
+                    : null,
             child: const Text('Close'),
           ),
         ],
@@ -187,19 +184,11 @@ class DownloadProgressDialog extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '$progress%',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: onCancel,
-          child: const Text('Cancel'),
-        ),
-      ],
+      actions: [TextButton(onPressed: onCancel, child: const Text('Cancel'))],
     );
   }
 }

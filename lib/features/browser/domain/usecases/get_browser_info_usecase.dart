@@ -9,4 +9,4 @@ class GetBrowserInfoUseCase {
   Future<BrowserEntity> call() async {
     return await repository.getBrowserInfo();
   }
-} 
+}

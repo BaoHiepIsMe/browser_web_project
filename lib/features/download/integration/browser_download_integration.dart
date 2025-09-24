@@ -4,20 +4,22 @@ import 'package:browser_web_project/features/download/di/download_dependency_inj
 import 'dart:convert'; // Import for UTF-8 decoding
 
 class BrowserDownloadIntegration {
-  static Future<void> setupDownloadHandling(InAppWebViewController controller) async {
+  static Future<void> setupDownloadHandling(
+    InAppWebViewController controller,
+  ) async {
     try {
       // Initialize download dependencies
       await DownloadDependencyInjection.initialize();
-      
+
       // Get the webview interceptor
       final interceptor = DownloadDependencyInjection.webViewInterceptor;
-      
+
       // Set up download interceptor
       interceptor.setupDownloadInterceptor(controller);
-      
+
       // Set up navigation interceptor using shouldOverrideUrlLoading
       // This will be handled in the InAppWebView widget configuration
-      
+
       // Set up JavaScript handler for download links
       controller.addJavaScriptHandler(
         handlerName: 'downloadHandler',
@@ -25,23 +27,25 @@ class BrowserDownloadIntegration {
           if (args.isNotEmpty) {
             final url = args[0] as String;
             final fileName = args.length > 1 ? args[1] as String : null;
-            
+
             await _handleDownloadRequest(url, fileName);
           }
         },
       );
-      
     } catch (e) {
       debugPrint('Failed to setup download handling: $e');
     }
   }
 
   /// Handle download request from browser
-  static Future<void> _handleDownloadRequest(String url, String? fileName) async {
+  static Future<void> _handleDownloadRequest(
+    String url,
+    String? fileName,
+  ) async {
     try {
       // Get the download manager
       final downloadManager = DownloadDependencyInjection.downloadManager;
-      
+
       // Decode UTF-8 filename if needed
       String? decodedFileName = fileName;
       if (decodedFileName != null) {
@@ -61,7 +65,7 @@ class BrowserDownloadIntegration {
           }
         }
       }
-      
+
       // Show download dialog
       await downloadManager.handleDownloadRequest(
         context: _getCurrentContext(),
@@ -89,19 +93,19 @@ class BrowserDownloadIntegration {
     try {
       final downloadManager = DownloadDependencyInjection.downloadManager;
       final interceptor = DownloadDependencyInjection.webViewInterceptor;
-      
+
       // Try to get filename from Content-Disposition header if not provided
       String? finalFileName = fileName;
       if (finalFileName == null || finalFileName.isEmpty) {
         // First try to get from Content-Disposition
-        finalFileName = await interceptor.getFilenameFromContentDisposition(url);
-        
+        finalFileName = await interceptor.getFilenameFromContentDisposition(
+          url,
+        );
+
         // If still null, use the suggested filename from URL
-        if (finalFileName == null) {
-          finalFileName = interceptor.getSuggestedFileName(url);
-        }
+        finalFileName ??= interceptor.getSuggestedFileName(url);
       }
-      
+
       // Decode UTF-8 filename if needed
       if (finalFileName != null) {
         try {
@@ -120,13 +124,13 @@ class BrowserDownloadIntegration {
           }
         }
       }
-      
+
       final result = await downloadManager.handleDownloadRequest(
         context: context,
         url: url,
         fileName: finalFileName,
       );
-      if(result){
+      if (result) {
         return true;
       } else {
         return false;
@@ -134,10 +138,9 @@ class BrowserDownloadIntegration {
     } catch (e) {
       debugPrint('Failed to handle download request: $e');
       if (e.toString().contains("cancel")) {
-        return false; 
+        return false;
       }
       rethrow;
     }
-    
   }
 }

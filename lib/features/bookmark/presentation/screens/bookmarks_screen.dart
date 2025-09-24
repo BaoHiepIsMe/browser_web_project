@@ -1,14 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:browser_web_project/features/bookmark/domain/entities/bookmark_entity.dart';
-import 'package:browser_web_project/features/bookmark/presentation/cubits/bookmark_cubit.dart';
-import 'package:browser_web_project/features/browser/presentation/screens/home_screen.dart';
+import 'package:browser_web_project/features/bookmark/bookmark.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
+import '../widgets/widgets.dart';
 
-class BookmarksScreen extends StatelessWidget {
+class BookmarksScreen extends StatefulWidget {
   const BookmarksScreen({super.key});
 
   @override
+  State<BookmarksScreen> createState() => _BookmarksScreenState();
+}
+
+class _BookmarksScreenState extends State<BookmarksScreen> {
+  bool isEditMode = false;
+
+  void _toggleEditMode() {
+    setState(() {
+      isEditMode = !isEditMode;
+    });
+  }
+
+  void _reorderBookmarks(List<BookmarkEntity> bookmarks, int oldIndex, int newIndex) {
+    if (newIndex > oldIndex) {
+      newIndex -= 1;
+    }
+    
+    final bookmarksList = List<BookmarkEntity>.from(bookmarks);
+    final BookmarkEntity item = bookmarksList.removeAt(oldIndex);
+    bookmarksList.insert(newIndex, item);
+    
+    // Update the bookmark order in cubit
+    context.read<BookmarkCubit>().reorderBookmarks(bookmarksList);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
     final args =
         ModalRoute.of(context)?.settings.arguments as Map<String, String>?;
 
@@ -16,75 +44,25 @@ class BookmarksScreen extends StatelessWidget {
     final url = args?['url'] ?? 'No URL';
 
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
         child: Column(
           children: [
-            _buildAppBar(context),
+            BookmarkAppBar(
+              isEditMode: isEditMode,
+              onToggleEditMode: _toggleEditMode,
+            ),
             Expanded(
               child: BlocBuilder<BookmarkCubit, BookmarkState>(
                 builder: (context, state) {
                   return state.maybeWhen(
                     loaded: (bookmarks) {
-                      return ListView(
-                        children: [
-                          ...bookmarks
-                              .map(
-                                (bookmark) =>
-                                    _buildBookmarkItem(bookmark, context),
-                              )
-                              ,
-                          const SizedBox(height: 16),
-                          _buildActionButton(
-                            "Add Current Page",
-                            onTap: () {
-                              context.read<BookmarkCubit>().add(
-                                BookmarkEntity(title: title, url: url),
-                              );
-                            },
-                          ),
-                          _buildActionButton(
-                            "Delete All Bookmarks",
-                            isDestructive: true,
-                            onTap: () {
-                              context.read<BookmarkCubit>().clearAllBookmarks();
-                            },
-                          ),
-                          _buildActionButton(
-                            "Export to Files",
-                            onTap: () {
-                              // TODO: Export logic
-                            },
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
-                              "You can manage the exported files in the system's Files app.",
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          _buildActionButton(
-                            "Import from Files",
-                            onTap: () {
-                              // TODO: Import logic
-                            },
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
-                              "The imported bookmarks will be merged with the existing ones.",
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                        ],
+                      return BookmarkListWidget(
+                        bookmarks: bookmarks,
+                        isEditMode: isEditMode,
+                        title: title,
+                        url: url,
+                        onReorder: _reorderBookmarks,
                       );
                     },
                     orElse:
@@ -95,113 +73,6 @@ class BookmarksScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.close, color: Colors.black),
-            onPressed: () => Navigator.pop(context),
-          ),
-          const Expanded(
-            child: Text(
-              'Bookmarks',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.black,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              // TODO: Edit logic
-            },
-            child: const Text("Edit", style: TextStyle(color: Colors.blue)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBookmarkItem(BookmarkEntity bookmark, BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        final url = bookmark.url;
-        if (url.isNotEmpty) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => HomeScreen(url: url)),
-          );
-        }
-      },
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.bookmark, color: Colors.blue),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    bookmark.title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                  Text(
-                    bookmark.url,
-                    style: const TextStyle(fontSize: 13, color: Colors.black),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
-              onPressed: () {
-                context.read<BookmarkCubit>().remove(bookmark.url);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionButton(
-    String text, {
-    bool isDestructive = false,
-    required VoidCallback onTap,
-  }) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: isDestructive ? Colors.red : Colors.blue,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-        onPressed: onTap,
-        child: Text(text, style: const TextStyle(fontWeight: FontWeight.w500)),
       ),
     );
   }

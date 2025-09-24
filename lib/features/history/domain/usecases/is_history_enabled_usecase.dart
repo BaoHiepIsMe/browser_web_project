@@ -8,4 +8,4 @@ class IsHistoryEnabledUseCase {
   Future<bool> call() async {
     return await repository.isHistoryEnabled();
   }
-} 
+}

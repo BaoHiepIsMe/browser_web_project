@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
-import '../cubits/history_cubit.dart';
+import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/features/history/history.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
         child: Column(
           children: [
@@ -22,19 +26,27 @@ class HistoryScreen extends StatelessWidget {
                       return ListView(
                         children: [
                           _buildEnableSwitch(context, enabled),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 30),
+                            child: Text(
+                              "TIP: The history button can be added to the navigation bar in settings",
+                              style: TextStyle(
+                                color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 16),
-                          ...items
-                              .map(
-                                (item) => _buildHistoryItem(item, context),
-                              )
-                              ,
+                          ...items.map(
+                            (item) => _buildHistoryItem(item, context),
+                          ),
 
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
                               "The maximum number of history items is 100. Older items will start to be deleted automatically when the max is reached",
                               style: TextStyle(
-                                color: Colors.black,
+                                color: BrowserColors.getSecondaryTextColor(isDarkMode),
                                 fontSize: 13,
                               ),
                             ),
@@ -43,7 +55,8 @@ class HistoryScreen extends StatelessWidget {
                         ],
                       );
                     },
-                    orElse: () => const Center(child: CircularProgressIndicator()),
+                    orElse:
+                        () => const Center(child: CircularProgressIndicator()),
                   );
                 },
               ),
@@ -55,22 +68,25 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black),
+            icon: Icon(Icons.close, color: BrowserColors.getPrimaryTextColor(isDarkMode)),
             onPressed: () => Navigator.pop(context),
           ),
-          const Expanded(
+          Expanded(
             child: Text(
               'History',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: BrowserColors.getPrimaryTextColor(isDarkMode),
               ),
             ),
           ),
@@ -78,7 +94,13 @@ class HistoryScreen extends StatelessWidget {
             onPressed: () {
               context.read<HistoryCubit>().clearAllHistory();
             },
-            child: const Text("Clear", style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+            child: Text(
+              "Clear",
+              style: TextStyle(
+                color: BrowserColors.darkError, 
+                fontWeight: FontWeight.bold
+              ),
+            ),
           ),
         ],
       ),
@@ -86,31 +108,42 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildEnableSwitch(BuildContext context, bool enabled) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: BrowserColors.getCardColor(isDarkMode),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: BrowserColors.getBorderColor(isDarkMode),
+          width: 0.5,
+        ),
       ),
       child: Row(
         children: [
-          const Icon(Icons.history, color: Colors.blue),
+          Icon(
+            Icons.history, 
+            color: BrowserColors.getAccentColor(isDarkMode)
+          ),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Text(
               'Enable History',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: BrowserColors.getPrimaryTextColor(isDarkMode),
               ),
             ),
           ),
           Switch(
             value: enabled,
-            onChanged: (value) => context.read<HistoryCubit>().toggleEnable(value),
-            activeThumbColor: Colors.green,
+            onChanged:
+                (value) => context.read<HistoryCubit>().toggleEnable(value),
+            activeColor: BrowserColors.darkSuccess,
           ),
         ],
       ),
@@ -118,66 +151,163 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildHistoryItem(HistoryEntity item, BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        final url = item.url;
-        if (url.isNotEmpty) {
-          // Instead of creating new HomeScreen, pop back with URL
-          Navigator.pop(context, url);
-        }
-      },
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.history, color: Colors.blue),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Dismissible(
+        key: Key(item.url),
+        direction: DismissDirection.endToStart,
+        confirmDismiss: (direction) => _showDeleteConfirmation(context, item),
+        background: _buildDismissBackground(),
+        onDismissed: (direction) => _onDismissed(context, item),
+        child: Container(
+          decoration: BoxDecoration(
+            color: BrowserColors.getCardColor(isDarkMode),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: BrowserColors.getBorderColor(isDarkMode),
+              width: 0.5,
+            ),
+            
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: GestureDetector(
+              onTap: () {
+                final url = item.url;
+                if (url.isNotEmpty) {
+                  // Instead of creating new HomeScreen, pop back with URL
+                  Navigator.pop(context, url);
+                }
+              },
+              child: Row(
                 children: [
-                  Text(
-                    item.title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                  // History icon
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Icon(
+                      Icons.history,
+                      color: BrowserColors.getAccentColor(isDarkMode),
+                      size: 20,
                     ),
                   ),
-                  Text(
-                    item.url,
-                    style: const TextStyle(fontSize: 13, color: Colors.black),
+                  const SizedBox(width: 8),
+                  // History content
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.title,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                item.url,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Text(
+                              ' • ${_formatTimestamp(item.timestamp)}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  Text(
-                    _formatTimestamp(item.timestamp),
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
+                  const SizedBox(width: 12),
+                  // Delete button
+                  
                 ],
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
-              onPressed: () {
-                context.read<HistoryCubit>().remove(item.url);
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
+  Widget _buildDismissBackground() {
+    return Container(
+      decoration: BoxDecoration(
+        color: BrowserColors.darkError,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(right: 20),
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'Delete',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
+  Future<bool?> _showDeleteConfirmation(BuildContext context, HistoryEntity item) async {
+    return await CommonDialog.showConfirmation(
+      context: context,
+      title: 'Delete History',
+      message: 'Are you sure you want to delete "${item.title}"?',
+      confirmText: 'Delete',
+      icon: Icons.history,
+      isDestructive: true,
+    );
+  }
+
+  void _onDismissed(BuildContext context, HistoryEntity item) {
+    context.read<HistoryCubit>().remove(item.url);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('History "${item.title}" deleted'),
+        duration: const Duration(seconds: 3),
+        backgroundColor: BrowserColors.darkError,
+        action: SnackBarAction(
+          label: 'Undo',
+          textColor: Colors.white,
+          onPressed: () {
+            context.read<HistoryCubit>().add(item);
+          },
+        ),
+      ),
+    );
+  }
 
   String _formatTimestamp(DateTime timestamp) {
     final now = DateTime.now();
     final difference = now.difference(timestamp);
-    
+
     if (difference.inDays > 0) {
       return '${difference.inDays}d ago';
     } else if (difference.inHours > 0) {

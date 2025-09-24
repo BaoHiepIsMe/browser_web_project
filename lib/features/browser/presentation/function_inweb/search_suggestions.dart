@@ -17,7 +17,7 @@ class SearchSuggestionsWidget extends StatelessWidget {
       left: 10,
       right: 10,
       child: Material(
-        elevation: 4,
+        elevation: 0,
         borderRadius: BorderRadius.circular(8),
         child: ListView.builder(
           shrinkWrap: true,

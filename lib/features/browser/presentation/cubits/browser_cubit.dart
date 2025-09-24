@@ -38,7 +38,9 @@ class BrowserCubit extends Cubit<BrowserState> {
       await setZoomLevel(zoomLevel);
       final currentState = state;
       if (currentState is _Loaded) {
-        final updatedEntity = currentState.browserEntity.copyWith(zoomLevel: zoomLevel);
+        final updatedEntity = currentState.browserEntity.copyWith(
+          zoomLevel: zoomLevel,
+        );
         emit(BrowserState.loaded(updatedEntity));
         await updateBrowserState(updatedEntity);
       }
@@ -95,7 +97,9 @@ class BrowserCubit extends Cubit<BrowserState> {
     try {
       final currentState = state;
       if (currentState is _Loaded) {
-        final updatedEntity = currentState.browserEntity.copyWith(isLoading: isLoading);
+        final updatedEntity = currentState.browserEntity.copyWith(
+          isLoading: isLoading,
+        );
         emit(BrowserState.loaded(updatedEntity));
         await updateBrowserState(updatedEntity);
       }
@@ -108,7 +112,9 @@ class BrowserCubit extends Cubit<BrowserState> {
     try {
       final currentState = state;
       if (currentState is _Loaded) {
-        final updatedEntity = currentState.browserEntity.copyWith(progress: progress);
+        final updatedEntity = currentState.browserEntity.copyWith(
+          progress: progress,
+        );
         emit(BrowserState.loaded(updatedEntity));
         await updateBrowserState(updatedEntity);
       }
@@ -121,7 +127,9 @@ class BrowserCubit extends Cubit<BrowserState> {
     try {
       final currentState = state;
       if (currentState is _Loaded) {
-        final updatedEntity = currentState.browserEntity.copyWith(canGoBack: canGoBack);
+        final updatedEntity = currentState.browserEntity.copyWith(
+          canGoBack: canGoBack,
+        );
         emit(BrowserState.loaded(updatedEntity));
         await updateBrowserState(updatedEntity);
       }
@@ -134,7 +142,9 @@ class BrowserCubit extends Cubit<BrowserState> {
     try {
       final currentState = state;
       if (currentState is _Loaded) {
-        final updatedEntity = currentState.browserEntity.copyWith(canGoForward: canGoForward);
+        final updatedEntity = currentState.browserEntity.copyWith(
+          canGoForward: canGoForward,
+        );
         emit(BrowserState.loaded(updatedEntity));
         await updateBrowserState(updatedEntity);
       }

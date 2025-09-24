@@ -30,4 +30,4 @@ class HistoryModel extends HistoryEntity {
       timestamp: entity.timestamp,
     );
   }
-} 
+}

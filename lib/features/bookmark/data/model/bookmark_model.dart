@@ -12,9 +12,6 @@ class BookmarkModel extends BookmarkEntity {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'title': title,
-      'url': url,
-    };
+    return {'title': title, 'url': url};
   }
 }

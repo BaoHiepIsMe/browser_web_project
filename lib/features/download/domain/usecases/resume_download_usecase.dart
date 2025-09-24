@@ -9,8 +9,13 @@ class ResumeDownloadUseCase {
     String id,
     Function(int progress) onProgress,
     Function(int filesize) onFileSize,
-    Function(int downloadedBytes) onDownloadedBytes
+    Function(int downloadedBytes) onDownloadedBytes,
   ) async {
-    return await repository.resumeDownload(id, onProgress, onFileSize, onDownloadedBytes);
+    return await repository.resumeDownload(
+      id,
+      onProgress,
+      onFileSize,
+      onDownloadedBytes,
+    );
   }
 }

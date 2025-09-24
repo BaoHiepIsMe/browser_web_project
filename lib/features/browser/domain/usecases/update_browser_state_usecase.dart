@@ -9,4 +9,4 @@ class UpdateBrowserStateUseCase {
   Future<void> call(BrowserEntity browserEntity) async {
     await repository.updateBrowserState(browserEntity);
   }
-} 
+}

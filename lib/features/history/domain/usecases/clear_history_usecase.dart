@@ -8,4 +8,4 @@ class ClearHistoryUseCase {
   Future<void> call() async {
     return await repository.clearHistory();
   }
-} 
+}

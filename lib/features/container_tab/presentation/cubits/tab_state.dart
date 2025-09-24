@@ -6,5 +6,5 @@ class TabState with _$TabState {
   const factory TabState.loading() = _Loading;
   const factory TabState.success(List<TabEntity> tabs) = _Success;
   const factory TabState.failure(String message) = _Failure;
-  const factory TabState.setGrid(int grid) = _SetGrid; 
+  const factory TabState.setGrid(int grid) = _SetGrid;
 }

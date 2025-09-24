@@ -8,4 +8,4 @@ class RemoveHistoryUseCase {
   Future<void> call(String url) async {
     return await repository.removeHistory(url);
   }
-} 
+}

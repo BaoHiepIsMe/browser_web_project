@@ -11,11 +11,12 @@ class AppStateService {
 
   static const String _defaultTabId = 'default';
 
-  static Future<void> saveTabState(String tabId, {
+  static Future<void> saveTabState(
+    String tabId, {
     String? url,
     double? zoomLevel,
     DeviceType? deviceType,
-    bool? isFullScreen
+    bool? isFullScreen,
   }) async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -24,9 +25,9 @@ class AppStateService {
     final Map<String, dynamic> tabStates = json.decode(tabStatesJson);
 
     // Get or create state for this tab
-    final Map<String,dynamic> tabState = tabStates[tabId] ?? {};
+    final Map<String, dynamic> tabState = tabStates[tabId] ?? {};
     // Update only provided values
-    if (url != null) tabState['url'] =url;
+    if (url != null) tabState['url'] = url;
     if (zoomLevel != null) tabState['zoomLevel'] = zoomLevel;
     if (deviceType != null) tabState['deviceType'] = deviceType.name;
     if (isFullScreen != null) tabState['isFullScreen'] = isFullScreen;
@@ -34,8 +35,9 @@ class AppStateService {
     tabStates[tabId] = tabState;
     await prefs.setString(_tabStateKey, json.encode(tabStates));
   }
+
   // Load tab-specific state
-  static Future<Map<String,dynamic>> getTabState(String tabId) async {
+  static Future<Map<String, dynamic>> getTabState(String tabId) async {
     final prefs = await SharedPreferences.getInstance();
     final tabStatesJson = prefs.getString(_tabStateKey) ?? '{}';
     final Map<String, dynamic> tabStates = json.decode(tabStatesJson);
@@ -102,12 +104,12 @@ class AppStateService {
     return await getTabFullScreenState(_defaultTabId);
   }
 
-   // Clear tab state
+  // Clear tab state
   static Future<void> clearTabState(String tabId) async {
     final prefs = await SharedPreferences.getInstance();
     final tabStatesJson = prefs.getString(_tabStateKey) ?? '{}';
     final Map<String, dynamic> tabStates = json.decode(tabStatesJson);
-    
+
     tabStates.remove(tabId);
     await prefs.setString(_tabStateKey, json.encode(tabStates));
   }
