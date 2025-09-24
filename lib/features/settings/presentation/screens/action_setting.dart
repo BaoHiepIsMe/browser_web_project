@@ -107,10 +107,10 @@ class _SettingsModalState extends State<_SettingsModal> {
                             Container(
                               child: Column(
                                 children: [
-                                  //Update to Pro
-                                  UpgradeToPro(),
-                                  //Our Other Apps
-                                  OurOtherApp(),
+                                  // //Update to Pro
+                                  // UpgradeToPro(),
+                                  // //Our Other Apps
+                                  // OurOtherApp(),
                                   //App Icon
                                   AppIcon(),
                                   // Home Page - BookMarks - History
@@ -133,10 +133,10 @@ class _SettingsModalState extends State<_SettingsModal> {
                                   LanguageSettings(),
                                   //Delete All Data
                                   DeleteAllData(),
-                                  //Share Apps
-                                  ShareApp(),
-                                  //OtherSettings
-                                  OtherSettings(),
+                                  // //Share Apps
+                                  // ShareApp(),
+                                  // //OtherSettings
+                                  // OtherSettings(),
                                 ],
                               ),
                             ),

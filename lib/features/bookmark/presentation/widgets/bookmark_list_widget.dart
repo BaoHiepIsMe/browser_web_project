@@ -121,39 +121,39 @@ class BookmarkListWidget extends StatelessWidget {
           context.read<BookmarkCubit>().clearAllBookmarks();
         },
       ),
-      BookmarkActionButton(
-        text: "Export to Files",
-        onTap: () {
-          // TODO: Export logic
-        },
-      ),
-      Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          "You can manage the exported files in the system's Files app.",
-          style: TextStyle(
-            color: BrowserColors.getPrimaryTextColor(isDarkMode),
-            fontSize: 13,
-          ),
-        ),
-      ),
-      const SizedBox(height: 12),
-      BookmarkActionButton(
-        text: "Import from Files",
-        onTap: () {
-          // TODO: Import logic
-        },
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          "The imported bookmarks will be merged with the existing ones.",
-          style: TextStyle(
-            color: BrowserColors.getPrimaryTextColor(isDarkMode),
-            fontSize: 13,
-          ),
-        ),
-      ),
+      // BookmarkActionButton(
+      //   text: "Export to Files",
+      //   onTap: () {
+      //     // TODO: Export logic
+      //   },
+      // ),
+      // Padding(
+      //   padding: EdgeInsets.symmetric(horizontal: 16),
+      //   child: Text(
+      //     "You can manage the exported files in the system's Files app.",
+      //     style: TextStyle(
+      //       color: BrowserColors.getPrimaryTextColor(isDarkMode),
+      //       fontSize: 13,
+      //     ),
+      //   ),
+      // ),
+      // const SizedBox(height: 12),
+      // BookmarkActionButton(
+      //   text: "Import from Files",
+      //   onTap: () {
+      //     // TODO: Import logic
+      //   },
+      // ),
+      // Padding(
+      //   padding: const EdgeInsets.symmetric(horizontal: 16),
+      //   child: Text(
+      //     "The imported bookmarks will be merged with the existing ones.",
+      //     style: TextStyle(
+      //       color: BrowserColors.getPrimaryTextColor(isDarkMode),
+      //       fontSize: 13,
+      //     ),
+      //   ),
+      // ),
     ];
   }
 }
