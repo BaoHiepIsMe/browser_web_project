@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.browser_web_project">
+    <uses-permission android:name="android.permission.INTERNET"/>
 
     <!-- Android 11 trở lên: quyền quản lý toàn bộ file -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
