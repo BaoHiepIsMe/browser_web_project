@@ -83,19 +83,20 @@ class _TabContainerState extends State<TabContainer> {
                                       MaterialPageRoute(
                                         builder:
                                             (context) =>
-                                                HomeScreen(url: tab.url),
+                                                HomeScreen(url: tab.url.trim()),
                                       ),
                                     );
                                   } else {
                                     context.read<TabCubit>().switchToTab(
                                       tab.id,
-                                    ); // đặt id tab hiện tại
+                                    );
+                                    final String urlLoad = "https://www.google.com";
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
                                         builder:
-                                            (context) => HomeScreen(
-                                              url: " https://www.google.com",
+                                            (context) => HomeScreen( 
+                                              url: urlLoad.trim(),
                                             ),
                                       ),
                                     );
