@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'core/core.dart';
 import 'core/services/auto_theme_service.dart';
 import 'core/utils/debug_helper.dart';
+import 'core/providers/theme_provider.dart';
 
 // App barrel import
 import 'features/bookmark/bookmark.dart';
@@ -22,6 +23,9 @@ void main() async {
   // Initialize auto theme service first
   final autoThemeService = AutoThemeService();
   await autoThemeService.initialize();
+  
+  // Initialize app theme provider
+  final appThemeProvider = AppThemeProvider();
   
   // Set up debug helper
   DebugHelper.setAutoThemeService(autoThemeService);
@@ -164,8 +168,15 @@ void main() async {
               )..loadTabs(),
         ),
       ],
-      child: ChangeNotifierProvider<AutoThemeService>.value(
-        value: autoThemeService,
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AutoThemeService>.value(
+            value: autoThemeService,
+          ),
+          ChangeNotifierProvider<AppThemeProvider>.value(
+            value: appThemeProvider,
+          ),
+        ],
         child: const MyApp(),
       ),
     ),
@@ -177,13 +188,13 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AutoThemeService>(
-      builder: (context, autoThemeService, child) {
+    return Consumer2<AutoThemeService, AppThemeProvider>(
+      builder: (context, autoThemeService, appThemeProvider, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: "Web Browser",
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+          theme: appThemeProvider.getThemeData(Brightness.light),
+          darkTheme: appThemeProvider.getThemeData(Brightness.dark),
           themeMode: autoThemeService.currentThemeMode,
           routes: {
             '/bookmarks': (context) => const BookmarksScreen(),

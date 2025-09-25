@@ -27,6 +27,8 @@ import 'package:browser_web_project/features/download/integration/browser_downlo
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 import 'package:browser_web_project/features/browser/services/app_state_service.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:provider/provider.dart';
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   final String url;
@@ -38,6 +40,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  
   // Core state
   DeviceType currentDeviceType = DeviceType.mobile;
   InAppWebViewController? webViewController;
@@ -375,11 +378,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+     final iconColor = themeProvider.getIconColor(isDarkMode);
+    final backgroundColor = themeProvider.getZoomControlColor(isDarkMode);
     
     return Scaffold(
-      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
+      backgroundColor: backgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -553,7 +559,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       value: progress / 100,
                       backgroundColor: BrowserColors.getBorderColor(isDarkMode),
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        BrowserColors.getProgressIndicatorColor(isDarkMode),
+                        iconColor,
                       ),
                     ),
 
@@ -571,7 +577,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: 10,
                     bottom: 100,
                     child: FloatingActionButton(
-                      backgroundColor: BrowserColors.getFloatingActionButtonColor(isDarkMode),
+                      backgroundColor: backgroundColor,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(100), 
                         side: BorderSide(
@@ -584,10 +590,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => isFullScreen = !isFullScreen);
                         await AppStateService.saveFullScreenState(isFullScreen);
                       },
-                      child: Icon(
-                        isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
-                        color: BrowserColors.getFloatingActionButtonIconColor(isDarkMode),
-                        size: 24,
+                      child: Consumer<AppThemeProvider>(
+                        builder: (context, themeProvider, child) {
+                          return Icon(
+                            isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                            color: iconColor,
+                            size: 24,
+                          );
+                        },
                       ),
                     ),
                   ),

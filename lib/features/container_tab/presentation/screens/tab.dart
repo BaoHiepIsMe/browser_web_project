@@ -1,9 +1,11 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/features/browser/browser.dart';
 import 'package:browser_web_project/features/container_tab/container_tab.dart';
 import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 class TabContainer extends StatefulWidget {
   const TabContainer({super.key});
@@ -23,11 +25,16 @@ class _TabContainerState extends State<TabContainer> {
 
   @override
   Widget build(BuildContext context) {
+
+    final themeProvider = Provider.of<AppThemeProvider>(context);
+    final themeColor = themeProvider.selectedColor;
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    
+    final iconColor = themeProvider.getIconColor(isDarkMode);
+    final backgroundColor = themeProvider.getZoomControlColor(isDarkMode);
+
     return Scaffold(
-      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
+      backgroundColor: backgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -95,7 +102,7 @@ class _TabContainerState extends State<TabContainer> {
                                       MaterialPageRoute(
                                         builder:
                                             (context) => HomeScreen(
-                                              url: " https://www.google.com",
+                                              url: "https://www.google.com",
                                             ),
                                       ),
                                     );
@@ -104,21 +111,23 @@ class _TabContainerState extends State<TabContainer> {
                                 child: Container(
                                   decoration:
                                       BrowserTheme.getTabContainerDecoration(
-                                        backgroundColor: isDarkMode 
-                                            ? BrowserColors.darkCard
-                                            : AppColors.lightBlue100,
-                                        selectedColor: isDarkMode
-                                            ? BrowserColors.darkSurface
-                                            : AppColors.white,
+                                        backgroundColor:
+                                            isDarkMode
+                                                ? BrowserColors.darkCard
+                                                : AppColors.lightBlue100,
+                                        selectedColor:
+                                            isDarkMode
+                                                ? BrowserColors.darkSurface
+                                                : AppColors.white,
                                         isSelected: isEmptyTab,
                                       ).copyWith(
                                         border: Border.all(
                                           color:
                                               isSelected
-                                                  ? BrowserColors.getAccentColor(isDarkMode)
+                                                  ? themeColor
                                                   : isDarkMode
-                                                      ? BrowserColors.darkBorder
-                                                      : AppColors.white,
+                                                  ? BrowserColors.darkBorder
+                                                  : AppColors.white,
                                           width:
                                               isSelected
                                                   ? AppConstants
@@ -133,9 +142,10 @@ class _TabContainerState extends State<TabContainer> {
                                             ? const SizedBox.shrink()
                                             : Container(
                                               decoration: BoxDecoration(
-                                                color: isDarkMode 
-                                                    ? BrowserColors.darkCard 
-                                                    : AppColors.white,
+                                                color:
+                                                    isDarkMode
+                                                        ? BrowserColors.darkCard
+                                                        : AppColors.white,
                                                 borderRadius:
                                                     BorderRadius.circular(
                                                       AppConstants.radius16,
@@ -246,9 +256,10 @@ class _TabContainerState extends State<TabContainer> {
                                     width: 40,
                                     height: 40,
                                     decoration: BoxDecoration(
-                                      color: isDarkMode 
-                                          ? BrowserColors.darkError 
-                                          : Colors.red,
+                                      color:
+                                          isDarkMode
+                                              ? BrowserColors.darkError
+                                              : Colors.red,
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(
@@ -274,7 +285,7 @@ class _TabContainerState extends State<TabContainer> {
             // Thanh điều khiển dưới
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-              color: BrowserColors.getScaffoldBackground(isDarkMode),
+              color: backgroundColor,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -284,7 +295,7 @@ class _TabContainerState extends State<TabContainer> {
                     child: Text(
                       "Cancel",
                       style: TextStyle(
-                        color: BrowserColors.getAccentColor(isDarkMode),
+                        color: iconColor,
                         fontSize: 16,
                       ),
                     ),
@@ -303,7 +314,6 @@ class _TabContainerState extends State<TabContainer> {
 
                   // Close All
                   TextButton(
-                    
                     onPressed: () async {
                       await context.read<TabCubit>().closeAllTabs();
                       await context.read<TabCubit>().initTabs(selectedGrid);
@@ -311,7 +321,7 @@ class _TabContainerState extends State<TabContainer> {
                     child: Text(
                       "Close All",
                       style: TextStyle(
-                        color: BrowserColors.getAccentColor(isDarkMode),
+                        color: iconColor,
                         fontSize: 16,
                       ),
                     ),
@@ -337,20 +347,25 @@ class _TabContainerState extends State<TabContainer> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected 
-              ? (isDarkMode ? BrowserColors.darkCard : Colors.white)
-              : (isDarkMode 
-                  ? BrowserColors.darkSurface 
-                  : const Color.fromARGB(255, 225, 225, 227)),
+          color:
+              isSelected
+                  ? (isDarkMode ? BrowserColors.darkCard : Colors.white)
+                  : (isDarkMode
+                      ? BrowserColors.darkSurface
+                      : const Color.fromARGB(255, 225, 225, 227)),
           borderRadius: BorderRadius.circular(8),
-          
         ),
-        child: Text(label, style: TextStyle(
-          fontWeight: FontWeight.bold,
-          color: isDarkMode 
-              ? BrowserColors.getPrimaryTextColor(isDarkMode)
-              : Colors.black, 
-          fontSize: 14)),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color:
+                isDarkMode
+                    ? BrowserColors.getPrimaryTextColor(isDarkMode)
+                    : Colors.black,
+            fontSize: 14,
+          ),
+        ),
       ),
     );
   }
@@ -359,15 +374,14 @@ class _TabContainerState extends State<TabContainer> {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: isDarkMode 
-            ? BrowserColors.darkCard 
-            : Colors.white, // ô trống màu trắng
+        color:
+            isDarkMode
+                ? BrowserColors.darkCard
+                : Colors.white, // ô trống màu trắng
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDarkMode 
-              ? BrowserColors.darkBorder 
-              : Colors.white, 
-          width: 2
+          color: isDarkMode ? BrowserColors.darkBorder : Colors.white,
+          width: 2,
         ),
       ),
     );

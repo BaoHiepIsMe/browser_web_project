@@ -2,8 +2,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:browser_web_project/core/theme/browser_colors.dart';
-
+import 'package:provider/provider.dart';
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 
 class BrowserToolbar extends StatelessWidget {
   final InAppWebViewController? webViewController;
@@ -33,6 +33,7 @@ class BrowserToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
@@ -58,8 +59,10 @@ class BrowserToolbar extends StatelessWidget {
     required IconData icon,
     required VoidCallback onPressed,
   }) {
+    final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -67,8 +70,7 @@ class BrowserToolbar extends StatelessWidget {
         width: 35,
         height: 40,
         child: IconButton(
-          icon: Icon(icon),
-          color: BrowserColors.getAccentColor(isDarkMode),
+          icon: Icon(icon, color: iconColor),
           onPressed: onPressed,
         ),
       ),

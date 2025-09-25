@@ -65,6 +65,14 @@ class AppColors {
     0xFFE6E5E9,
   ); // Color.fromRGBO(230, 229, 233, 1)
   static const Color activeBlue = CupertinoColors.activeBlue;
+  static const Color activeOrange = CupertinoColors.activeOrange;
+  static const Color activeGreen = CupertinoColors.activeGreen;
+  static const Color activeRed = CupertinoColors.systemRed;
+  static const Color activePurple = CupertinoColors.systemPurple;
+  static const Color activeTeal = CupertinoColors.systemTeal;
+  static const Color activeIndigo = CupertinoColors.systemIndigo;
+  static const Color activeYellow = CupertinoColors.systemYellow;
+
 
   // ========== SURFACE COLORS ==========
   static const Color background = Color(0xFFFFFFFF);

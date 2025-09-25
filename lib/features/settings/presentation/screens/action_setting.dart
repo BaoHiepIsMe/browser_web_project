@@ -107,10 +107,13 @@ class _SettingsModalState extends State<_SettingsModal> {
                             Container(
                               child: Column(
                                 children: [
+
                                   // //Update to Pro
                                   // UpgradeToPro(),
                                   // //Our Other Apps
                                   // OurOtherApp(),
+                                  //Themes
+                                  Themes(),
                                   //App Icon
                                   AppIcon(),
                                   // Home Page - BookMarks - History
@@ -125,8 +128,7 @@ class _SettingsModalState extends State<_SettingsModal> {
                                   AllowPopUps(),
                                   //Customize bars and button
                                   CustomBarButton(),
-                                  //Themes
-                                  Themes(),
+                                  
                                   //Privacy Settings
                                   PrivateSettings(),
                                   //Language Settings

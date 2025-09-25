@@ -1,7 +1,9 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:provider/provider.dart';
 
 class BrowserSearchBar extends StatelessWidget {
   final TextEditingController controller;
@@ -25,8 +27,12 @@ class BrowserSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final searchBarColor = themeProvider.getSearchBarColor(isDarkMode);
+    final iconColor = themeProvider.getIconColor(isDarkMode);
+    final textColor = themeProvider.getTextColor(isDarkMode);
     
     return Row(
       children: [
@@ -41,9 +47,11 @@ class BrowserSearchBar extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              color: BrowserColors.getCardColor1(isDarkMode),
+              color: searchBarColor,
               border: Border.all(
-                color: BrowserColors.getBorderColor(isDarkMode),
+                color: themeProvider.isSolidTheme 
+                  ? Colors.white.withOpacity(0.3)
+                  : BrowserColors.getBorderColor(isDarkMode),
                 width: 1,
               ),
             ),
@@ -56,7 +64,7 @@ class BrowserSearchBar extends StatelessWidget {
                     textAlignVertical: TextAlignVertical.center,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      color: textColor,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
@@ -93,7 +101,7 @@ class BrowserSearchBar extends StatelessWidget {
                       child: Icon(
                         Icons.close,
                         size: 18,
-                        color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                        color: iconColor,
                       ),
                     ),
                   ),
@@ -118,7 +126,7 @@ class BrowserSearchBar extends StatelessWidget {
                 child: Text(
                   'Cancel',
                   style: TextStyle(
-                    color: BrowserColors.getAccentColor(isDarkMode),
+                    color: iconColor,
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
                   ),
