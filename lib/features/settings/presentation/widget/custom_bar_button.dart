@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/features/settings/presentation/screens/custom_button_bar_screen.dart';
 
 class CustomBarButton extends StatelessWidget {
   const CustomBarButton({super.key});
@@ -11,7 +12,16 @@ class CustomBarButton extends StatelessWidget {
     
     return Padding(
       padding: EdgeInsets.only(bottom: 30),
-      child: Container(
+      child: GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const CustomButtonBarScreen(),
+            ),
+          );
+        },
+        child: Container(
         height: 50,
         width: double.infinity,
         decoration: BoxDecoration(
@@ -54,6 +64,7 @@ class CustomBarButton extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

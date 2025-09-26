@@ -1,0 +1,120 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
+
+class FullscreenButton extends StatefulWidget {
+  final bool isFullScreen;
+  final VoidCallback onPressed;
+
+  const FullscreenButton({
+    super.key,
+    required this.isFullScreen,
+    required this.onPressed,
+  });
+
+  @override
+  State<FullscreenButton> createState() => _FullscreenButtonState();
+}
+
+class _FullscreenButtonState extends State<FullscreenButton> {
+  bool hideButton = false;
+  bool smallerButton = true;
+  bool placeAtTop = false;
+  bool placeOnLeft = false;
+  StreamSubscription<Map<String, bool>>? _settingsSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSettings();
+    _settingsSubscription = ToolbarSettingsService.instance.settingsStream.listen(
+      (settings) {
+        if (mounted) {
+          setState(() {
+            hideButton = settings['hideFullScreenButton'] ?? false;
+            smallerButton = settings['smallerFullScreenButton'] ?? true;
+            placeAtTop = settings['placeAtTheTop'] ?? false;
+            placeOnLeft = settings['placeOnTheLeft'] ?? false;
+          });
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _settingsSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadSettings() async {
+    final settings = await ToolbarSettingsService.instance.getAllSettings();
+    if (mounted) {
+      setState(() {
+        hideButton = settings['hideFullScreenButton'] ?? false;
+        smallerButton = settings['smallerFullScreenButton'] ?? true;
+        placeAtTop = settings['placeAtTheTop'] ?? false;
+        placeOnLeft = settings['placeOnTheLeft'] ?? false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+
+    // Don't show button if hidden
+    if (hideButton) {
+      return const SizedBox.shrink();
+    }
+
+    // Calculate position based on settings
+    double? top, bottom, left, right;
+    
+    if (placeAtTop) {
+      top = 100; // Below toolbar
+      bottom = null;
+    } else {
+      bottom = 100; // Default position
+      top = null;
+    }
+    
+    if (placeOnLeft) {
+      left = 10;
+      right = null;
+    } else {
+      right = 10; // Default position
+      left = null;
+    }
+
+    // Button size based on settings
+    double iconSize = smallerButton ? 20 : 24;
+
+    return Positioned(
+      top: top,
+      bottom: bottom,
+      left: left,
+      right: right,
+      child: FloatingActionButton(
+        backgroundColor: BrowserColors.getFloatingActionButtonColor(isDarkMode),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(100),
+          side: BorderSide(
+            color: BrowserColors.getFloatingActionButtonBorderColor(isDarkMode),
+            width: 0.8,
+          ),
+        ),
+        elevation: isDarkMode ? 4 : 2,
+        mini: smallerButton,
+        onPressed: widget.onPressed,
+        child: Icon(
+          widget.isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
+          color: BrowserColors.getFloatingActionButtonIconColor(isDarkMode),
+          size: iconSize,
+        ),
+      ),
+    );
+  }
+}

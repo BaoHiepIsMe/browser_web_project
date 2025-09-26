@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:share_plus/share_plus.dart';
 
 // Widgets
 import 'package:browser_web_project/features/browser/presentation/widgets/browsersearchbar.dart';
@@ -15,6 +16,7 @@ import 'package:browser_web_project/features/browser/presentation/widgets/browse
 import 'package:browser_web_project/features/browser/presentation/widgets/searchsuggestion.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/zoomcontrol.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/browserwebview.dart';
+import 'package:browser_web_project/features/browser/presentation/widgets/fullscreen_button.dart';
 
 // Other imports
 import 'package:browser_web_project/features/browser/presentation/widgets/acction_select.dart';
@@ -467,6 +469,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           onUrlSelected: (selectedUrl) {
                             navigateToUrl(selectedUrl);
                           },
+                          onFullscreenToggle: () async {
+                            setState(() => isFullScreen = !isFullScreen);
+                            await AppStateService.saveFullScreenState(isFullScreen);
+                          },
                         );
                       },
                       onSettings: () => showOptionSetting(context),
@@ -488,6 +494,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       },
                       onDownloads: () {
                         Navigator.pushNamed(context, '/downloads');
+                      },
+                      onHistory: () {
+                        Navigator.pushNamed(context, '/history');
+                      },
+                      onDesktopView: () {
+                        _switchDeviceView(currentDeviceType == DeviceType.mobile ? DeviceType.desktop : DeviceType.mobile);
+                      },
+                      onShare: () async {
+                        final url = (await webViewController?.getUrl())?.toString();
+                        final title = await webViewController?.getTitle();
+                        if (url != null) {
+                          await Share.share(
+                            url,
+                            subject: title ?? 'Shared from Browser',
+                          );
+                        }
                       },
                     ),
                   ],
@@ -591,29 +613,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
 
                   // Fullscreen toggle
-                  Positioned(
-                    right: 10,
-                    bottom: 100,
-                    child: FloatingActionButton(
-                      backgroundColor: BrowserColors.getFloatingActionButtonColor(isDarkMode),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(100), 
-                        side: BorderSide(
-                          color: BrowserColors.getFloatingActionButtonBorderColor(isDarkMode), 
-                          width: 0.8,
-                        ), 
-                      ),
-                      elevation: isDarkMode ? 4 : 2,
-                      onPressed: () async {
-                        setState(() => isFullScreen = !isFullScreen);
-                        await AppStateService.saveFullScreenState(isFullScreen);
-                      },
-                      child: Icon(
-                        isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
-                        color: BrowserColors.getFloatingActionButtonIconColor(isDarkMode),
-                        size: 24,
-                      ),
-                    ),
+                  FullscreenButton(
+                    isFullScreen: isFullScreen,
+                    onPressed: () async {
+                      setState(() => isFullScreen = !isFullScreen);
+                      await AppStateService.saveFullScreenState(isFullScreen);
+                    },
                   ),
 
                   // Overlay to catch taps outside suggestions
