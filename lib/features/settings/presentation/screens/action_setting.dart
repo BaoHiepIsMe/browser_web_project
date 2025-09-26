@@ -126,21 +126,21 @@ class _SettingsModalState extends State<_SettingsModal> {
                                   AppIcon(),
                                   // Home Page - BookMarks - History
                                   Home_Book_History(),
-                                  //Restore Tabs on Start-up
-                                  RestoreTabsTile(),
+                                  // //Restore Tabs on Start-up
+                                  // RestoreTabsTile(),
                                   //Search Engine
                                   SearchEnginer(),
                                   //Request Desktop Website
                                   RequestDesktopWebsite(),
-                                  //Allow Pop-ups
-                                  AllowPopUps(),
+                                  // //Allow Pop-ups
+                                  // AllowPopUps(),
                                   //Customize bars and button
                                   CustomBarButton(),
                                   
-                                  //Privacy Settings
-                                  PrivateSettings(),
-                                  //Language Settings
-                                  LanguageSettings(),
+                                  // //Privacy Settings
+                                  // PrivateSettings(),
+                                  // //Language Settings
+                                  // LanguageSettings(),
                                   //Delete All Data
                                   DeleteAllData(),
                                   // //Share Apps

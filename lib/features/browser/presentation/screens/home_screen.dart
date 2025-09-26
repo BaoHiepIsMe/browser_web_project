@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:browser_web_project/features/browser/presentation/widgets/browsersearchbar.dart';
 import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
+import 'package:browser_web_project/features/settings/presentation/screens/action_setting.dart';
 
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_cubit.dart';
 import 'package:flutter/foundation.dart';
@@ -10,10 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:share_plus/share_plus.dart';
-
 // Widgets
-import 'package:browser_web_project/features/browser/presentation/widgets/browsersearchbar.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/browsertoolbar.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/searchsuggestion.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/zoomcontrol.dart';
@@ -22,15 +21,17 @@ import 'package:browser_web_project/features/browser/presentation/widgets/fullsc
 
 // Other imports
 import 'package:browser_web_project/features/browser/presentation/widgets/acction_select.dart';
-import 'package:browser_web_project/features/settings/presentation/screens/action_setting.dart';
+
 import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
 import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
 import 'package:browser_web_project/features/download/di/download_dependency_injection.dart';
 import 'package:browser_web_project/features/download/integration/browser_download_integration.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 import 'package:browser_web_project/features/browser/services/app_state_service.dart';
+import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/services/desktop_website_service.dart';
+import 'package:share_plus/share_plus.dart';
 
 class HomeScreen extends StatefulWidget {
   final String url;
@@ -61,7 +62,12 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _savedUrlToLoad;
   bool _isStateRestored = false;
   
+  // Portrait mode settings
+  bool _showAddressBar = true;
+  bool _showZoomBar = true;
+  
   StreamSubscription? _homepageSub;
+  StreamSubscription<Map<String, bool>>? _settingsSubscription;
 
   // Getters
   String get currentTabId => context.read<TabCubit>().currentTabId?.toString() ?? 'default';
@@ -73,14 +79,28 @@ class _HomeScreenState extends State<HomeScreen> {
      
     // debugPrint("🔄 Restored tab $currentTabId state → url: ${_textController.text}");
     _restoreSavedState();
+    _loadPortraitSettings();
     
     // Listen for desktop website preference changes
     DesktopWebsiteService.addListener(_onDesktopWebsitePreferenceChanged);
+    
+    // Listen for portrait mode settings changes
+    _settingsSubscription = ToolbarSettingsService.instance.settingsStream.listen(
+      (settings) {
+        if (mounted) {
+          setState(() {
+            _showAddressBar = settings['showAddressBar'] ?? true;
+            _showZoomBar = settings['showZoomBar'] ?? true;
+          });
+        }
+      },
+    );
   }
 
   @override
   void dispose() {
     _homepageSub?.cancel();
+    _settingsSubscription?.cancel();
     _textController.dispose();
     context.read<TabCubit>().clearCurrentTab();
     
@@ -106,6 +126,21 @@ class _HomeScreenState extends State<HomeScreen> {
     webViewController?.reload();
     
     debugPrint("🔄 Desktop website preference changed: $enabled → currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
+  }
+
+  // Portrait mode settings management
+  Future<void> _loadPortraitSettings() async {
+    try {
+      final settings = await ToolbarSettingsService.instance.getAllSettings();
+      if (mounted) {
+        setState(() {
+          _showAddressBar = settings['showAddressBar'] ?? true;
+          _showZoomBar = settings['showZoomBar'] ?? true;
+        });
+      }
+    } catch (e) {
+      debugPrint('Failed to load portrait settings: $e');
+    }
   }
 
   // State management methods
@@ -286,7 +321,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final currentEngine = searchEngineCubit.state.currentEngine;
 
     // Nếu chưa có engine thì dùng Google mặc định
-    final engineUrl = (currentEngine?.url?.isNotEmpty ?? false)
+    final engineUrl = (currentEngine?.url.isNotEmpty ?? false)
         ? currentEngine!.url
         : "https://www.google.com/search?q=%s";
 
@@ -344,19 +379,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // Event handlers
-  void _updateSuggestionsPosition() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      try {
-        final box = _searchBarKey.currentContext?.findRenderObject() as RenderBox?;
-        if (box != null) {
-          final offset = box.localToGlobal(Offset.zero);
-          setState(() {
-            _suggestionsTop = offset.dy + box.size.height + 8;
-          });
-        }
-      } catch (_) {}
-    });
-  }
 
   // WebView event handlers
   Future<void> _onWebViewCreated(InAppWebViewController controller) async {
@@ -410,45 +432,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // Search bar event handlers
-  void _handleSearchTap() {
-    setState(() {
-      isSearchFocused = true;
-    });
-  }
 
-  Future<void> _handleSearchChanged(String value) async {
-    if (value.isNotEmpty) {
-      final suggestions = await fetchGoogleSuggestions(value);
-      setState(() {
-        searchSuggestions = suggestions;
-        isTyping = true;
-      });
-      _updateSuggestionsPosition();
-    } else {
-      setState(() {
-        searchSuggestions = [];
-        isTyping = false;
-      });
-    }
-  }
-
-  void _handleSearchClear() {
-    setState(() {
-      _textController.clear();
-      searchSuggestions = [];
-      isTyping = false;
-    });
-  }
-
-  void _handleSearchCancel() {
-    setState(() {
-      isSearchFocused = false;
-      isTyping = false;
-      searchSuggestions = [];
-    });
-    FocusScope.of(context).unfocus();
-  }
 
   void _handleSuggestionTap(String suggestion) {
     _textController.text = suggestion;
@@ -458,6 +442,23 @@ class _HomeScreenState extends State<HomeScreen> {
       searchSuggestions = [];
     });
     _goToUrl();
+  }
+
+  // Calculate suggestions position based on search bar position
+  void _calculateSuggestionsPosition() {
+    final RenderBox? renderBox = _searchBarKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox != null) {
+      final position = renderBox.localToGlobal(Offset.zero);
+      final size = renderBox.size;
+      setState(() {
+        _suggestionsTop = position.dy + size.height + 8; // 8px padding below search bar
+      });
+    } else {
+      // Fallback position - typically search bar is around 64px from top (8px padding + 48px height + 8px padding)
+      setState(() {
+        _suggestionsTop = 64.0;
+      });
+    }
   }
 
   // Download and image handling methods
@@ -476,25 +477,76 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Search bar and toolbar
             if (!isFullScreen)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 child: Column(
                   children: [
-                    Container(
-                      key: _searchBarKey,
-                      child: BrowserSearchBar(
-                        controller: _textController,
-                        isSearchFocused: isSearchFocused,
-                        onTap: _handleSearchTap,
-                        onChanged: _handleSearchChanged,
+                      if (_showAddressBar) ...[
+                      Container(
+                        key: _searchBarKey,
+                        child: BrowserSearchBar(
+                          controller: _textController,
+                          isSearchFocused: isSearchFocused,
+                          onTap: () {
+                            setState(() {
+                              isSearchFocused = true;
+                              isTyping = true;
+                            });
+                            // Calculate position for suggestions after the widget is built
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              _calculateSuggestionsPosition();
+                            });
+                          },
+                        onChanged: (value) async {
+                          setState(() {
+                            isTyping = true;
+                          });
+                          
+                          // Ensure suggestions position is calculated
+                          if (_suggestionsTop == 0) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              _calculateSuggestionsPosition();
+                            });
+                          }
+                          
+                          if (value.isNotEmpty) {
+                            final suggestions = await fetchGoogleSuggestions(value);
+                            if (mounted) {
+                              setState(() {
+                                searchSuggestions = suggestions;
+                              });
+                            }
+                          } else {
+                            if (mounted) {
+                              setState(() {
+                                searchSuggestions = [];
+                              });
+                            }
+                          }
+                        },
                         onSubmitted: _goToUrl,
-                        onClear: _handleSearchClear,
-                        onCancel: _handleSearchCancel,
+                        onClear: () {
+                          setState(() {
+                            _textController.clear();
+                            isTyping = false;
+                            searchSuggestions = [];
+                            isSearchFocused = true; // Keep focused when clearing
+                          });
+                        },
+                        onCancel: () {
+                          setState(() {
+                            isSearchFocused = false;
+                            isTyping = false;
+                            searchSuggestions = [];
+                          });
+                          FocusScope.of(context).unfocus();
+                        },
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
+                      ],
+                    
+                    // Browser Toolbar
                     BrowserToolbar(
                       webViewController: webViewController,
                       onHome: () async {
@@ -681,7 +733,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
 
                   // Zoom controls
-                  if (!isFullScreen)
+                  if (!isFullScreen && _showZoomBar)
                     ZoomControls(
                       zoomLevel: zoomLevel,
                       onZoomChanged: _handleZoomChanged,
@@ -699,16 +751,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
 
                   // Overlay to catch taps outside suggestions
-                  if (isTyping && searchSuggestions.isNotEmpty || isSearchFocused)
+                  if ((isTyping && searchSuggestions.isNotEmpty) || isSearchFocused)
                     Positioned.fill(
                       child: GestureDetector(
                         onTap: () {
                           setState(() {
                             isTyping = false;
                             searchSuggestions = [];
+                            isSearchFocused = false;
                           });
+                          FocusScope.of(context).unfocus();
                         },
-                        behavior: HitTestBehavior.opaque,
+                        behavior: HitTestBehavior.translucent,
                         child: Container(
                           color: BrowserColors.getOverlayColor(isDarkMode),
                         ),

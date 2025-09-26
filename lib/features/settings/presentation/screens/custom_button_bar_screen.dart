@@ -25,6 +25,11 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
   bool placeAtTheTop = false;
   bool placeOnTheLeft = false;
 
+  // Portrait mode settings
+  bool swapBarPositions = false;
+  bool showAddressBar = true;
+  bool showZoomBar = true;
+
   bool isLoading = true;
 
   @override
@@ -48,6 +53,9 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
         smallerFullScreenButton = settings['smallerFullScreenButton'] ?? true;
         placeAtTheTop = settings['placeAtTheTop'] ?? false;
         placeOnTheLeft = settings['placeOnTheLeft'] ?? false;
+        swapBarPositions = settings['swapBarPositions'] ?? false;
+        showAddressBar = settings['showAddressBar'] ?? true;
+        showZoomBar = settings['showZoomBar'] ?? true;
         isLoading = false;
       });
     }
@@ -227,6 +235,45 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
               onChanged: (value) async {
                 setState(() => placeOnTheLeft = value);
                 await ToolbarSettingsService.instance.setPlaceOnTheLeft(value);
+              },
+              isDarkMode: isDarkMode,
+            ),
+
+            const SizedBox(height: 32),
+
+            // Portrait Mode Section
+            _buildSectionHeader('PORTRAIT MODE', isDarkMode),
+            const SizedBox(height: 16),
+
+            _buildToggleItem(
+              icon: Icons.swap_vert,
+              title: 'Swap Bar Positions',
+              value: swapBarPositions,
+              onChanged: (value) async {
+                setState(() => swapBarPositions = value);
+                await ToolbarSettingsService.instance.setSwapBarPositions(value);
+              },
+              isDarkMode: isDarkMode,
+            ),
+
+            _buildToggleItem(
+              icon: Icons.web,
+              title: 'Show Address Bar',
+              value: showAddressBar,
+              onChanged: (value) async {
+                setState(() => showAddressBar = value);
+                await ToolbarSettingsService.instance.setShowAddressBar(value);
+              },
+              isDarkMode: isDarkMode,
+            ),
+
+            _buildToggleItem(
+              icon: Icons.zoom_in,
+              title: 'Show Zoom Bar',
+              value: showZoomBar,
+              onChanged: (value) async {
+                setState(() => showZoomBar = value);
+                await ToolbarSettingsService.instance.setShowZoomBar(value);
               },
               isDarkMode: isDarkMode,
             ),

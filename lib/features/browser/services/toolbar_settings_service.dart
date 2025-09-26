@@ -15,6 +15,11 @@ class ToolbarSettingsService {
   static const String _smallerFullScreenButtonKey = 'fullscreen_smaller_button';
   static const String _placeAtTheTopKey = 'fullscreen_place_at_top';
   static const String _placeOnTheLeftKey = 'fullscreen_place_on_left';
+  
+  // Portrait mode settings
+  static const String _swapBarPositionsKey = 'portrait_swap_bar_positions';
+  static const String _showAddressBarKey = 'portrait_show_address_bar';
+  static const String _showZoomBarKey = 'portrait_show_zoom_bar';
 
   // Stream controller để thông báo thay đổi cài đặt
   final StreamController<Map<String, bool>> _settingsController = 
@@ -44,6 +49,11 @@ class ToolbarSettingsService {
   Future<bool> get smallerFullScreenButton => _getBool(_smallerFullScreenButtonKey, defaultValue: true);
   Future<bool> get placeAtTheTop => _getBool(_placeAtTheTopKey, defaultValue: false);
   Future<bool> get placeOnTheLeft => _getBool(_placeOnTheLeftKey, defaultValue: false);
+  
+  // Getters for portrait mode settings
+  Future<bool> get swapBarPositions => _getBool(_swapBarPositionsKey, defaultValue: false);
+  Future<bool> get showAddressBar => _getBool(_showAddressBarKey, defaultValue: true);
+  Future<bool> get showZoomBar => _getBool(_showZoomBarKey, defaultValue: true);
 
   // Setters for button visibility settings
   Future<void> setShowHome(bool value) async {
@@ -101,6 +111,22 @@ class ToolbarSettingsService {
     await _setBool(_placeOnTheLeftKey, value);
     _notifySettingsChanged();
   }
+  
+  // Setters for portrait mode settings
+  Future<void> setSwapBarPositions(bool value) async {
+    await _setBool(_swapBarPositionsKey, value);
+    _notifySettingsChanged();
+  }
+  
+  Future<void> setShowAddressBar(bool value) async {
+    await _setBool(_showAddressBarKey, value);
+    _notifySettingsChanged();
+  }
+  
+  Future<void> setShowZoomBar(bool value) async {
+    await _setBool(_showZoomBarKey, value);
+    _notifySettingsChanged();
+  }
 
   // Helper methods
   Future<bool> _getBool(String key, {bool defaultValue = false}) async {
@@ -137,6 +163,9 @@ class ToolbarSettingsService {
       'smallerFullScreenButton': await smallerFullScreenButton,
       'placeAtTheTop': await placeAtTheTop,
       'placeOnTheLeft': await placeOnTheLeft,
+      'swapBarPositions': await swapBarPositions,
+      'showAddressBar': await showAddressBar,
+      'showZoomBar': await showZoomBar,
     };
   }
 
@@ -153,6 +182,9 @@ class ToolbarSettingsService {
     await setSmallerFullScreenButton(true);
     await setPlaceAtTheTop(false);
     await setPlaceOnTheLeft(false);
+    await setSwapBarPositions(false);
+    await setShowAddressBar(true);
+    await setShowZoomBar(true);
   }
 
   // Dispose stream controller
