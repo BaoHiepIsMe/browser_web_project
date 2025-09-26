@@ -1,17 +1,23 @@
+import 'package:browser_web_project/features/settings/presentation/widget/delete_all/cubits/cubit_delete.dart';
 import 'package:browser_web_project/features/settings/settings.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/services/auto_theme_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 
 void showOptionSetting(BuildContext context) {
-  showCupertinoModalPopup(
-    context: context,
-    builder: (BuildContext context) {
-      return const _SettingsModal();
-    },
-  );
+showCupertinoModalPopup(
+  context: context,
+  builder: (BuildContext context) {
+    return BlocProvider(
+      create: (_) => DeleteAllCubit(),
+      child: const _SettingsModal(),
+    );
+  },
+);
+
 }
 
 class _SettingsModal extends StatefulWidget {

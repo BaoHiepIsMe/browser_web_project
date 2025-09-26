@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -253,30 +254,42 @@ class _HomeScreenState extends State<HomeScreen> {
     _navigateToUrl(input);
   }
 
-  void _navigateToUrl(String input) {
-    String finalUrl;
+ void _navigateToUrl(String input) {
+  String finalUrl;
 
-    if (input.startsWith('http://') || input.startsWith('https://')) {
-      finalUrl = input;
-    } else if (RegExp(r'^[a-zA-Z0-9\-\.]+\.[a-z]{2,}$').hasMatch(input)) {
-      finalUrl = 'https://$input';
-    } else {
-      finalUrl = 'https://www.google.com/search?q=$input';
-    }
+  // Nếu là URL trực tiếp thì load luôn
+  if (input.startsWith('http://') || input.startsWith('https://')) {
+    finalUrl = input;
+  } else if (RegExp(r'^[a-zA-Z0-9\-\.]+\.[a-z]{2,}$').hasMatch(input)) {
+    finalUrl = 'https://$input';
+  } else {
+    // Lấy engine hiện tại từ SearchEngineCubit
+    final searchEngineCubit = context.read<SearchEngineCubit>();
+    final currentEngine = searchEngineCubit.state.currentEngine;
 
-    _textController.text = input;
-    webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(finalUrl)));
-    AppStateService.saveTabState(currentTabId, url: finalUrl);
-    
-    setState(() {
-      isTyping = false;
-      searchSuggestions = [];
-      isSearchFocused = false;
-    });
-    FocusScope.of(context).unfocus();
+    // Nếu chưa có engine thì dùng Google mặc định
+    final engineUrl = (currentEngine?.url?.isNotEmpty ?? false)
+        ? currentEngine!.url
+        : "https://www.google.com/search?q=%s";
 
-    debugPrint("🔗 Navigating to: $finalUrl");
+    // Thay %s bằng query người dùng
+    finalUrl = engineUrl.replaceAll("%s", Uri.encodeComponent(input));
   }
+
+  _textController.text = input;
+  webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(finalUrl)));
+  AppStateService.saveTabState(currentTabId, url: finalUrl);
+
+  setState(() {
+    isTyping = false;
+    searchSuggestions = [];
+    isSearchFocused = false;
+  });
+  FocusScope.of(context).unfocus();
+
+  debugPrint("🔗 Navigating to: $finalUrl");
+}
+
 
   void navigateToUrl(String url) {
     _navigateToUrl(url);
