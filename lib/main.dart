@@ -1,4 +1,6 @@
 // Flutter imports
+import 'package:browser_web_project/features/settings/presentation/widget/delete_all/cubits/cubit_delete.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
@@ -167,6 +169,7 @@ void main() async {
                 updateTabCurrentUsecase: updateTabCurrent,
               )..loadTabs(),
         ),
+
       ],
       child: MultiProvider(
         providers: [
@@ -177,6 +180,7 @@ void main() async {
             value: appThemeProvider,
           ),
         ],
+
         child: const MyApp(),
       ),
     ),
