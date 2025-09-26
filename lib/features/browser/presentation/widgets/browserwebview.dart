@@ -16,7 +16,7 @@ class BrowserWebView extends StatelessWidget {
 
   const BrowserWebView({
     super.key,
-    this.savedUrlToLoad,
+    required this.savedUrlToLoad,
     required this.initialUrl,
     required this.deviceType,
     required this.onWebViewCreated,
@@ -53,11 +53,24 @@ class BrowserWebView extends StatelessWidget {
         );
 
         // Load saved URL or initial URL
-        final urlToLoad =
-            savedUrlToLoad?.isNotEmpty == true ? savedUrlToLoad! : initialUrl;
-        await controller.loadUrl(
-          urlRequest: URLRequest(url: WebUri(urlToLoad)),
-        );
+        if (savedUrlToLoad != null) {
+          await controller.loadUrl(
+            urlRequest: URLRequest(url: WebUri(savedUrlToLoad!)),
+          );
+          debugPrint("🌐 Loading URL: $savedUrlToLoad");
+        } else {
+          await controller.loadUrl(
+            urlRequest: URLRequest(url: WebUri(initialUrl)),
+          );
+          debugPrint("🌐 Loading initial URL: $initialUrl");
+          debugPrint("🌐 Loading URL: $savedUrlToLoad");
+        }
+        // final urlToLoad =
+        //     savedUrlToLoad?.isNotEmpty == true ? savedUrlToLoad! : initialUrl;
+        // debugPrint("🌐 Loading URL: $urlToLoad (saved: $savedUrlToLoad, initial: $initialUrl)");
+        // await controller.loadUrl(
+        //   urlRequest: URLRequest(url: WebUri(urlToLoad)),
+        // );
       },
       onLoadStop: onLoadStop,
       onProgressChanged: onProgressChanged,

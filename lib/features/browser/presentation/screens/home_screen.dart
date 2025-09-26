@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -27,8 +26,6 @@ import 'package:browser_web_project/features/download/integration/browser_downlo
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 import 'package:browser_web_project/features/browser/services/app_state_service.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
-import 'package:provider/provider.dart';
-import 'package:browser_web_project/core/providers/theme_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   final String url;
@@ -40,7 +37,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  
   // Core state
   DeviceType currentDeviceType = DeviceType.mobile;
   InAppWebViewController? webViewController;
@@ -58,6 +54,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String currentTitle = '';
   String currentUrl = '';
   String? _savedUrlToLoad;
+  bool _isStateRestored = false;
+  
   StreamSubscription? _homepageSub;
 
   // Getters
@@ -67,7 +65,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _textController.text = widget.url;
+     
+    // debugPrint("🔄 Restored tab $currentTabId state → url: ${_textController.text}");
     _restoreSavedState();
   }
 
@@ -94,13 +93,25 @@ class _HomeScreenState extends State<HomeScreen> {
         currentDeviceType = savedDevice;
         isFullScreen = savedFullscreen;
         _savedUrlToLoad = (savedUrl != null && savedUrl.isNotEmpty) ? savedUrl : null;
+        _isStateRestored = true;
         if (_savedUrlToLoad != null) {
           _textController.text = _savedUrlToLoad!;
+          debugPrint("🔄 iRestored tab $currentTabId state → url: ${_textController.text}");
+        } else {
+          _textController.text = widget.url;
+          debugPrint("🔄 Restored tab $currentTabId state → url: ${_textController.text}");
         }
       });
       debugPrint("♻️ Restored tab $tabId state → device: ${savedDevice.name}, zoom: ${savedZoom.toStringAsFixed(2)}x, fullscreen: $savedFullscreen, url: ${_savedUrlToLoad ?? '(none)'}");
     } catch (e) {
       debugPrint('Failed to restore saved state for tab $currentTabId: $e');
+      // Ensure state is marked as restored even if there's an error
+      if (mounted) {
+        setState(() {
+          _isStateRestored = true;
+          _textController.text = widget.url;
+        });
+      }
     }
   }
 
@@ -378,14 +389,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-     final iconColor = themeProvider.getIconColor(isDarkMode);
-    final backgroundColor = themeProvider.getZoomControlColor(isDarkMode);
     
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
         child: Column(
           children: [
@@ -492,10 +500,11 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: Stack(
                 children: [
-                  BrowserWebView(
-                    savedUrlToLoad: _savedUrlToLoad,
-                    initialUrl: widget.url,
-                    deviceType: currentDeviceType,
+                  if (_isStateRestored)
+                    BrowserWebView(
+                      savedUrlToLoad: _savedUrlToLoad,
+                      initialUrl: widget.url,
+                      deviceType: currentDeviceType,
                     onWebViewCreated: _onWebViewCreated,
                     onLoadStop: _onLoadStop,
                     onProgressChanged: (controller, p) {
@@ -553,13 +562,22 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
 
+                  // Loading indicator while restoring state
+                  if (!_isStateRestored)
+                    Container(
+                      color: BrowserColors.getScaffoldBackground(isDarkMode),
+                      child: const Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                    ),
+
                   // Progress bar
                   if (progress < 100) 
                     LinearProgressIndicator(
                       value: progress / 100,
                       backgroundColor: BrowserColors.getBorderColor(isDarkMode),
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        iconColor,
+                        BrowserColors.getProgressIndicatorColor(isDarkMode),
                       ),
                     ),
 
@@ -577,7 +595,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: 10,
                     bottom: 100,
                     child: FloatingActionButton(
-                      backgroundColor: backgroundColor,
+                      backgroundColor: BrowserColors.getFloatingActionButtonColor(isDarkMode),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(100), 
                         side: BorderSide(
@@ -590,14 +608,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => isFullScreen = !isFullScreen);
                         await AppStateService.saveFullScreenState(isFullScreen);
                       },
-                      child: Consumer<AppThemeProvider>(
-                        builder: (context, themeProvider, child) {
-                          return Icon(
-                            isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
-                            color: iconColor,
-                            size: 24,
-                          );
-                        },
+                      child: Icon(
+                        isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                        color: BrowserColors.getFloatingActionButtonIconColor(isDarkMode),
+                        size: 24,
                       ),
                     ),
                   ),
