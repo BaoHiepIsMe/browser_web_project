@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +26,7 @@ import 'package:browser_web_project/features/download/integration/browser_downlo
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 import 'package:browser_web_project/features/browser/services/app_state_service.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/services/desktop_website_service.dart';
 
 class HomeScreen extends StatefulWidget {
   final String url;
@@ -66,6 +66,9 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _textController.text = widget.url;
     _restoreSavedState();
+    
+    // Listen for desktop website preference changes
+    DesktopWebsiteService.addListener(_onDesktopWebsitePreferenceChanged);
   }
 
   @override
@@ -73,7 +76,29 @@ class _HomeScreenState extends State<HomeScreen> {
     _homepageSub?.cancel();
     _textController.dispose();
     context.read<TabCubit>().clearCurrentTab();
+    
+    // Remove desktop website preference listener
+    DesktopWebsiteService.removeListener(_onDesktopWebsitePreferenceChanged);
     super.dispose();
+  }
+
+  /// Handle desktop website preference changes
+  void _onDesktopWebsitePreferenceChanged(bool enabled) {
+    // Update currentDeviceType based on desktop website preference
+    setState(() {
+      currentDeviceType = enabled ? DeviceType.desktop : DeviceType.mobile;
+    });
+    
+    // Save the device type state
+    AppStateService.saveTabState(currentTabId, deviceType: currentDeviceType);
+    
+    // Apply the preference and reload webview
+    applyDesktopWebsitePreference();
+    
+    // Reload webViewController to apply new settings
+    webViewController?.reload();
+    
+    debugPrint("🔄 Desktop website preference changed: $enabled → currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
   }
 
   // State management methods
@@ -84,18 +109,28 @@ class _HomeScreenState extends State<HomeScreen> {
       final savedDevice = await AppStateService.getTabDeviceType(tabId);
       final savedUrl = await AppStateService.getTabUrl(tabId);
       final savedFullscreen = await AppStateService.getTabFullScreenState(tabId);
+      
+      // Check desktop website preference and override device type if needed
+      final useDesktopWebsite = await DesktopWebsiteService.getRequestDesktopWebsite();
+      final finalDeviceType = useDesktopWebsite ? DeviceType.desktop : savedDevice;
 
       if (!mounted) return;
       setState(() {
         zoomLevel = savedZoom;
-        currentDeviceType = savedDevice;
+        currentDeviceType = finalDeviceType;
         isFullScreen = savedFullscreen;
         _savedUrlToLoad = (savedUrl != null && savedUrl.isNotEmpty) ? savedUrl : null;
         if (_savedUrlToLoad != null) {
           _textController.text = _savedUrlToLoad!;
         }
       });
-      debugPrint("♻️ Restored tab $tabId state → device: ${savedDevice.name}, zoom: ${savedZoom.toStringAsFixed(2)}x, fullscreen: $savedFullscreen, url: ${_savedUrlToLoad ?? '(none)'}");
+      
+      // Save the updated device type if it was overridden
+      if (finalDeviceType != savedDevice) {
+        await AppStateService.saveTabState(tabId, deviceType: finalDeviceType);
+      }
+      
+      debugPrint("♻️ Restored tab $tabId state → device: ${finalDeviceType.name} (desktop preference: $useDesktopWebsite), zoom: ${savedZoom.toStringAsFixed(2)}x, fullscreen: $savedFullscreen, url: ${_savedUrlToLoad ?? '(none)'}");
     } catch (e) {
       debugPrint('Failed to restore saved state for tab $currentTabId: $e');
     }
@@ -108,6 +143,9 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     AppStateService.saveTabState(currentTabId, deviceType: deviceType);
+    
+    // Update desktop website preference to match device type
+    DesktopWebsiteService.setRequestDesktopWebsite(deviceType == DeviceType.desktop);
 
     switch (deviceType) {
       case DeviceType.mobile:
@@ -118,7 +156,10 @@ class _HomeScreenState extends State<HomeScreen> {
         break;
     }
     
-    debugPrint("🔄 Tab $currentTabId device switched to: ${deviceType.name}");
+    // Reload webViewController to apply new device settings
+    webViewController?.reload();
+    
+    debugPrint("🔄 Tab $currentTabId device switched to: ${deviceType.name} → desktop preference updated → WebView reloaded");
   }
 
   void _applyMobileSettings() {
@@ -170,6 +211,26 @@ class _HomeScreenState extends State<HomeScreen> {
       """,
     );
     debugPrint("🖥️ Applied Desktop settings with zoom: ${zoomLevel}x");
+  }
+
+  /// Apply desktop website preference immediately
+  Future<void> applyDesktopWebsitePreference() async {
+    if (webViewController != null) {
+      // Apply settings based on currentDeviceType (which is now synced with desktop website preference)
+      switch (currentDeviceType) {
+        case DeviceType.mobile:
+          _applyMobileSettings();
+          break;
+        case DeviceType.desktop:
+          _applyDesktopSettings();
+          break;
+      }
+      
+      // Reload webViewController to ensure settings take effect
+      await webViewController!.reload();
+      
+      debugPrint("⚙️ Applied settings for currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
+    }
   }
 
   // Search and navigation
@@ -307,6 +368,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     _zoomWeb();
 
+    // Apply settings based on currentDeviceType (which reflects desktop website preference)
     switch (currentDeviceType) {
       case DeviceType.mobile:
         _applyMobileSettings();

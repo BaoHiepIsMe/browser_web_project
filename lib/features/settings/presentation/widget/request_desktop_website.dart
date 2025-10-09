@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/browser_colors.dart';
+import '../../../../core/services/desktop_website_service.dart';
 
 class RequestDesktopWebsite extends StatefulWidget {
   const RequestDesktopWebsite({super.key});
@@ -9,7 +10,27 @@ class RequestDesktopWebsite extends StatefulWidget {
 }
 
 class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
-  bool restoreTabs = true;
+  bool requestDesktop = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDesktopPreference();
+  }
+
+  _loadDesktopPreference() async {
+    final preference = await DesktopWebsiteService.getRequestDesktopWebsite();
+    setState(() {
+      requestDesktop = preference;
+    });
+  }
+
+  _saveDesktopPreference(bool enabled) async {
+    await DesktopWebsiteService.setRequestDesktopWebsite(enabled);
+    setState(() {
+      requestDesktop = enabled;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,9 +68,9 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
                       ),
                     ),
                     Switch(
-                      value: restoreTabs,
+                      value: requestDesktop,
                       onChanged: (val) {
-                        setState(() => restoreTabs = val);
+                        _saveDesktopPreference(val);
                       },
                       activeColor: BrowserColors.getAccentColor(isDarkMode),
                       inactiveThumbColor: BrowserColors.getSecondaryTextColor(isDarkMode),

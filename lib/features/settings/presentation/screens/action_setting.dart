@@ -32,6 +32,8 @@ class _SettingsModalState extends State<_SettingsModal> {
     _lastThemeMode = autoThemeService.currentThemeMode;
   }
 
+  
+
   @override
   Widget build(BuildContext context) {
     return Consumer<AutoThemeService>(
