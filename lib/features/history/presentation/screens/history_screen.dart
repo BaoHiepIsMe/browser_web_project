@@ -1,16 +1,20 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/features/history/history.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:provider/provider.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
@@ -108,8 +112,10 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildEnableSwitch(BuildContext context, bool enabled) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -126,7 +132,7 @@ class HistoryScreen extends StatelessWidget {
         children: [
           Icon(
             Icons.history, 
-            color: BrowserColors.getAccentColor(isDarkMode)
+            color: iconColor,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -143,7 +149,7 @@ class HistoryScreen extends StatelessWidget {
             value: enabled,
             onChanged:
                 (value) => context.read<HistoryCubit>().toggleEnable(value),
-            activeColor: BrowserColors.darkSuccess,
+            activeColor: iconColor,
           ),
         ],
       ),
@@ -151,9 +157,11 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildHistoryItem(HistoryEntity item, BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    
+    final iconColor = themeProvider.getIconColor(isDarkMode);
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Dismissible(
@@ -189,12 +197,12 @@ class HistoryScreen extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.1),
+                      color: iconColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Icon(
                       Icons.history,
-                      color: BrowserColors.getAccentColor(isDarkMode),
+                      color: iconColor,
                       size: 20,
                     ),
                   ),

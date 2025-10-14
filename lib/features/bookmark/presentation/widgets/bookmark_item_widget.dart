@@ -1,9 +1,11 @@
 import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/features/browser/browser.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:provider/provider.dart';
 
 class BookmarkItemWidget extends StatelessWidget {
   final BookmarkEntity bookmark;
@@ -130,8 +132,10 @@ class BookmarkItemWidget extends StatelessWidget {
   }
 
   Widget _buildNormalModeItem(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Dismissible(
       key: Key(bookmark.url),
@@ -155,12 +159,12 @@ class BookmarkItemWidget extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.1),
+                    color: iconColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Icon(
                     Icons.bookmark,
-                    color: BrowserColors.getAccentColor(isDarkMode),
+                    color: iconColor,
                     size: 20,
                   ),
                 ),
@@ -198,7 +202,7 @@ class BookmarkItemWidget extends StatelessWidget {
                 IconButton(
                   icon: Icon(
                     Icons.info_outline,
-                    color: BrowserColors.getAccentColor(isDarkMode),
+                    color: iconColor,
                     size: 18,
                   ),
                   onPressed: onEdit,

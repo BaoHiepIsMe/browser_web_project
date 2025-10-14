@@ -1,17 +1,23 @@
+import 'package:browser_web_project/features/settings/presentation/widget/delete_all/cubits/cubit_delete.dart';
 import 'package:browser_web_project/features/settings/settings.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/services/auto_theme_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 
 void showOptionSetting(BuildContext context) {
-  showCupertinoModalPopup(
-    context: context,
-    builder: (BuildContext context) {
-      return const _SettingsModal();
-    },
-  );
+showCupertinoModalPopup(
+  context: context,
+  builder: (BuildContext context) {
+    return BlocProvider(
+      create: (_) => DeleteAllCubit(),
+      child: const _SettingsModal(),
+    );
+  },
+);
+
 }
 
 class _SettingsModal extends StatefulWidget {
@@ -109,36 +115,38 @@ class _SettingsModalState extends State<_SettingsModal> {
                             Container(
                               child: Column(
                                 children: [
+
                                   // //Update to Pro
                                   // UpgradeToPro(),
                                   // //Our Other Apps
                                   // OurOtherApp(),
+                                  //Themes
+                                  Themes(),
                                   //App Icon
                                   AppIcon(),
                                   // Home Page - BookMarks - History
                                   Home_Book_History(),
-                                  //Restore Tabs on Start-up
-                                  RestoreTabsTile(),
+                                  // //Restore Tabs on Start-up
+                                  // RestoreTabsTile(),
                                   //Search Engine
                                   SearchEnginer(),
                                   //Request Desktop Website
                                   RequestDesktopWebsite(),
-                                  //Allow Pop-ups
-                                  AllowPopUps(),
+                                  // //Allow Pop-ups
+                                  // AllowPopUps(),
                                   //Customize bars and button
                                   CustomBarButton(),
-                                  //Themes
-                                  Themes(),
-                                  //Privacy Settings
-                                  PrivateSettings(),
-                                  //Language Settings
-                                  LanguageSettings(),
+                                  
+                                  // //Privacy Settings
+                                  // PrivateSettings(),
+                                  // //Language Settings
+                                  // LanguageSettings(),
                                   //Delete All Data
                                   DeleteAllData(),
-                                  // //Share Apps
-                                  // ShareApp(),
-                                  // //OtherSettings
-                                  // OtherSettings(),
+                                  //Share Apps
+                                  ShareApp(),
+                                  //OtherSettings
+                                  OtherSettings(),
                                 ],
                               ),
                             ),

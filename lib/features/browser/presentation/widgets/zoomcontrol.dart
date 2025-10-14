@@ -1,7 +1,9 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/core/theme/app_styles.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:provider/provider.dart';
 
 class ZoomControls extends StatelessWidget {
   final double zoomLevel;
@@ -19,8 +21,11 @@ class ZoomControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
+    final backgroundColor = themeProvider.getZoomControlColor(isDarkMode);
     
     return Positioned(
       left: 1,
@@ -29,7 +34,7 @@ class ZoomControls extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: BrowserColors.getScaffoldBackground(isDarkMode),
+          color: backgroundColor,
           
         ),
         child: Row(
@@ -37,13 +42,13 @@ class ZoomControls extends StatelessWidget {
             IconButton(
               icon: Icon(
                 Icons.zoom_out,
-                color: BrowserColors.getAccentColor(isDarkMode),
+                color: iconColor,
               ),
               onPressed: onZoomOut,
             ),
             Expanded(
               child: Slider(
-                activeColor: BrowserColors.getAccentColor(isDarkMode),
+                activeColor: iconColor,
                 inactiveColor: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.3),
                 thumbColor: AppColors.grey100,
                 value: zoomLevel,
@@ -55,7 +60,7 @@ class ZoomControls extends StatelessWidget {
             IconButton(
               icon: Icon(
                 Icons.zoom_in,
-                color: BrowserColors.getAccentColor(isDarkMode),
+                color: iconColor,
               ),
               onPressed: onZoomIn,
             ),

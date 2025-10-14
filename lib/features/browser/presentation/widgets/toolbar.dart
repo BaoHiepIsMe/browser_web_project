@@ -2,7 +2,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 
 class ToolbarWidget extends StatelessWidget {
   final InAppWebViewController? controller;
@@ -16,15 +18,22 @@ class ToolbarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final themeProvider = Provider.of<AppThemeProvider>(context);
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
+    final backgroundColor = themeProvider.getToolbarColor(isDarkMode);
+    
+    return Container(
+      color: backgroundColor,
+      child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         IconButton(
-          icon: const Icon(Icons.replay),
+          icon: Icon(Icons.replay, color: iconColor),
           onPressed: () => controller?.reload(),
         ),
         IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
+          icon: Icon(Icons.arrow_back_ios, color: iconColor),
           onPressed: () async {
             if (await controller?.canGoBack() ?? false) {
               controller?.goBack();
@@ -32,7 +41,7 @@ class ToolbarWidget extends StatelessWidget {
           },
         ),
         IconButton(
-          icon: const Icon(Icons.arrow_forward_ios),
+          icon: Icon(Icons.arrow_forward_ios, color: iconColor),
           onPressed: () async {
             if (await controller?.canGoForward() ?? false) {
               controller?.goForward();
@@ -40,7 +49,7 @@ class ToolbarWidget extends StatelessWidget {
           },
         ),
         IconButton(
-          icon: const Icon(Icons.grid_view),
+          icon: Icon(Icons.grid_view, color: iconColor),
           onPressed: () async {
             final id = 1;
             final title = await controller?.getTitle();
@@ -58,6 +67,7 @@ class ToolbarWidget extends StatelessWidget {
           },
         ),
       ],
+      ),
     );
   }
 }

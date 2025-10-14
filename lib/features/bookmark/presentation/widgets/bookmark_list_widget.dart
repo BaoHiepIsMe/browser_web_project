@@ -1,7 +1,9 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:provider/provider.dart';
 import 'bookmark_item_widget.dart';
 import 'edit_bookmark_dialog.dart';
 import 'bookmark_action_button.dart';
@@ -103,8 +105,10 @@ class BookmarkListWidget extends StatelessWidget {
   }
 
   List<Widget> _buildActionButtons(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     return [
       BookmarkActionButton(
         text: "Add Current Page",

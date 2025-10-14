@@ -1,5 +1,7 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:provider/provider.dart';
 
 class BookmarkActionButton extends StatelessWidget {
   final String text;
@@ -15,8 +17,10 @@ class BookmarkActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Container(
       width: double.infinity,
@@ -26,7 +30,7 @@ class BookmarkActionButton extends StatelessWidget {
           backgroundColor: BrowserColors.getCardColor(isDarkMode),
           foregroundColor: isDestructive 
               ? BrowserColors.darkError 
-              : BrowserColors.getAccentColor(isDarkMode),
+              : iconColor,
           padding: const EdgeInsets.symmetric(vertical: 14),
           elevation: 0,
           shape: RoundedRectangleBorder(

@@ -1,5 +1,8 @@
+import 'package:browser_web_project/features/settings/presentation/widget/app_icon/cubits/app_icon_cubit.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/app_icon/widget/select_app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppIcon extends StatelessWidget {
   const AppIcon({super.key});
@@ -11,7 +14,8 @@ class AppIcon extends StatelessWidget {
     
     return Padding(
       padding: EdgeInsets.only(bottom: 30),
-      child: Container(
+      child:GestureDetector(
+        child:  Container(
         height: 50,
         width: double.infinity,
         decoration: BoxDecoration(
@@ -56,6 +60,18 @@ class AppIcon extends StatelessWidget {
           ],
         ),
       ),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BlocProvider(
+              create: (_) => AppIconCubit(), // khởi tạo cubit
+              child: const SelectAppIcon(),
+            ),
+          ),
+        );
+      },
+      )
     );
   }
 }
