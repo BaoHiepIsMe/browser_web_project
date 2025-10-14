@@ -1,3 +1,4 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_cubit.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_state.dart';
@@ -5,13 +6,17 @@ import 'package:browser_web_project/features/settings/presentation/widget/search
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 class SearchEnginer extends StatelessWidget {
   const SearchEnginer({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
 
     return BlocBuilder<SearchEngineCubit, SearchEngineState>(
       builder: (context, state) {
@@ -53,7 +58,7 @@ class SearchEnginer extends StatelessWidget {
                             child: Icon(
                               Icons.search,
                               size: 20,
-                              color: BrowserColors.getAccentColor(isDarkMode),
+                              color: iconColor,
                             ),
                           ),
                           Text(

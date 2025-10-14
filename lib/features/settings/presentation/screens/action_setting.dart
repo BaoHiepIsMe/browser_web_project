@@ -143,10 +143,10 @@ class _SettingsModalState extends State<_SettingsModal> {
                                   // LanguageSettings(),
                                   //Delete All Data
                                   DeleteAllData(),
-                                  // //Share Apps
-                                  // ShareApp(),
-                                  // //OtherSettings
-                                  // OtherSettings(),
+                                  //Share Apps
+                                  ShareApp(),
+                                  //OtherSettings
+                                  OtherSettings(),
                                 ],
                               ),
                             ),

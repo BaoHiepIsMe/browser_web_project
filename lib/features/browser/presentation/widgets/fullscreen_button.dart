@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
+import 'package:provider/provider.dart';
 
 class FullscreenButton extends StatefulWidget {
   final bool isFullScreen;
@@ -62,8 +64,10 @@ class _FullscreenButtonState extends State<FullscreenButton> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
 
     // Don't show button if hidden
     if (hideButton) {
@@ -102,7 +106,7 @@ class _FullscreenButtonState extends State<FullscreenButton> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(100),
           side: BorderSide(
-            color: BrowserColors.getFloatingActionButtonBorderColor(isDarkMode),
+            color: BrowserColors.getBorderColor(isDarkMode),
             width: 0.8,
           ),
         ),
@@ -111,7 +115,7 @@ class _FullscreenButtonState extends State<FullscreenButton> {
         onPressed: widget.onPressed,
         child: Icon(
           widget.isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
-          color: BrowserColors.getFloatingActionButtonIconColor(isDarkMode),
+          color: iconColor,
           size: iconSize,
         ),
       ),

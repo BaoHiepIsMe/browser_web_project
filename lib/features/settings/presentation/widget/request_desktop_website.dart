@@ -1,4 +1,6 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/theme/browser_colors.dart';
 import '../../../../core/services/desktop_website_service.dart';
 
@@ -34,7 +36,10 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Padding(
       padding: EdgeInsets.fromLTRB(0, 0, 0, 25),
@@ -54,7 +59,7 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
                       padding: EdgeInsets.symmetric(horizontal: 10),
                       child: Icon(
                         Icons.desktop_mac_outlined,
-                        color: BrowserColors.getAccentColor(isDarkMode),
+                        color: iconColor,
                         size: 20,
                       ),
                     ),
@@ -72,7 +77,7 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
                       onChanged: (val) {
                         _saveDesktopPreference(val);
                       },
-                      activeColor: BrowserColors.getAccentColor(isDarkMode),
+                      activeColor: iconColor,
                       inactiveThumbColor: BrowserColors.getSecondaryTextColor(isDarkMode),
                       inactiveTrackColor: BrowserColors.getBorderColor(isDarkMode),
                     ),

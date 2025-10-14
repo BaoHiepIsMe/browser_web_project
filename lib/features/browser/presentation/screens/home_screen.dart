@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/browsersearchbar.dart';
 import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
@@ -31,6 +32,7 @@ import 'package:browser_web_project/features/browser/services/app_state_service.
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/services/desktop_website_service.dart';
+import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -471,6 +473,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final themeProvider = Provider.of<AppThemeProvider>(context);
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
@@ -727,9 +731,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     LinearProgressIndicator(
                       value: progress / 100,
                       backgroundColor: BrowserColors.getBorderColor(isDarkMode),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        BrowserColors.getProgressIndicatorColor(isDarkMode),
-                      ),
+                      valueColor: AlwaysStoppedAnimation<Color>(iconColor),
                     ),
 
                   // Zoom controls

@@ -1,3 +1,4 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/core/core.dart';
@@ -5,6 +6,7 @@ import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/homepage/homepage.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/features/history/history.dart';
+import 'package:provider/provider.dart';
 
 class Home_Book_History extends StatefulWidget {
   const Home_Book_History({super.key});
@@ -14,6 +16,8 @@ class Home_Book_History extends StatefulWidget {
 }
 
 class _Home_Book_HistoryState extends State<Home_Book_History> {
+  Color? get iconColor => null;
+
 
   @override
   void initState() {
@@ -47,7 +51,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: BrowserColors.getBorderColor(isDarkMode),
+                  color: BrowserColors.getCardColor(isDarkMode),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -151,8 +155,10 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Padding(
       padding: EdgeInsets.only(bottom: 25),
@@ -168,7 +174,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
               builder: (context, state) {
                 return state.when(
                   initial: () => ListTile(
-                    leading: Icon(Icons.home, color: BrowserColors.getAccentColor(isDarkMode)),
+                    leading: Icon(Icons.home, color: iconColor),
                     title: Text(
                       'Home Page', 
                       style: TextStyle(
@@ -184,7 +190,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     onTap: () => _showEditHomepageDialog(context, 'https://www.google.com'),
                   ),
                   loading: () => ListTile(
-                    leading: Icon(Icons.home, color: BrowserColors.getAccentColor(isDarkMode)),
+                    leading: Icon(Icons.home, color: iconColor),
                     title: Text(
                       'Home Page', 
                       style: TextStyle(
@@ -208,7 +214,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     ),
                   ),
                   loaded: (url) => ListTile(
-                    leading: Icon(Icons.home, color: BrowserColors.getAccentColor(isDarkMode)),
+                    leading: Icon(Icons.home, color: iconColor),
                     title: Text(
                       'Home Page', 
                       style: TextStyle(
@@ -235,7 +241,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     onLongPress: () => _showHomepageOptions(context, url),
                   ),
                   error: (message) => ListTile(
-                    leading: Icon(Icons.home, color: BrowserColors.getAccentColor(isDarkMode)),
+                    leading: Icon(Icons.home, color: iconColor),
                     title: Text(
                       'Home Page', 
                       style: TextStyle(
@@ -264,7 +270,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
               builder: (context, state) {
                 return state.when(
                   initial: () => ListTile(
-                    leading: Icon(Icons.bookmark_border_outlined, color: BrowserColors.getAccentColor(isDarkMode)),
+                    leading: Icon(Icons.bookmark_border_outlined, color: iconColor),
                     title: Text(
                       'Bookmarks', 
                       style: TextStyle(
@@ -284,7 +290,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     onTap: () => Navigator.pushNamed(context, '/bookmarks'),
                   ),
                   loading: () => ListTile(
-                    leading: Icon(Icons.bookmark_border_outlined, color: BrowserColors.getAccentColor(isDarkMode)),
+                    leading: Icon(Icons.bookmark_border_outlined, color: iconColor),
                     title: Text(
                       'Bookmarks', 
                       style: TextStyle(
@@ -314,7 +320,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                       : '$bookmarkCount bookmark${bookmarkCount == 1 ? '' : 's'}';
                     
                     return ListTile(
-                      leading: Icon(Icons.bookmark_border_outlined, color: BrowserColors.getAccentColor(isDarkMode)),
+                      leading: Icon(Icons.bookmark_border_outlined, color: iconColor),
                       title: Text(
                         'Bookmarks', 
                         style: TextStyle(
@@ -335,7 +341,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     );
                   },
                   error: (message) => ListTile(
-                    leading: Icon(Icons.bookmark_border_outlined, color: BrowserColors.getAccentColor(isDarkMode)),
+                    leading: Icon(Icons.bookmark_border_outlined, color: iconColor),
                     title: Text(
                       'Bookmarks', 
                       style: TextStyle(
@@ -369,7 +375,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
               builder: (context, state) {
                 return state.when(
                   initial: () => ListTile(
-                    leading: Icon(Icons.history, color: BrowserColors.getAccentColor(isDarkMode)),
+                    leading: Icon(Icons.history, color:iconColor),
                     title: Text(
                       'History', 
                       style: TextStyle(
@@ -389,7 +395,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     onTap: () => Navigator.pushNamed(context, '/history'),
                   ),
                   loading: () => ListTile(
-                    leading: Icon(Icons.history, color: BrowserColors.getAccentColor(isDarkMode)),
+                    leading: Icon(Icons.history, color: iconColor),
                     title: Text(
                       'History', 
                       style: TextStyle(
@@ -425,7 +431,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     }
                     
                     return ListTile(
-                      leading: Icon(Icons.history, color: BrowserColors.getAccentColor(isDarkMode)),
+                      leading: Icon(Icons.history, color: iconColor),
                       title: Text(
                         'History', 
                         style: TextStyle(
@@ -450,7 +456,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     );
                   },
                   error: (message) => ListTile(
-                    leading: Icon(Icons.history, color: BrowserColors.getAccentColor(isDarkMode)),
+                    leading: Icon(Icons.history, color: iconColor),
                     title: Text(
                       'History', 
                       style: TextStyle(

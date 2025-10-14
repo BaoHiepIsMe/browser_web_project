@@ -1,5 +1,7 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:provider/provider.dart';
 
 class BookmarkAppBar extends StatelessWidget {
   final bool isEditMode;
@@ -13,8 +15,10 @@ class BookmarkAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -43,7 +47,7 @@ class BookmarkAppBar extends StatelessWidget {
             child: Text(
               isEditMode ? "Done" : "Edit", 
               style: TextStyle(
-                color: BrowserColors.getAccentColor(isDarkMode),
+                color: iconColor,
               ),
             ),
           ),

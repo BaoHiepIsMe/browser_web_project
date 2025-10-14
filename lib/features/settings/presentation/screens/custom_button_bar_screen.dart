@@ -1,6 +1,8 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
+import 'package:provider/provider.dart';
 
 class CustomButtonBarScreen extends StatefulWidget {
   const CustomButtonBarScreen({super.key});
@@ -65,8 +67,10 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
 
     return Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
@@ -76,7 +80,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios,
-            color: BrowserColors.getAccentColor(isDarkMode),
+            color: iconColor,
           ),
           onPressed: () => Navigator.pop(context),
         ),
@@ -302,6 +306,10 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
     required ValueChanged<bool> onChanged,
     required bool isDarkMode,
   }) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -317,7 +325,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
         children: [
           Icon(
             icon,
-            color: BrowserColors.getAccentColor(isDarkMode),
+            color: iconColor,
             size: 24,
           ),
           const SizedBox(width: 16),
@@ -334,7 +342,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: BrowserColors.getAccentColor(isDarkMode),
+            activeColor: iconColor,
             inactiveThumbColor: BrowserColors.getSecondaryTextColor(isDarkMode),
             inactiveTrackColor: BrowserColors.getBorderColor(isDarkMode),
           ),

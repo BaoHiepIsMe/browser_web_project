@@ -1,14 +1,18 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/settings/presentation/screens/custom_button_bar_screen.dart';
+import 'package:provider/provider.dart';
 
 class CustomBarButton extends StatelessWidget {
   const CustomBarButton({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Padding(
       padding: EdgeInsets.only(bottom: 30),
@@ -43,7 +47,7 @@ class CustomBarButton extends StatelessWidget {
                     child: Icon(
                       Icons.ballot_rounded,
                       size: 23,
-                      color: BrowserColors.getAccentColor(isDarkMode),
+                      color: iconColor,
                     ),
                   ),
                   Text(

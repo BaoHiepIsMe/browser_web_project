@@ -1,3 +1,4 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/features/homepage/homepage.dart';
 import 'package:browser_web_project/features/browser/browser.dart';
@@ -5,6 +6,7 @@ import 'package:browser_web_project/features/browser/services/toolbar_settings_s
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -18,6 +20,7 @@ class BrowserActionSheet {
   final InAppWebViewController? webViewController;
   final Function(String)? onUrlSelected;
   final VoidCallback? onFullscreenToggle;
+  
 
   const BrowserActionSheet({
     required this.context,
@@ -29,9 +32,16 @@ class BrowserActionSheet {
     this.onUrlSelected,
     this.onFullscreenToggle,
   });
+  
 
   Future<void> show() async {
     final String urlUse = url ?? "";
+    
+    // Lấy theme provider để thay đổi màu theo chủ đề
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     // Lấy cài đặt toolbar để biết nút nào đã hiển thị
     final toolbarSettings = await ToolbarSettingsService.instance.getAllSettings();
@@ -95,9 +105,9 @@ class BrowserActionSheet {
             },
           );
         },
-        child: const Text(
+        child: Text(
           "Go to Home Page",
-          style: TextStyle(color: CupertinoColors.activeBlue),
+          style: TextStyle(color: iconColor),
         ),
       ),
     );
@@ -110,9 +120,9 @@ class BrowserActionSheet {
           Navigator.pop(context);
           Navigator.pushNamed(context, '/downloads');
         },
-        child: const Text(
+        child: Text(
           "Downloads",
-          style: TextStyle(color: CupertinoColors.activeBlue),
+          style: TextStyle(color: iconColor),
         ),
       ),
     );
@@ -124,9 +134,9 @@ class BrowserActionSheet {
           Navigator.pop(context);
           Navigator.pushNamed(context, '/bookmarks');
         },
-        child: const Text(
+        child: Text(
           "View Bookmarks",
-          style: TextStyle(color: CupertinoColors.activeBlue),
+          style: TextStyle(color: iconColor),
         ),
       ),
     );
@@ -154,9 +164,9 @@ class BrowserActionSheet {
               onUrlSelected!(selectedUrl);
             }
           },
-          child: const Text(
+          child: Text(
             "View History",
-            style: TextStyle(color: CupertinoColors.activeBlue),
+            style: TextStyle(color: iconColor),
           ),
         ),
       );
@@ -170,9 +180,9 @@ class BrowserActionSheet {
           Navigator.pop(context);
           await webViewController?.reload();
         },
-        child: const Text(
+        child: Text(
           "Reload Page",
-          style: TextStyle(color: CupertinoColors.activeBlue),
+          style: TextStyle(color: iconColor),
         ),
       ),
     );
@@ -186,9 +196,9 @@ class BrowserActionSheet {
             Navigator.pop(context);
             onFullscreenToggle!();
           },
-          child: const Text(
+          child: Text(
             "Toggle Fullscreen",
-            style: TextStyle(color: CupertinoColors.activeBlue),
+            style: TextStyle(color: iconColor),
           ),
         ),
       );
@@ -209,7 +219,7 @@ class BrowserActionSheet {
           },
           child: Text(
             getDeviceSwitchText(),
-            style: const TextStyle(color: CupertinoColors.activeBlue),
+            style: TextStyle(color: iconColor),
           ),
         ),
       );
@@ -223,9 +233,9 @@ class BrowserActionSheet {
             Navigator.pop(context);
             Share.share(url ?? "");
           },
-          child: const Text(
+          child: Text(
             "Share this Page",
-            style: TextStyle(color: CupertinoColors.activeBlue),
+            style: TextStyle(color: iconColor),
           ),
         ),
       );
@@ -255,9 +265,9 @@ class BrowserActionSheet {
             );
           }
         },
-        child: const Text(
+        child: Text(
           "Set as Home Page",
-          style: TextStyle(color: CupertinoColors.activeBlue),
+          style: TextStyle(color: iconColor),
         ),
       ),
     );
@@ -269,9 +279,9 @@ class BrowserActionSheet {
           Navigator.pop(context);
           setBookMarks(context, title ?? "", url ?? "");
         },
-        child: const Text(
+        child: Text(
           "Add to Bookmarks",
-          style: TextStyle(color: CupertinoColors.activeBlue),
+          style: TextStyle(color: iconColor),
         ),
       ),
     );
@@ -292,9 +302,9 @@ class BrowserActionSheet {
             throw 'Không mở được $url';
           }
         },
-        child: const Text(
+        child: Text(
           "Open in Chrome",
-          style: TextStyle(color: CupertinoColors.activeBlue),
+          style: TextStyle(color: iconColor),
         ),
       ),
     );
@@ -317,10 +327,10 @@ class BrowserActionSheet {
                 Navigator.pop(context);
               },
               isDestructiveAction: false,
-              child: const Text(
+              child: Text(
                 "Cancel",
                 style: TextStyle(
-                  color: CupertinoColors.activeBlue,
+                  color: iconColor,
                   fontWeight: FontWeight.bold,
                 ),
               ),

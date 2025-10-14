@@ -1,13 +1,118 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:provider/provider.dart';
+import 'package:yaml/yaml.dart';
 
-class OtherSettings extends StatelessWidget {
+class OtherSettings extends StatefulWidget {
   const OtherSettings({super.key});
 
   @override
+  State<OtherSettings> createState() => _OtherSettingsState();
+}
+
+class _OtherSettingsState extends State<OtherSettings> {
+  String _supportCode = 'Loading...';
+  String _version = 'Loading...';
+  String _buildNumber = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersion();
+    _generateSupportCode();
+  }
+
+  // Đọc version từ pubspec.yaml
+  Future<void> _loadVersion() async {
+    try {
+      final yamlString = await rootBundle.loadString('pubspec.yaml');
+      final yamlDoc = loadYaml(yamlString);
+      final versionString = yamlDoc['version'].toString();
+      
+      // Parse version string (format: "1.0.0+1")
+      if (versionString.contains('+')) {
+        final parts = versionString.split('+');
+        setState(() {
+          _version = parts[0];
+          _buildNumber = parts[1];
+        });
+      } else {
+        setState(() {
+          _version = versionString;
+          _buildNumber = '1';
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _version = '1.0.0';
+        _buildNumber = '1';
+      });
+    }
+  }
+
+  // Tạo support code duy nhất dựa trên device info
+  Future<void> _generateSupportCode() async {
+    try {
+      final deviceInfo = DeviceInfoPlugin();
+      String deviceId = '';
+      
+      if (Theme.of(context).platform == TargetPlatform.android) {
+        final androidInfo = await deviceInfo.androidInfo;
+        deviceId = androidInfo.id;
+      } else if (Theme.of(context).platform == TargetPlatform.iOS) {
+        final iosInfo = await deviceInfo.iosInfo;
+        deviceId = iosInfo.identifierForVendor ?? '';
+      } else if (Theme.of(context).platform == TargetPlatform.windows) {
+        final windowsInfo = await deviceInfo.windowsInfo;
+        deviceId = windowsInfo.deviceId;
+      } else {
+        deviceId = DateTime.now().millisecondsSinceEpoch.toString();
+      }
+      
+      // Tạo hash từ device ID
+      final bytes = utf8.encode(deviceId);
+      final digest = sha256.convert(bytes);
+      final supportCode = digest.toString().substring(0, 8);
+      
+      setState(() {
+        _supportCode = supportCode;
+      });
+    } catch (e) {
+      // Nếu không lấy được device info, tạo code từ timestamp
+      final timestamp = DateTime.now().millisecondsSinceEpoch.toString();
+      final bytes = utf8.encode(timestamp);
+      final digest = sha256.convert(bytes);
+      
+      setState(() {
+        _supportCode = digest.toString().substring(0, 8);
+      });
+    }
+  }
+
+  // Copy support code to clipboard
+  void _copySupportCode() {
+    Clipboard.setData(ClipboardData(text: _supportCode));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Support code copied to clipboard'),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
+    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Padding(
       padding: EdgeInsets.only(bottom: 25),
@@ -36,14 +141,14 @@ class OtherSettings extends StatelessWidget {
                           child: Icon(
                             Icons.gavel_rounded,
                             size: 20,
-                            color: BrowserColors.getAccentColor(isDarkMode),
+                            color: iconColor,
                           ),
                         ),
                         Text(
                           "Version",
                           style: TextStyle(
                             fontSize: 20, 
-                            color: BrowserColors.getAccentColor(isDarkMode),
+                            color: iconColor,
                           ),
                         ),
                       ],
@@ -52,7 +157,9 @@ class OtherSettings extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(right: 20),
                     child: Text(
-                      "3.2 (18)",
+                      _buildNumber.isNotEmpty 
+                        ? "$_version ($_buildNumber)" 
+                        : _version,
                       style: TextStyle(
                         color: BrowserColors.getSecondaryTextColor(isDarkMode),
                       ),
@@ -68,42 +175,55 @@ class OtherSettings extends StatelessWidget {
             ),
 
             //Support Code
-            SizedBox(
-              height: 50,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    child: Row(
+            GestureDetector(
+              onTap: _copySupportCode,
+              child: Container(
+                color: Colors.transparent,
+                height: 50,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
                       children: [
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 17),
                           child: Icon(
                             Icons.qr_code,
                             size: 20,
-                            color: BrowserColors.getAccentColor(isDarkMode),
+                            color: iconColor,
                           ),
                         ),
                         Text(
-                          "Suppore Code",
+                          "Support Code",
                           style: TextStyle(
                             fontSize: 20, 
-                            color: BrowserColors.getAccentColor(isDarkMode),
+                            color: iconColor,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(right: 20),
-                    child: Text(
-                      "a7f0bccb",
-                      style: TextStyle(
-                        color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                    Padding(
+                      padding: EdgeInsets.only(right: 20),
+                      child: Row(
+                        children: [
+                          Text(
+                            _supportCode,
+                            style: TextStyle(
+                              color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Icon(
+                            Icons.copy,
+                            size: 16,
+                            color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
