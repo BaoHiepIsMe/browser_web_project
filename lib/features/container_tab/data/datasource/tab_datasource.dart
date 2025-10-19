@@ -8,11 +8,14 @@ abstract class TabDatasource {
   Future<void> closeTab(int id);
   Future<void> closeAllTabs();
   Future<void> toggleLock(int id);
-  @override
   Future<void> updateTabCurrent(
     int id, {
     required Uint8List thumbnail,
     required String url,
     required String title,
   });
+  Future<void> setPinnedMode(bool enable);  
+  Future<bool> getPinnedMode();             
+  Future<void> setCurrentTab(int id);       
+  Future<int?> getCurrentTabId(); 
 }

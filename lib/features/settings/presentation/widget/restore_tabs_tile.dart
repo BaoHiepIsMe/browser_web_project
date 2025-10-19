@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 
 class RestoreTabsTile extends StatefulWidget {
   const RestoreTabsTile({super.key});
@@ -9,15 +11,34 @@ class RestoreTabsTile extends StatefulWidget {
 }
 
 class _RestoreTabsTileState extends State<RestoreTabsTile> {
-  bool restoreTabs = true;
+  bool restoreTabs = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPinnedMode(); // ⬅ lấy giá trị thật từ SharedPreferences
+  }
+
+  Future<void> _loadPinnedMode() async {
+    final value = await context.read<TabCubit>().loadPinnedMode();
+    print("value AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+    if (mounted) {
+      setState(() => restoreTabs = value);
+    }
+  }
+
+  Future<void> _togglePinnedMode(bool val) async {
+    setState(() => restoreTabs = val);
+    await context.read<TabCubit>().togglePinnedMode(val); // ✅ lưu thật vào SharedPreferences
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    
+
     return Padding(
-      padding: EdgeInsets.fromLTRB(0, 0, 0, 25),
+      padding: const EdgeInsets.only(bottom: 25),
       child: Column(
         children: [
           Container(
@@ -29,42 +50,35 @@ class _RestoreTabsTileState extends State<RestoreTabsTile> {
                 width: 1,
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
-                      child: Icon(
-                        Icons.grid_view,
-                        color: BrowserColors.getAccentColor(isDarkMode),
-                        size: 20,
-                      ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Icon(
+                    Icons.grid_view,
+                    color: BrowserColors.getAccentColor(isDarkMode),
+                    size: 20,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'Restore Tabs on Start-up',
+                    style: TextStyle(
+                      fontSize: 20,
+                      color: BrowserColors.getPrimaryTextColor(isDarkMode),
                     ),
-                    Expanded(
-                      child: Text(
-                        'Restore Tabs on Start-up',
-                        style: TextStyle(
-                          fontSize: 20,
-                          color: BrowserColors.getPrimaryTextColor(isDarkMode),
-                        ),
-                      ),
-                    ),
-                    Switch(
-                      value: restoreTabs,
-                      activeColor: BrowserColors.getAccentColor(isDarkMode),
-                      onChanged: (val) {
-                        setState(() => restoreTabs = val);
-                      },
-                    ),
-                  ],
+                  ),
+                ),
+                Switch(
+                  value: restoreTabs,
+                  activeColor: BrowserColors.getAccentColor(isDarkMode),
+                  onChanged: _togglePinnedMode, // ✅ gọi hàm save state
                 ),
               ],
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Text(
               'Automatically saves all open tabs, and restores them at app start-up.',
               style: TextStyle(

@@ -6,7 +6,7 @@ import 'package:browser_web_project/features/container_tab/presentation/cubits/t
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
 import 'package:browser_web_project/features/settings/presentation/screens/action_setting.dart';
 
-import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_cubit.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/search_engine/presentation/cubits/search_engine_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -75,6 +75,9 @@ class _HomeScreenState extends State<HomeScreen> {
   String get currentTabId => context.read<TabCubit>().currentTabId?.toString() ?? 'default';
   int? get tabId => context.read<TabCubit>().currentTabId;
 
+  late TabCubit _tabCubit;
+
+
   @override
   void initState() {
     super.initState();
@@ -97,20 +100,46 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       },
     );
+      _tabCubit = context.read<TabCubit>(); 
+
   }
 
-  @override
-  void dispose() {
-    _homepageSub?.cancel();
-    _settingsSubscription?.cancel();
-    _textController.dispose();
-    context.read<TabCubit>().clearCurrentTab();
-    
-    // Remove desktop website preference listener
-    DesktopWebsiteService.removeListener(_onDesktopWebsitePreferenceChanged);
-    super.dispose();
-  }
+ @override
+void dispose() {
+  _homepageSub?.cancel();
+  _settingsSubscription?.cancel();
+  _textController.dispose();
+  _tabCubit.clearCurrentTab();
+  
+  // ✅ Fire-and-forget async call
+  _handleTabSavingOnExit().catchError((error) {
+    debugPrint('Error during tab saving on exit: $error');
+  });
 
+  DesktopWebsiteService.removeListener(_onDesktopWebsitePreferenceChanged);
+   _tabCubit.clearCurrentTab();
+  super.dispose();
+}
+
+Future<void> _handleTabSavingOnExit() async {
+  try {
+    final tabCubit = context.read<TabCubit>();
+    final isPinned = await tabCubit.loadPinnedMode();
+    debugPrint("🔍 isPinned value: $isPinned");
+
+    if (!isPinned) {
+      // Nếu người dùng KHÔNG bật chức năng lưu tab → xóa toàn bộ tab khi thoát
+      await tabCubit.closeAllTabs();
+       await tabCubit.initTabs(2);
+
+      debugPrint("✅ Đã xóa tất cả tabs vì pinned = false");
+    } else {
+      debugPrint("✅ Giữ lại tabs vì pinned = true");
+    }
+  } catch (e) {
+    debugPrint('❌ Error in _handleTabSavingOnExit: $e');
+  }
+}
   /// Handle desktop website preference changes
   void _onDesktopWebsitePreferenceChanged(bool enabled) {
     // Update currentDeviceType based on desktop website preference
@@ -146,51 +175,56 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // State management methods
-  Future<void> _restoreSavedState() async {
-    try {
-      final tabId = currentTabId;
-      final savedZoom = await AppStateService.getTabZoomLevel(tabId);
-      final savedDevice = await AppStateService.getTabDeviceType(tabId);
-      final savedUrl = await AppStateService.getTabUrl(tabId);
-      final savedFullscreen = await AppStateService.getTabFullScreenState(tabId);
-      
-      // Check desktop website preference and override device type if needed
-      final useDesktopWebsite = await DesktopWebsiteService.getRequestDesktopWebsite();
-      final finalDeviceType = useDesktopWebsite ? DeviceType.desktop : savedDevice;
+ Future<void> _restoreSavedState() async {
+  try {
+    final tabCubit = context.read<TabCubit>();
 
-      if (!mounted) return;
-      setState(() {
-        zoomLevel = savedZoom;
-        currentDeviceType = finalDeviceType;
-        isFullScreen = savedFullscreen;
-        _savedUrlToLoad = (savedUrl != null && savedUrl.isNotEmpty) ? savedUrl : null;
-        _isStateRestored = true;
-        if (_savedUrlToLoad != null) {
-          _textController.text = _savedUrlToLoad!;
-          debugPrint("🔄 iRestored tab $currentTabId state → url: ${_textController.text}");
-        } else {
-          _textController.text = widget.url;
-          debugPrint("🔄 Restored tab $currentTabId state → url: ${_textController.text}");
+    // 🟢 Kiểm tra nếu user bật "Khôi phục tab" (PinnedMode)
+    final isPinned = await tabCubit.loadPinnedMode();
+
+    if (isPinned) {
+      final int? savedTabId = await tabCubit.loadSavedTabId(); // lấy ID tab đã lưu
+
+      if (savedTabId != null) {
+        // lấy URL của tab đó
+        final String? savedUrl = await tabCubit.loadUrl(savedTabId);
+
+        if (savedUrl != null && savedUrl.isNotEmpty) {
+          // ✅ Gán URL vào TextField + WebView
+          setState(() {
+            _textController.text = savedUrl;
+            _savedUrlToLoad = savedUrl;
+            _isStateRestored = true;
+          });
+
+          // ✅ Tự load URL vào WebView nếu controller đã sẵn sàng
+          if (webViewController != null) {
+            webViewController!.loadUrl(
+              urlRequest: URLRequest(url: WebUri(savedUrl)),
+            );
+          }
+
+          debugPrint("✅ Restored tab #$savedTabId → URL = $savedUrl");
+          return;
         }
-      });
-      
-      // Save the updated device type if it was overridden
-      if (finalDeviceType != savedDevice) {
-        await AppStateService.saveTabState(tabId, deviceType: finalDeviceType);
-      }
-      
-      debugPrint("♻️ Restored tab $tabId state → device: ${finalDeviceType.name} (desktop preference: $useDesktopWebsite), zoom: ${savedZoom.toStringAsFixed(2)}x, fullscreen: $savedFullscreen, url: ${_savedUrlToLoad ?? '(none)'}");
-    } catch (e) {
-      debugPrint('Failed to restore saved state for tab $currentTabId: $e');
-      // Ensure state is marked as restored even if there's an error
-      if (mounted) {
-        setState(() {
-          _isStateRestored = true;
-          _textController.text = widget.url;
-        });
       }
     }
+
+    // ❌ Nếu Pinned = false hoặc không có URL → load URL mặc định
+    setState(() {
+      _isStateRestored = true;
+      _textController.text = widget.url;
+      _savedUrlToLoad = widget.url;
+    });
+  } catch (e) {
+    debugPrint("⚠ Error restoring tabs: $e");
+    setState(() {
+      _isStateRestored = true;
+      _textController.text = widget.url;
+    });
   }
+}
+
 
   // Device management
   void _switchDeviceView(DeviceType deviceType) {

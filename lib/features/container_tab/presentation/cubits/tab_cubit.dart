@@ -14,6 +14,10 @@ class TabCubit extends Cubit<TabState> {
   final GetTabs getTabsUsecase;
   final ToggleLock toggleLockUsecase;
   final UpdateTabCurrentUsecase updateTabCurrentUsecase;
+  final SetPinnedMode setPinnedModeUsecase;
+  final GetPinnedModeUsecase getPinnedModeUsecase;
+  final SetCurrentTab setCurrentTabUsecase;
+  final GetCurrentTabId getCurrentTabIdUsecase;  
 
   TabCubit({
     required this.addTabUsecase,
@@ -22,6 +26,10 @@ class TabCubit extends Cubit<TabState> {
     required this.getTabsUsecase,
     required this.toggleLockUsecase,
     required this.updateTabCurrentUsecase,
+    required this.setPinnedModeUsecase,
+    required this.getPinnedModeUsecase,
+    required this.setCurrentTabUsecase,
+    required this.getCurrentTabIdUsecase,
   }) : super(const TabState.initial());
   //load all tabs
   Future<void> loadTabs() async {
@@ -102,6 +110,7 @@ class TabCubit extends Cubit<TabState> {
   //     emit(TabState.failure("Error $e"));
   //   }
   // }
+  //switch grid 
   Future<void> initTabs(int grid) async {
     emit(const TabState.loading());
     try {
@@ -156,7 +165,7 @@ class TabCubit extends Cubit<TabState> {
       emit(TabState.failure("Error $e"));
     }
   }
-
+  //update to Tabs
   Future<void> addOrUpdateTab(
     int id, {
     required Uint8List thumbnail,
@@ -194,15 +203,59 @@ class TabCubit extends Cubit<TabState> {
       emit(TabState.failure(e.toString()));
     }
   }
-
+  //switch tab to new tab
   Future<void> switchToTab(int tabId) async {
-    setCurrentTab(tabId);
-    final tabs = await getTabsUsecase();
-    emit(TabState.success(tabs));
-  }
+  await selectTab(tabId); 
+  final tabs = await getTabsUsecase();
+  emit(TabState.success(tabs));
+}
 
   int? _currentTabId;
   int? get currentTabId => _currentTabId;
   void setCurrentTab(int id) => _currentTabId = id;
   void clearCurrentTab() => _currentTabId = null;
+  //restore tabs
+  Future<void> togglePinnedMode(bool value) async {
+  await setPinnedModeUsecase(value);
+      debugPrint("🔍 isPinned value: $value");
+
+}
+//load true ?? false
+Future<bool> loadPinnedMode() async {
+  return await getPinnedModeUsecase();
+}
+//save id current tabs
+Future<void> selectTab(int id) async {
+  await setCurrentTabUsecase(id);
+  _currentTabId = id;
+}
+// Lấy tab ID đã lưu từ SharedPreferences
+Future<int?> loadSavedTabId() async {
+  _currentTabId = await getCurrentTabIdUsecase();
+  return _currentTabId;
+}
+
+// Lấy URL được lưu theo ID tab từ danh sách tabs trong SharedPreferences
+Future<String?> loadUrl(int id) async {
+  emit(const TabState.loading());
+  try {
+    // Lấy danh sách tab từ storage (SharedPreferences)
+    final tabs = await getTabsUsecase();
+    
+    // Tìm tab có id trùng khớp
+    final foundTab = tabs.firstWhereOrNull((t) => t.id == id);
+
+    if (foundTab != null && foundTab.url.isNotEmpty) {
+      emit(TabState.success(tabs));
+      return foundTab.url;  // ✅ Trả về URL đã lưu
+    } else {
+      emit(const TabState.failure("Không tìm thấy URL của tab này!"));
+      return "https://www.google.com";
+    }
+  } catch (e) {
+    emit(TabState.failure(e.toString()));
+    return null;
+  }
+}
+
 }

@@ -6,6 +6,8 @@ import '../model/tab_model.dart';
 
 class TabLocalDatasource implements TabDatasource {
   static const String keyTabs = "tabs_key";
+  static const String keyPinnedMode = "tabs_pinned";    
+  static const String keyActiveTabId = "active_tab_id";
 
   @override
   Future<List<TabModel>> getAllTabs() async {
@@ -104,5 +106,25 @@ class TabLocalDatasource implements TabDatasource {
       );
       await _saveTabs(tabs);
     }
+  }
+  @override
+  Future<void> setPinnedMode(bool isPinned) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(keyPinnedMode, isPinned);
+  }
+  @override
+  Future<void> setCurrentTab(int id) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(keyActiveTabId, id);
+  }
+  @override
+   Future<bool> getPinnedMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(keyPinnedMode) ?? false;
+  }
+  @override
+  Future<int?> getCurrentTabId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(keyActiveTabId) ?? 1;
   }
 }

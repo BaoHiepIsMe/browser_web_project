@@ -14,4 +14,9 @@ abstract class TabRepository {
     required String url,
     required String title,
   });
+  Future<void> setPinnedMode(bool enable);
+  Future<bool> getPinnedMode();            
+  Future<void> setCurrentTab(int id);    
+  Future<int?> getCurrentTabId(); 
+
 }
