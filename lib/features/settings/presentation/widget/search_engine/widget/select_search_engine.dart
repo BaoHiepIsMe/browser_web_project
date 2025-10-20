@@ -1,5 +1,6 @@
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_cubit.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_state.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -24,15 +25,15 @@ class _SelectSearchEngineState extends State<SelectSearchEngine> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Select Search Engine'),
+        title: Text(context.l10n.selectSearchEngine),
       ),
       body: BlocBuilder<SearchEngineCubit, SearchEngineState>(
         builder: (context, state) {
             if (state.isLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return Center(child: CircularProgressIndicator());
             }
             if (state.error != null) {
-              return Center(child: Text('Error: ${state.error}'));
+              return Center(child: Text('${context.l10n.error}: ${state.error}'));
             }
 
             final current = state.currentEngine;

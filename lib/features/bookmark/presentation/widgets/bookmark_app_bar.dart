@@ -1,4 +1,5 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:provider/provider.dart';
@@ -33,7 +34,7 @@ class BookmarkAppBar extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              'Bookmarks',
+              context.l10n.bookmarks,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
@@ -45,7 +46,7 @@ class BookmarkAppBar extends StatelessWidget {
           TextButton(
             onPressed: onToggleEditMode,
             child: Text(
-              isEditMode ? "Done" : "Edit", 
+              isEditMode ? context.l10n.done : context.l10n.edit, 
               style: TextStyle(
                 color: iconColor,
               ),

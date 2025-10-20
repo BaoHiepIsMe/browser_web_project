@@ -1,4 +1,5 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/features/homepage/homepage.dart';
 import 'package:browser_web_project/features/browser/browser.dart';
@@ -51,22 +52,22 @@ class BrowserActionSheet {
         context.read<BookmarkCubit>().add(BookmarkEntity(title: title, url: url));
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text("Bookmarked: $title")));
+        ).showSnackBar(SnackBar(content: Text("${context.l10n.bookmarkedTitle}: $title")));
       } else {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text("Error")));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.error)));
       }
     }
 
     String getDeviceSwitchText() {
-      if (currentDeviceType == null) return "Switch to Desktop Website";
+      if (currentDeviceType == null) return context.l10n.switchToDesktop;
 
       switch (currentDeviceType!) {
         case DeviceType.mobile:
-          return "Switch to Desktop Website";
+          return context.l10n.switchToDesktop;
         case DeviceType.desktop:
-          return "Switch to Mobile Website";
+          return context.l10n.switchToMobile;
       }
     }
 
@@ -106,7 +107,7 @@ class BrowserActionSheet {
           );
         },
         child: Text(
-          "Go to Home Page",
+          context.l10n.goToHomepage,
           style: TextStyle(color: iconColor),
         ),
       ),
@@ -121,7 +122,7 @@ class BrowserActionSheet {
           Navigator.pushNamed(context, '/downloads');
         },
         child: Text(
-          "Downloads",
+          context.l10n.downloads,
           style: TextStyle(color: iconColor),
         ),
       ),
@@ -135,7 +136,7 @@ class BrowserActionSheet {
           Navigator.pushNamed(context, '/bookmarks');
         },
         child: Text(
-          "View Bookmarks",
+          context.l10n.viewBookmarks,
           style: TextStyle(color: iconColor),
         ),
       ),
@@ -165,7 +166,7 @@ class BrowserActionSheet {
             }
           },
           child: Text(
-            "View History",
+            context.l10n.viewHistory,
             style: TextStyle(color: iconColor),
           ),
         ),
@@ -181,7 +182,7 @@ class BrowserActionSheet {
           await webViewController?.reload();
         },
         child: Text(
-          "Reload Page",
+          context.l10n.reloadPage,
           style: TextStyle(color: iconColor),
         ),
       ),
@@ -197,7 +198,7 @@ class BrowserActionSheet {
             onFullscreenToggle!();
           },
           child: Text(
-            "Toggle Fullscreen",
+            context.l10n.toggleFullscreen,
             style: TextStyle(color: iconColor),
           ),
         ),
@@ -234,7 +235,7 @@ class BrowserActionSheet {
             Share.share(url ?? "");
           },
           child: Text(
-            "Share this Page",
+            context.l10n.shareThisPage,
             style: TextStyle(color: iconColor),
           ),
         ),
@@ -248,7 +249,7 @@ class BrowserActionSheet {
           Navigator.pop(context);
           if (url == null || url?.isEmpty == true) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("Không thể lưu: URL rỗng")),
+              SnackBar(content: Text(context.l10n.cannotSaveEmptyUrl)),
             );
             return;
           }
@@ -257,16 +258,16 @@ class BrowserActionSheet {
               HomePageEntity(url: url!),
             );
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("Đã đặt làm trang chủ")),
+              SnackBar(content: Text(context.l10n.setHomepageSuccess)),
             );
           } catch (e) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text("Lỗi khi lưu trang chủ: $e")),
+              SnackBar(content: Text("${context.l10n.errorSavingHomepage}: $e")),
             );
           }
         },
         child: Text(
-          "Set as Home Page",
+          context.l10n.setAsHomepage,
           style: TextStyle(color: iconColor),
         ),
       ),
@@ -280,7 +281,7 @@ class BrowserActionSheet {
           setBookMarks(context, title ?? "", url ?? "");
         },
         child: Text(
-          "Add to Bookmarks",
+          context.l10n.addToBookmarks,
           style: TextStyle(color: iconColor),
         ),
       ),
@@ -299,11 +300,11 @@ class BrowserActionSheet {
           if (await canLaunchUrl(uri)) {
             await launchUrl(uri, mode: LaunchMode.externalApplication);
           } else {
-            throw 'Không mở được $url';
+            throw '${context.l10n.cannotOpenUrl} $url';
           }
         },
         child: Text(
-          "Open in Chrome",
+          context.l10n.openInChrome,
           style: TextStyle(color: iconColor),
         ),
       ),
@@ -328,7 +329,7 @@ class BrowserActionSheet {
               },
               isDestructiveAction: false,
               child: Text(
-                "Cancel",
+                context.l10n.cancel,
                 style: TextStyle(
                   color: iconColor,
                   fontWeight: FontWeight.bold,

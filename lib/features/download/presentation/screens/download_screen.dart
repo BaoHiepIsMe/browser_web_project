@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/download/download.dart';
 
@@ -46,7 +47,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
     return BlocBuilder<DownloadCubit, DownloadState>(
       builder: (context, state) {
         if (state is DownloadInitial) {
-          return _buildEmptyState('No downloads yet');
+          return _buildEmptyState(context.l10n.noDownloads);
         } else if (state is DownloadLoading) {
           return _buildLoadingState();
         } else if (state is DownloadLoaded) {
@@ -54,7 +55,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
         } else if (state is DownloadError) {
           return _buildErrorState(state.message);
         }
-        return _buildEmptyState('No downloads yet');
+        return _buildEmptyState(context.l10n.noDownloads);
       },
     );
   }
@@ -110,7 +111,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Files you download will appear here',
+            context.l10n.filesDownloadAppear,
             style: TextStyle(
               fontSize: 14, 
               color: BrowserColors.getSecondaryTextColor(isDarkMode),
@@ -134,7 +135,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Loading downloads...',
+            context.l10n.loadingDownloads,
             style: TextStyle(
               color: BrowserColors.getPrimaryTextColor(isDarkMode),
             ),
@@ -151,9 +152,9 @@ class _DownloadScreenState extends State<DownloadScreen> {
         children: [
           const Icon(Icons.error_outline, size: 64, color: Colors.red),
           const SizedBox(height: 16),
-          const Text(
-            'Error loading downloads',
-            style: TextStyle(
+          Text(
+            context.l10n.errorLoadingDownloads,
+            style: const TextStyle(
               fontSize: 18,
               color: Colors.red,
               fontWeight: FontWeight.w500,
@@ -168,7 +169,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () => context.read<DownloadCubit>().getDownloads(),
-            child: const Text('Retry'),
+            child: Text(context.l10n.retry),
           ),
         ],
       ),
@@ -178,9 +179,9 @@ class _DownloadScreenState extends State<DownloadScreen> {
   void _showClearAllDialog(BuildContext context) async {
     final confirmed = await CommonDialog.showConfirmation(
       context: context,
-      title: 'Clear All Downloads',
-      message: 'Are you sure you want to remove all downloads? This action cannot be undone.',
-      confirmText: 'Clear All',
+      title: context.l10n.clearAllDownloads,
+      message: context.l10n.clearAllDownloadsConfirm,
+      confirmText: context.l10n.clearAllDownloads,
       icon: Icons.delete_sweep,
       isDestructive: true,
     );

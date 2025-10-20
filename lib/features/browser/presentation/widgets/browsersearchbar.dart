@@ -2,6 +2,7 @@ import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:provider/provider.dart';
 
@@ -75,7 +76,7 @@ class BrowserSearchBar extends StatelessWidget {
                       errorBorder: InputBorder.none,
                       disabledBorder: InputBorder.none,
                       isDense: true,
-                      hintText: 'Nhập URL hoặc từ khóa...',
+                      hintText: context.l10n.searchOrUrl,
                       hintStyle: TextStyle(
                         color: BrowserColors.getSecondaryTextColor(isDarkMode),
                         fontSize: 14,
@@ -124,7 +125,7 @@ class BrowserSearchBar extends StatelessWidget {
               child: GestureDetector(
                 onTap: onCancel,
                 child: Text(
-                  'Cancel',
+                  context.l10n.cancel,
                   style: TextStyle(
                     color: iconColor,
                     fontSize: 16,

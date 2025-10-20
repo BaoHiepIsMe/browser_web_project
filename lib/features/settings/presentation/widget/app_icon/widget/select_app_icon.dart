@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubits/app_icon_cubit.dart';
 import '../cubits/app_icon_state.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 class SelectAppIcon extends StatefulWidget {
   const SelectAppIcon({super.key});
@@ -20,12 +21,12 @@ class _SelectAppIconState extends State<SelectAppIcon> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("App Icon")),
+      appBar: AppBar(title: Text(context.l10n.appIcon)),
       body: BlocBuilder<AppIconCubit, AppIconState>(
         builder: (context, state) {
           if (state.error != null) {
             return Center(
-              child: Text("Lỗi: ${state.error}", style: const TextStyle(color: Colors.red)),
+              child: Text("${context.l10n.errorPrefix}: ${state.error}", style: const TextStyle(color: Colors.red)),
             );
           }
           return Stack(

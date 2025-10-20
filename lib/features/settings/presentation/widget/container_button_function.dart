@@ -7,6 +7,7 @@ import 'package:browser_web_project/features/homepage/homepage.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/features/history/history.dart';
 import 'package:provider/provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 class Home_Book_History extends StatefulWidget {
   const Home_Book_History({super.key});
@@ -59,7 +60,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
               ListTile(
                 leading: Icon(Icons.edit, color: BrowserColors.getAccentColor(isDarkMode)),
                 title: Text(
-                  'Edit Homepage URL',
+                  context.l10n.editHomepageUrl,
                   style: TextStyle(color: BrowserColors.getPrimaryTextColor(isDarkMode)),
                 ),
                 onTap: () {
@@ -70,11 +71,11 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
               ListTile(
                 leading: Icon(Icons.refresh, color: BrowserColors.getAccentColor(isDarkMode)),
                 title: Text(
-                  'Reset to Default',
+                  context.l10n.resetToDefault,
                   style: TextStyle(color: BrowserColors.getPrimaryTextColor(isDarkMode)),
                 ),
                 subtitle: Text(
-                  'Set to Google',
+                  context.l10n.setToGoogle,
                   style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
                 ),
                 onTap: () {
@@ -88,7 +89,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                         children: [
                           Icon(Icons.refresh, color: Colors.white),
                           SizedBox(width: 8),
-                          Text('Homepage reset to Google'),
+                          Text(context.l10n.homepageReset),
                         ],
                       ),
                       backgroundColor: Colors.orange,
@@ -106,15 +107,15 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
   void _showEditHomepageDialog(BuildContext context, String currentUrl) async {
     final result = await CommonDialog.showInput(
       context: context,
-      title: 'Edit Homepage URL',
-      label: 'Homepage URL',
+      title: context.l10n.editHomepageUrl,
+      label: context.l10n.homepage,
       hintText: 'e.g., https://www.google.com',
       initialValue: currentUrl,
       icon: Icons.home,
       keyboardType: TextInputType.url,
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return 'Please enter a URL';
+          return context.l10n.pleaseEnterUrl;
         }
         return null;
       },
@@ -141,8 +142,8 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
             children: [
               const Icon(Icons.check_circle, color: Colors.white),
               const SizedBox(width: 8),
-              const Expanded(
-                child: Text('Homepage updated successfully!'),
+              Expanded(
+                child: Text(context.l10n.homepageUpdated),
               ),
             ],
           ),
@@ -176,14 +177,14 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   initial: () => ListTile(
                     leading: Icon(Icons.home, color: iconColor),
                     title: Text(
-                      'Home Page', 
+                      context.l10n.homePage, 
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: BrowserColors.getPrimaryTextColor(isDarkMode),
                       ),
                     ),
                     subtitle: Text(
-                      'Tap to set homepage URL', 
+                      context.l10n.tapToSetHomepage, 
                       style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
                     ),
                     
@@ -192,14 +193,14 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   loading: () => ListTile(
                     leading: Icon(Icons.home, color: iconColor),
                     title: Text(
-                      'Home Page', 
+                      context.l10n.homePage, 
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: BrowserColors.getPrimaryTextColor(isDarkMode),
                       ),
                     ),
                     subtitle: Text(
-                      'Loading...', 
+                      context.l10n.loading, 
                       style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
                     ),
                     trailing: SizedBox(
@@ -216,7 +217,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   loaded: (url) => ListTile(
                     leading: Icon(Icons.home, color: iconColor),
                     title: Text(
-                      'Home Page', 
+                      context.l10n.homePage, 
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: BrowserColors.getPrimaryTextColor(isDarkMode),
@@ -243,14 +244,14 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   error: (message) => ListTile(
                     leading: Icon(Icons.home, color: iconColor),
                     title: Text(
-                      'Home Page', 
+                      context.l10n.homePage, 
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: BrowserColors.getPrimaryTextColor(isDarkMode),
                       ),
                     ),
                     subtitle: Text(
-                      'Tap to set homepage URL', 
+                      context.l10n.tapToSetHomepage, 
                       style: TextStyle(color: isDarkMode ? BrowserColors.darkError : BrowserColors.lightError),
                     ),
                     
@@ -272,14 +273,14 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   initial: () => ListTile(
                     leading: Icon(Icons.bookmark_border_outlined, color: iconColor),
                     title: Text(
-                      'Bookmarks', 
+                      context.l10n.bookmarks, 
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: BrowserColors.getPrimaryTextColor(isDarkMode),
                       ),
                     ),
                     subtitle: Text(
-                      'Loading...', 
+                      context.l10n.loading, 
                       style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
                     ),
                     trailing: Icon(
@@ -292,14 +293,14 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   loading: () => ListTile(
                     leading: Icon(Icons.bookmark_border_outlined, color: iconColor),
                     title: Text(
-                      'Bookmarks', 
+                      context.l10n.bookmarks, 
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: BrowserColors.getPrimaryTextColor(isDarkMode),
                       ),
                     ),
                     subtitle: Text(
-                      'Loading...', 
+                      context.l10n.loading, 
                       style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
                     ),
                     trailing: SizedBox(
@@ -316,13 +317,13 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   loaded: (bookmarks) {
                     int bookmarkCount = bookmarks.length;
                     String subtitle = bookmarkCount == 0 
-                      ? 'No bookmarks'
-                      : '$bookmarkCount bookmark${bookmarkCount == 1 ? '' : 's'}';
+                      ? context.l10n.noBookmarksCount
+                      : '$bookmarkCount ${bookmarkCount == 1 ? context.l10n.bookmarkSingular : context.l10n.bookmarksPlural}';
                     
                     return ListTile(
                       leading: Icon(Icons.bookmark_border_outlined, color: iconColor),
                       title: Text(
-                        'Bookmarks', 
+                        context.l10n.bookmarks, 
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
                           color: BrowserColors.getPrimaryTextColor(isDarkMode),
@@ -343,14 +344,14 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   error: (message) => ListTile(
                     leading: Icon(Icons.bookmark_border_outlined, color: iconColor),
                     title: Text(
-                      'Bookmarks', 
+                      context.l10n.bookmarks, 
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: BrowserColors.getPrimaryTextColor(isDarkMode),
                       ),
                     ),
                     subtitle: Text(
-                      'Error loading bookmarks', 
+                      context.l10n.errorLoadingBookmarks, 
                       style: TextStyle(color: isDarkMode ? BrowserColors.darkError : BrowserColors.lightError),
                     ),
                     trailing: Icon(
@@ -377,14 +378,14 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   initial: () => ListTile(
                     leading: Icon(Icons.history, color:iconColor),
                     title: Text(
-                      'History', 
+                      context.l10n.history, 
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: BrowserColors.getPrimaryTextColor(isDarkMode),
                       ),
                     ),
                     subtitle: Text(
-                      'Loading...', 
+                      context.l10n.loading, 
                       style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
                     ),
                     trailing: Icon(
@@ -397,14 +398,14 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   loading: () => ListTile(
                     leading: Icon(Icons.history, color: iconColor),
                     title: Text(
-                      'History', 
+                      context.l10n.history, 
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: BrowserColors.getPrimaryTextColor(isDarkMode),
                       ),
                     ),
                     subtitle: Text(
-                      'Loading...', 
+                      context.l10n.loading, 
                       style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
                     ),
                     trailing: SizedBox(
@@ -423,17 +424,17 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                     String subtitle;
                     
                     if (!enabled) {
-                      subtitle = 'History disabled';
+                      subtitle = context.l10n.historyDisabled;
                     } else if (historyCount == 0) {
-                      subtitle = 'No history';
+                      subtitle = context.l10n.noHistoryCount;
                     } else {
-                      subtitle = '$historyCount history item${historyCount == 1 ? '' : 's'}';
+                      subtitle = '$historyCount ${historyCount == 1 ? context.l10n.historySingular : context.l10n.historyPlural}';
                     }
                     
                     return ListTile(
                       leading: Icon(Icons.history, color: iconColor),
                       title: Text(
-                        'History', 
+                        context.l10n.history, 
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
                           color: BrowserColors.getPrimaryTextColor(isDarkMode),
@@ -458,14 +459,14 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                   error: (message) => ListTile(
                     leading: Icon(Icons.history, color: iconColor),
                     title: Text(
-                      'History', 
+                      context.l10n.history, 
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: BrowserColors.getPrimaryTextColor(isDarkMode),
                       ),
                     ),
                     subtitle: Text(
-                      'Error loading history', 
+                      context.l10n.errorLoadingHistory, 
                       style: TextStyle(color: isDarkMode ? BrowserColors.darkError : BrowserColors.lightError),
                     ),
                     trailing: Icon(

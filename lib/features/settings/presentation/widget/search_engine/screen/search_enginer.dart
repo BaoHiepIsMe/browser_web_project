@@ -1,5 +1,6 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_cubit.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_state.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/widget/select_search_engine.dart';
@@ -21,8 +22,8 @@ class SearchEnginer extends StatelessWidget {
     return BlocBuilder<SearchEngineCubit, SearchEngineState>(
       builder: (context, state) {
         final currentName = state.isLoading
-            ? "Loading..."
-            : state.currentEngine?.name ?? "Google";
+            ? context.l10n.loading
+            : state.currentEngine?.name ?? context.l10n.google;
 
         return GestureDetector(
           onTap: () {
@@ -62,7 +63,7 @@ class SearchEnginer extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            "Search Engine",
+                            context.l10n.searchEngine,
                             style: TextStyle(
                               fontSize: 20,
                               color: BrowserColors.getPrimaryTextColor(isDarkMode),
@@ -93,7 +94,7 @@ class SearchEnginer extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
-                    "Used for search terms entered in the address bar",
+                    context.l10n.searchEngineDescription,
                     style: TextStyle(
                       color: BrowserColors.getSecondaryTextColor(isDarkMode),
                     ),

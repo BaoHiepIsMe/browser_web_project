@@ -2,12 +2,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 // Core theme imports
 import 'core/core.dart';
 import 'core/services/auto_theme_service.dart';
 import 'core/utils/debug_helper.dart';
 import 'core/providers/theme_provider.dart';
+import 'core/providers/language_provider.dart';
+import 'core/l10n/app_localizations.dart';
 
 // App barrel import
 import 'features/bookmark/bookmark.dart';
@@ -27,6 +30,9 @@ void main() async {
   
   // Initialize app theme provider
   final appThemeProvider = AppThemeProvider();
+  
+  // Initialize language provider
+  final languageProvider = LanguageProvider();
   
   // Set up debug helper
   DebugHelper.setAutoThemeService(autoThemeService);
@@ -181,6 +187,9 @@ void main() async {
           ChangeNotifierProvider<AppThemeProvider>.value(
             value: appThemeProvider,
           ),
+          ChangeNotifierProvider<LanguageProvider>.value(
+            value: languageProvider,
+          ),
         ],
 
         child: const MyApp(),
@@ -194,14 +203,25 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<AutoThemeService, AppThemeProvider>(
-      builder: (context, autoThemeService, appThemeProvider, child) {
+    return Consumer3<AutoThemeService, AppThemeProvider, LanguageProvider>(
+      builder: (context, autoThemeService, appThemeProvider, languageProvider, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: "Web Browser",
           theme: appThemeProvider.getThemeData(Brightness.light),
           darkTheme: appThemeProvider.getThemeData(Brightness.dark),
           themeMode: autoThemeService.currentThemeMode,
+          locale: languageProvider.currentLocale,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [
+            Locale('en'), // English
+            Locale('vi'), // Vietnamese
+          ],
           routes: {
             '/bookmarks': (context) => const BookmarksScreen(),
             '/history': (context) => const HistoryScreen(),

@@ -1,4 +1,5 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/settings/presentation/screens/custom_button_bar_screen.dart';
@@ -51,7 +52,7 @@ class CustomBarButton extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    "Customize Bars & Buttons",
+                    context.l10n.customBarButton,
                     style: TextStyle(
                       fontSize: 20, 
                       color: BrowserColors.getPrimaryTextColor(isDarkMode),

@@ -1,4 +1,5 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
@@ -100,7 +101,7 @@ class _OtherSettingsState extends State<OtherSettings> {
     Clipboard.setData(ClipboardData(text: _supportCode));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Support code copied to clipboard'),
+        content: Text(context.l10n.supportCodeCopied),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ),
@@ -145,7 +146,7 @@ class _OtherSettingsState extends State<OtherSettings> {
                           ),
                         ),
                         Text(
-                          "Version",
+                          context.l10n.version,
                           style: TextStyle(
                             fontSize: 20, 
                             color: iconColor,
@@ -194,7 +195,7 @@ class _OtherSettingsState extends State<OtherSettings> {
                           ),
                         ),
                         Text(
-                          "Support Code",
+                          context.l10n.supportCode,
                           style: TextStyle(
                             fontSize: 20, 
                             color: iconColor,

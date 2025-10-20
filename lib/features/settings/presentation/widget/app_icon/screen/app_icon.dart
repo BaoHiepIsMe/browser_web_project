@@ -3,6 +3,7 @@ import 'package:browser_web_project/features/settings/presentation/widget/app_ic
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 class AppIcon extends StatelessWidget {
   const AppIcon({super.key});
@@ -41,7 +42,7 @@ class AppIcon extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    "App Icon",
+                    context.l10n.appIcon,
                     style: TextStyle(
                       fontSize: 20, 
                       color: BrowserColors.getPrimaryTextColor(isDarkMode),

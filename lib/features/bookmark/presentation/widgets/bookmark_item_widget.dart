@@ -1,5 +1,6 @@
 import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
@@ -101,7 +102,7 @@ class BookmarkItemWidget extends StatelessWidget {
                     color: BrowserColors.getSecondaryTextColor(isDarkMode),
                   ),
                   onPressed: onEdit,
-                  tooltip: 'Edit',
+                  tooltip: context.l10n.edit,
                   padding: const EdgeInsets.all(4),
                   constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                 ),
@@ -112,14 +113,14 @@ class BookmarkItemWidget extends StatelessWidget {
                     color: BrowserColors.getSecondaryTextColor(isDarkMode),
                   ),
                   onPressed: () => _showDeleteDialog(context),
-                  tooltip: 'Delete',
+                  tooltip: context.l10n.delete,
                   padding: const EdgeInsets.all(4),
                   constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                 ),
                 IconButton(
                   icon: const Icon(Icons.drag_handle, size: 18),
                   onPressed: null,
-                  tooltip: 'Drag to reorder',
+                  tooltip: context.l10n.dragToReorder,
                   padding: const EdgeInsets.all(4),
                   constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                 ),
@@ -141,7 +142,7 @@ class BookmarkItemWidget extends StatelessWidget {
       key: Key(bookmark.url),
       direction: DismissDirection.endToStart,
       confirmDismiss: (direction) => _showDeleteConfirmation(context),
-      background: _buildDismissBackground(),
+      background: _buildDismissBackground(context),
       onDismissed: (direction) => _onDismissed(context),
       child: Container(
         decoration: BoxDecoration(
@@ -206,7 +207,7 @@ class BookmarkItemWidget extends StatelessWidget {
                     size: 18,
                   ),
                   onPressed: onEdit,
-                  tooltip: 'Edit',
+                  tooltip: context.l10n.edit,
                   padding: const EdgeInsets.all(4),
                   constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                 ),
@@ -218,7 +219,7 @@ class BookmarkItemWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildDismissBackground() {
+  Widget _buildDismissBackground(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.red,
@@ -226,11 +227,11 @@ class BookmarkItemWidget extends StatelessWidget {
       ),
       alignment: Alignment.centerRight,
       padding: const EdgeInsets.only(right: 20),
-      child: const Column(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            'Delete',
+            context.l10n.delete,
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -255,9 +256,9 @@ class BookmarkItemWidget extends StatelessWidget {
   Future<bool?> _showDeleteConfirmation(BuildContext context) async {
     return await CommonDialog.showConfirmation(
       context: context,
-      title: 'Delete Bookmark',
-      message: 'Are you sure you want to delete "${bookmark.title}"?',
-      confirmText: 'Delete',
+      title: context.l10n.deleteBookmark,
+      message: '${context.l10n.deleteBookmarkConfirm} "${bookmark.title}"?',
+      confirmText: context.l10n.delete,
       icon: Icons.bookmark_remove,
       isDestructive: true,
     );
@@ -266,9 +267,9 @@ class BookmarkItemWidget extends StatelessWidget {
   void _showDeleteDialog(BuildContext context) async {
     final confirmed = await CommonDialog.showConfirmation(
       context: context,
-      title: 'Delete Bookmark',
-      message: 'Are you sure you want to delete "${bookmark.title}"?',
-      confirmText: 'Delete',
+      title: context.l10n.deleteBookmark,
+      message: '${context.l10n.deleteBookmarkConfirm} "${bookmark.title}"?',
+      confirmText: context.l10n.delete,
       icon: Icons.bookmark_remove,
       isDestructive: true,
     );
@@ -282,11 +283,11 @@ class BookmarkItemWidget extends StatelessWidget {
     context.read<BookmarkCubit>().remove(bookmark.url);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Bookmark "${bookmark.title}" deleted'),
+        content: Text('${context.l10n.bookmarkDeleted} "${bookmark.title}"'),
         duration: const Duration(seconds: 3),
         backgroundColor: Colors.red,
         action: SnackBarAction(
-          label: 'Undo',
+          label: context.l10n.undo,
           textColor: Colors.white,
           onPressed: () {
             context.read<BookmarkCubit>().add(bookmark);

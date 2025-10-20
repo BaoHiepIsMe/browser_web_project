@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 /// Common dialog utility class for consistent dialog design across the app
 class CommonDialog {
@@ -7,12 +8,15 @@ class CommonDialog {
     required BuildContext context,
     required String title,
     required String message,
-    String confirmText = 'Confirm',
-    String cancelText = 'Cancel',
+    String? confirmText,
+    String? cancelText,
     Color? confirmColor,
     IconData? icon,
     bool isDestructive = false,
   }) {
+    final localizedConfirmText = confirmText ?? context.l10n.confirm;
+    final localizedCancelText = cancelText ?? context.l10n.cancel;
+    
     return showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -56,7 +60,7 @@ class CommonDialog {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               ),
               child: Text(
-                cancelText,
+                localizedCancelText,
                 style: TextStyle(
                   color: Colors.grey[600],
                   fontWeight: FontWeight.w500,
@@ -75,7 +79,7 @@ class CommonDialog {
                 ),
               ),
               child: Text(
-                confirmText,
+                localizedConfirmText,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                 ),
@@ -95,13 +99,15 @@ class CommonDialog {
     required String label,
     String? initialValue,
     String? hintText,
-    String confirmText = 'Save',
-    String cancelText = 'Cancel',
+    String? confirmText,
+    String? cancelText,
     IconData? icon,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
     int maxLines = 1,
   }) {
+    final localizedConfirmText = confirmText ?? context.l10n.save;
+    final localizedCancelText = cancelText ?? context.l10n.cancel;
     final TextEditingController controller = TextEditingController(text: initialValue);
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -161,7 +167,7 @@ class CommonDialog {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               ),
               child: Text(
-                cancelText,
+                localizedCancelText,
                 style: TextStyle(
                   color: Colors.grey[600],
                   fontWeight: FontWeight.w500,
@@ -183,7 +189,7 @@ class CommonDialog {
                 ),
               ),
               child: Text(
-                confirmText,
+                localizedConfirmText,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                 ),
@@ -201,10 +207,12 @@ class CommonDialog {
     required BuildContext context,
     required String title,
     required List<InputField> fields,
-    String confirmText = 'Save',
-    String cancelText = 'Cancel',
+    String? confirmText,
+    String? cancelText,
     IconData? icon,
   }) {
+    final localizedConfirmText = confirmText ?? context.l10n.save;
+    final localizedCancelText = cancelText ?? context.l10n.cancel;
     final Map<String, TextEditingController> controllers = {};
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -275,7 +283,7 @@ class CommonDialog {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               ),
               child: Text(
-                cancelText,
+                localizedCancelText,
                 style: TextStyle(
                   color: Colors.grey[600],
                   fontWeight: FontWeight.w500,
@@ -301,7 +309,7 @@ class CommonDialog {
                 ),
               ),
               child: Text(
-                confirmText,
+                localizedConfirmText,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                 ),
@@ -319,10 +327,12 @@ class CommonDialog {
     required BuildContext context,
     required String title,
     required String message,
-    String buttonText = 'OK',
+    String? buttonText,
     IconData? icon,
     Color? iconColor,
   }) {
+    final localizedButtonText = buttonText ?? context.l10n.ok;
+    
     return showDialog<void>(
       context: context,
       builder: (BuildContext context) {
@@ -371,7 +381,7 @@ class CommonDialog {
                 ),
               ),
               child: Text(
-                buttonText,
+                localizedButtonText,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                 ),

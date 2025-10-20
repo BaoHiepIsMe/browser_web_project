@@ -1,4 +1,5 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:provider/provider.dart';
@@ -38,9 +39,9 @@ class ShareApp extends StatelessWidget {
       
       if (!launched && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open app store'),
-            duration: Duration(seconds: 3),
+          SnackBar(
+            content: Text(context.l10n.couldNotOpenAppStore),
+            duration: const Duration(seconds: 3),
           ),
         );
       }
@@ -48,7 +49,7 @@ class ShareApp extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${e.toString()}'),
+            content: Text('${context.l10n.error}: ${e.toString()}'),
             duration: const Duration(seconds: 3),
           ),
         );
@@ -72,9 +73,9 @@ class ShareApp extends StatelessWidget {
       
       if (!launched && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No email app found. Please install an email client.'),
-            duration: Duration(seconds: 3),
+          SnackBar(
+            content: Text(context.l10n.noEmailApp),
+            duration: const Duration(seconds: 3),
           ),
         );
       }
@@ -82,7 +83,7 @@ class ShareApp extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not open email app: ${e.toString()}'),
+            content: Text('${context.l10n.couldNotOpenEmail}: ${e.toString()}'),
             duration: const Duration(seconds: 3),
           ),
         );
@@ -102,9 +103,9 @@ class ShareApp extends StatelessWidget {
       
       if (!launched && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open Twitter'),
-            duration: Duration(seconds: 3),
+          SnackBar(
+            content: Text(context.l10n.couldNotOpenTwitter),
+            duration: const Duration(seconds: 3),
           ),
         );
       }
@@ -112,7 +113,7 @@ class ShareApp extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error opening Twitter: ${e.toString()}'),
+            content: Text('${context.l10n.error}: ${e.toString()}'),
             duration: const Duration(seconds: 3),
           ),
         );
@@ -132,9 +133,9 @@ class ShareApp extends StatelessWidget {
       
       if (!launched && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open Reddit'),
-            duration: Duration(seconds: 3),
+          SnackBar(
+            content: Text(context.l10n.couldNotOpenReddit),
+            duration: const Duration(seconds: 3),
           ),
         );
       }
@@ -142,7 +143,7 @@ class ShareApp extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error opening Reddit: ${e.toString()}'),
+            content: Text('${context.l10n.error}: ${e.toString()}'),
             duration: const Duration(seconds: 3),
           ),
         );
@@ -186,7 +187,7 @@ class ShareApp extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Share this App",
+                      context.l10n.shareThisApp,
                       style: TextStyle(
                         fontSize: 20, 
                         color: iconColor,
@@ -216,7 +217,7 @@ class ShareApp extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Rate this App",
+                      context.l10n.rateThisApp,
                       style: TextStyle(
                         fontSize: 20, 
                         color: iconColor,
@@ -246,7 +247,7 @@ class ShareApp extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Send Feedback",
+                      context.l10n.sendFeedback,
                       style: TextStyle(
                         fontSize: 20, 
                         color: iconColor,
@@ -276,7 +277,7 @@ class ShareApp extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Find Us on Twitter",
+                      context.l10n.findUsOnTwitter,
                       style: TextStyle(
                         fontSize: 20, 
                         color: iconColor,
@@ -306,7 +307,7 @@ class ShareApp extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Find Us on Reddit",
+                      context.l10n.findUsOnReddit,
                       style: TextStyle(
                         fontSize: 20, 
                         color: iconColor,

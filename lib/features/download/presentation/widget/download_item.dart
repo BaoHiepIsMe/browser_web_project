@@ -3,6 +3,7 @@ import 'dart:math' as Math;
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/features/download/domain/entities/download_entity.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 class DownloadItem extends StatelessWidget {
   final DownloadEntity download;
@@ -70,7 +71,7 @@ class DownloadItem extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          _getStatusText(),
+                          _getStatusText(context),
                           style: TextStyle(
                             fontSize: 13,
                             color: _getStatusColor(),
@@ -124,7 +125,7 @@ class DownloadItem extends StatelessWidget {
                       color: BrowserColors.getSecondaryTextColor(isDarkMode),
                     ),
                     onPressed: onPause,
-                    tooltip: 'Pause',
+                    tooltip: context.l10n.pause,
                     padding: const EdgeInsets.all(4),
                     constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                   ),
@@ -136,7 +137,7 @@ class DownloadItem extends StatelessWidget {
                       color: BrowserColors.getSecondaryTextColor(isDarkMode),
                     ),
                     onPressed: onResume,
-                    tooltip: 'Resume',
+                    tooltip: context.l10n.resume,
                     padding: const EdgeInsets.all(4),
                     constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                   ),
@@ -149,7 +150,7 @@ class DownloadItem extends StatelessWidget {
                       color: BrowserColors.getSecondaryTextColor(isDarkMode),
                     ),
                     onPressed: onCancel,
-                    tooltip: 'Cancel',
+                    tooltip: context.l10n.cancel,
                     padding: const EdgeInsets.all(4),
                     constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                   ),
@@ -160,7 +161,7 @@ class DownloadItem extends StatelessWidget {
                     color: BrowserColors.getSecondaryTextColor(isDarkMode),
                   ),
                   onPressed: onRemove,
-                  tooltip: 'Options',
+                  tooltip: context.l10n.options,
                   padding: const EdgeInsets.all(4),
                   constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                 ),
@@ -206,20 +207,20 @@ class DownloadItem extends StatelessWidget {
     }
   }
 
-  String _getStatusText() {
+  String _getStatusText(BuildContext context) {
     switch (download.status) {
       case DownloadStatus.pending:
-        return 'Pending';
+        return context.l10n.pending;
       case DownloadStatus.downloading:
-        return 'Downloading';
+        return context.l10n.downloading;
       case DownloadStatus.completed:
-        return 'Completed';
+        return context.l10n.completed;
       case DownloadStatus.failed:
-        return 'Failed';
+        return context.l10n.failed;
       case DownloadStatus.cancelled:
-        return 'Cancelled';
+        return context.l10n.downloadCancelled;
       case DownloadStatus.paused:
-        return 'Paused';
+        return context.l10n.paused;
     }
   }
 
