@@ -1,11 +1,13 @@
 import 'dart:convert';
-import 'dart:typed_data';
 import 'package:browser_web_project/features/container_tab/data/datasource/tab_datasource.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../model/tab_model.dart';
 
 class TabLocalDatasource implements TabDatasource {
   static const String keyTabs = "tabs_key";
+  static const String keyPinnedMode = "tabs_pinned";    
+  static const String keyActiveTabId = "active_tab_id";
 
   @override
   Future<List<TabModel>> getAllTabs() async {
@@ -49,23 +51,16 @@ class TabLocalDatasource implements TabDatasource {
     }
   }
 
-  @override
-  Future<void> closeAllTabs() async {
-    final tabs = await getAllTabs();
-    final resetTabs =
-        tabs
-            .map(
-              (t) => TabModel(
-                id: t.id,
-                thumbnail: Uint8List(0),
-                url: '',
-                title: '',
-                isLocked: t.isLocked,
-              ),
-            )
-            .toList();
-    await _saveTabs(resetTabs);
-  }
+@override
+Future<void> closeAllTabs() async {
+  final prefs = await SharedPreferences.getInstance();
+  
+  // ✅ XÓA HOÀN TOÀN khỏi SharedPreferences
+  await prefs.remove(keyTabs);
+  await prefs.remove(keyActiveTabId);
+  
+  debugPrint("🗑️ DELETED all tabs from SharedPreferences");
+}
 
   @override
   Future<void> toggleLock(int id) async {
@@ -104,5 +99,25 @@ class TabLocalDatasource implements TabDatasource {
       );
       await _saveTabs(tabs);
     }
+  }
+  @override
+  Future<void> setPinnedMode(bool isPinned) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(keyPinnedMode, isPinned);
+  }
+  @override
+  Future<void> setCurrentTab(int id) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(keyActiveTabId, id);
+  }
+  @override
+   Future<bool> getPinnedMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(keyPinnedMode) ?? false;
+  }
+  @override
+  Future<int?> getCurrentTabId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(keyActiveTabId) ?? 1;
   }
 }

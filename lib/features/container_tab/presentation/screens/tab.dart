@@ -85,7 +85,7 @@ class _TabContainerState extends State<TabContainer> {
                                     context.read<TabCubit>().switchToTab(
                                       tab.id,
                                     ); // Thay đổi ở đây
-                                    Navigator.push(
+                                    Navigator.pushReplacement(
                                       context,
                                       MaterialPageRoute(
                                         builder:
@@ -98,7 +98,7 @@ class _TabContainerState extends State<TabContainer> {
                                       tab.id,
                                     );
                                     final String urlLoad = "https://www.google.com";
-                                    Navigator.push(
+                                    Navigator.pushReplacement(
                                       context,
                                       MaterialPageRoute(
                                         builder:

@@ -8,6 +8,7 @@ class TabModel extends TabEntity {
     required super.title,
     required super.url,
     super.isLocked,
+    super.isPinned,
   });
 
   factory TabModel.fromJson(Map<String, dynamic> json) {
@@ -17,6 +18,7 @@ class TabModel extends TabEntity {
       title: json['title'] as String,
       url: json['url'] as String? ?? "",
       isLocked: json['isLocked'] as bool? ?? false,
+      isPinned: json['isPinned'] as bool? ?? false,
     );
   }
 
@@ -27,6 +29,7 @@ class TabModel extends TabEntity {
       'title': title,
       'url': url,
       'isLocked': isLocked,
+      'isPinned': isPinned,
     };
   }
 }
