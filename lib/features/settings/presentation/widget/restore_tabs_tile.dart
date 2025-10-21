@@ -21,16 +21,25 @@ class _RestoreTabsTileState extends State<RestoreTabsTile> {
 
   Future<void> _loadPinnedMode() async {
     final value = await context.read<TabCubit>().loadPinnedMode();
-    print("value AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+    print("value AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA $value");
     if (mounted) {
       setState(() => restoreTabs = value);
     }
   }
 
   Future<void> _togglePinnedMode(bool val) async {
-    setState(() => restoreTabs = val);
-    await context.read<TabCubit>().togglePinnedMode(val); // ✅ lưu thật vào SharedPreferences
+  setState(() => restoreTabs = val);
+  
+  // ❌ KHÔNG XÓA tabs ở đây - để user tiếp tục dùng
+  // Chỉ save trạng thái pinned
+  await context.read<TabCubit>().togglePinnedMode(val);
+  
+  if (val) {
+    debugPrint("💾 Restore tabs ENABLED - tabs will be saved on exit");
+  } else {
+    debugPrint("🗑️ Restore tabs DISABLED - tabs will be cleared on exit");
   }
+}
 
   @override
   Widget build(BuildContext context) {

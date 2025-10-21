@@ -10,6 +10,7 @@ import 'package:browser_web_project/features/settings/presentation/widget/search
 import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -44,12 +45,15 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
   // Core state
   DeviceType currentDeviceType = DeviceType.mobile;
   InAppWebViewController? webViewController;
   final TextEditingController _textController = TextEditingController();
   final GlobalKey _searchBarKey = GlobalKey();
+
+
+  DateTime? _lastBackPressed;
 
   // UI state
   double _suggestionsTop = 0;
@@ -81,7 +85,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-     
+     WidgetsBinding.instance.addObserver(this);
+     _tabCubit = context.read<TabCubit>(); 
+
     // debugPrint("🔄 Restored tab $currentTabId state → url: ${_textController.text}");
     _restoreSavedState();
     _loadPortraitSettings();
@@ -100,7 +106,6 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       },
     );
-      _tabCubit = context.read<TabCubit>(); 
 
   }
 
@@ -117,29 +122,36 @@ void dispose() {
   });
 
   DesktopWebsiteService.removeListener(_onDesktopWebsitePreferenceChanged);
-   _tabCubit.clearCurrentTab();
+  WidgetsBinding.instance.removeObserver(this);
   super.dispose();
 }
-
+ @override
+  void didChangeAppLifecycleState(AppLifecycleState state) async {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+      debugPrint("📦 App is going to background — saving tabs...");
+      await _handleTabSavingOnExit(); // ✅ Lưu ngay khi app bị ẩn
+    }
+  }
 Future<void> _handleTabSavingOnExit() async {
   try {
-    final tabCubit = context.read<TabCubit>();
-    final isPinned = await tabCubit.loadPinnedMode();
+    final isPinned = await _tabCubit.loadPinnedMode();
+    
+    // ❌ XÓA dòng này:
+    // tabCubit.initTabs(2);
+    
     debugPrint("🔍 isPinned value: $isPinned");
 
     if (!isPinned) {
-      // Nếu người dùng KHÔNG bật chức năng lưu tab → xóa toàn bộ tab khi thoát
-      await tabCubit.closeAllTabs();
-       await tabCubit.initTabs(2);
-
-      debugPrint("✅ Đã xóa tất cả tabs vì pinned = false");
+      // ✅ Xóa tất cả tabs đã lưu
+      await _tabCubit.closeAllTabs();
+      debugPrint("🗑️ Cleared all tabs on app exit because pinned = false");
     } else {
-      debugPrint("✅ Giữ lại tabs vì pinned = true");
+      debugPrint("💾 Keeping tabs for next launch because pinned = true");
     }
   } catch (e) {
     debugPrint('❌ Error in _handleTabSavingOnExit: $e');
   }
-}
+  }
   /// Handle desktop website preference changes
   void _onDesktopWebsitePreferenceChanged(bool enabled) {
     // Update currentDeviceType based on desktop website preference
@@ -174,30 +186,25 @@ Future<void> _handleTabSavingOnExit() async {
     }
   }
 
-  // State management methods
  Future<void> _restoreSavedState() async {
   try {
     final tabCubit = context.read<TabCubit>();
-
-    // 🟢 Kiểm tra nếu user bật "Khôi phục tab" (PinnedMode)
     final isPinned = await tabCubit.loadPinnedMode();
 
     if (isPinned) {
-      final int? savedTabId = await tabCubit.loadSavedTabId(); // lấy ID tab đã lưu
+      // ✅ Chỉ restore nếu pinned = true
+      final int? savedTabId = await tabCubit.loadSavedTabId();
 
       if (savedTabId != null) {
-        // lấy URL của tab đó
         final String? savedUrl = await tabCubit.loadUrl(savedTabId);
 
         if (savedUrl != null && savedUrl.isNotEmpty) {
-          // ✅ Gán URL vào TextField + WebView
           setState(() {
             _textController.text = savedUrl;
             _savedUrlToLoad = savedUrl;
             _isStateRestored = true;
           });
 
-          // ✅ Tự load URL vào WebView nếu controller đã sẵn sàng
           if (webViewController != null) {
             webViewController!.loadUrl(
               urlRequest: URLRequest(url: WebUri(savedUrl)),
@@ -209,8 +216,9 @@ Future<void> _handleTabSavingOnExit() async {
         }
       }
     }
+    // ❌ KHÔNG XÓA ở đây nữa - để user dùng bình thường
 
-    // ❌ Nếu Pinned = false hoặc không có URL → load URL mặc định
+    // Load URL mặc định
     setState(() {
       _isStateRestored = true;
       _textController.text = widget.url;
@@ -224,7 +232,6 @@ Future<void> _handleTabSavingOnExit() async {
     });
   }
 }
-
 
   // Device management
   void _switchDeviceView(DeviceType deviceType) {
@@ -324,19 +331,41 @@ Future<void> _handleTabSavingOnExit() async {
   }
 
   // Search and navigation
-  Future<List<String>> fetchGoogleSuggestions(String query) async {
-    try {
-      final url = Uri.parse(
-        'https://suggestqueries.google.com/complete/search?client=firefox&q=$query',
-      );
-      final response = await http.get(url);
-      if (response.statusCode == 200) {
-        final List<dynamic> data = json.decode(response.body);
-        return List<String>.from(data[1]);
-      }
-    } catch (_) {}
-    return [];
+
+
+Future<List<String>> fetchGoogleSuggestions(String query) async {
+  try {
+    final url = Uri.parse(
+      'https://suggestqueries.google.com/complete/search?client=firefox&q=$query',
+    );
+
+    // ✅ Thêm header giả lập trình duyệt
+    final response = await http.get(
+      url,
+      headers: {
+        'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+            'AppleWebKit/537.36 (KHTML, like Gecko) '
+            'Chrome/106.0.0.0 Safari/537.36',
+        'Accept': 'application/json,text/plain,*/*',
+      },
+    ).timeout(const Duration(seconds: 5)); // ⏱️ Timeout phòng treo
+
+    if (response.statusCode == 200) {
+      final List<dynamic> data = json.decode(response.body);
+      return List<String>.from(data[1]); // dữ liệu gợi ý
+    } else {
+      print('⚠️ Google suggest API lỗi: ${response.statusCode}');
+    }
+  } on http.ClientException catch (e) {
+    print('❌ ClientException: $e');
+  } on FormatException catch (e) {
+    print('❌ JSON decode error: $e');
+  } catch (e) {
+    print('❌ Lỗi khác: $e');
   }
+  return [];
+}
 
   void _goToUrl() {
     String input = _textController.text.trim();
@@ -510,7 +539,17 @@ Future<void> _handleTabSavingOnExit() async {
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final iconColor = themeProvider.getIconColor(isDarkMode);
     
-    return Scaffold(
+    return PopScope(
+      canPop: false, // Không cho pop tự động
+        onPopInvoked: (didPop) async {
+        if (didPop) return;
+        final shouldPop = await _onWillPop();
+        if (shouldPop && context.mounted) {
+          Navigator.of(context).maybePop(); // hoặc chỉ return true;
+        }
+      },
+
+      child: Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
         child: Column(
@@ -818,6 +857,48 @@ Future<void> _handleTabSavingOnExit() async {
           ],
         ),
       ),
+    ), 
     );
   }
+   Future<bool> _onWillPop() async {
+  // 1️⃣ Nếu đang mở suggestions → Đóng suggestions
+  if (isSearchFocused || (isTyping && searchSuggestions.isNotEmpty)) {
+    setState(() {
+      isTyping = false;
+      searchSuggestions = [];
+      isSearchFocused = false;
+    });
+    FocusScope.of(context).unfocus();
+    return false; // Không thoát
+  }
+
+  // 2️⃣ Nếu WebView có thể back → Back trong WebView
+  if (webViewController != null) {
+    final canGoBack = await webViewController!.canGoBack();
+    if (canGoBack) {
+      await webViewController!.goBack();
+      return false; // Không thoát
+    }
+  }
+
+  // 3️⃣ Nếu không thể back → Hiển thị "Nhấn lại để thoát"
+  final now = DateTime.now();
+  if (_lastBackPressed == null || 
+      now.difference(_lastBackPressed!) > const Duration(seconds: 2)) {
+    _lastBackPressed = now;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Nhấn Back lần nữa để thoát'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+    return false; // Không thoát
+  }
+  await _handleTabSavingOnExit();
+  // 4️⃣ Nhấn lần 2 trong 2 giây → Ẩn app về màn hình chính
+  await SystemChannels.platform.invokeMethod('SystemNavigator.pop');
+  return true; // ✅ Cho phép pop
+}
+
 }

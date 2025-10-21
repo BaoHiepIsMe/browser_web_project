@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:typed_data';
 import 'package:browser_web_project/features/container_tab/data/datasource/tab_datasource.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../model/tab_model.dart';
 
@@ -51,23 +51,16 @@ class TabLocalDatasource implements TabDatasource {
     }
   }
 
-  @override
-  Future<void> closeAllTabs() async {
-    final tabs = await getAllTabs();
-    final resetTabs =
-        tabs
-            .map(
-              (t) => TabModel(
-                id: t.id,
-                thumbnail: Uint8List(0),
-                url: '',
-                title: '',
-                isLocked: t.isLocked,
-              ),
-            )
-            .toList();
-    await _saveTabs(resetTabs);
-  }
+@override
+Future<void> closeAllTabs() async {
+  final prefs = await SharedPreferences.getInstance();
+  
+  // ✅ XÓA HOÀN TOÀN khỏi SharedPreferences
+  await prefs.remove(keyTabs);
+  await prefs.remove(keyActiveTabId);
+  
+  debugPrint("🗑️ DELETED all tabs from SharedPreferences");
+}
 
   @override
   Future<void> toggleLock(int id) async {

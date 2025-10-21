@@ -71,8 +71,7 @@ class TabCubit extends Cubit<TabState> {
     emit(const TabState.loading());
     try {
       await closeAllTabsUsecase();
-      final tabs = await getTabsUsecase();
-      emit(TabState.success(tabs));
+      emit(TabState.success([]));
     } catch (e) {
       emit(TabState.failure(e.toString()));
     }
