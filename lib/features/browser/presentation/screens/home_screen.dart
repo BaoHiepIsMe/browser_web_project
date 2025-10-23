@@ -32,6 +32,7 @@ import 'package:browser_web_project/features/browser/services/app_state_service.
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/services/desktop_website_service.dart';
+import 'package:browser_web_project/core/providers/language_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -68,6 +69,9 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showAddressBar = true;
   bool _showZoomBar = true;
   
+  // Language settings
+  String? _currentLanguageCode;
+  
   StreamSubscription? _homepageSub;
   StreamSubscription<Map<String, bool>>? _settingsSubscription;
 
@@ -82,6 +86,14 @@ class _HomeScreenState extends State<HomeScreen> {
     // debugPrint("🔄 Restored tab $currentTabId state → url: ${_textController.text}");
     _restoreSavedState();
     _loadPortraitSettings();
+    
+    // Initialize current language
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final languageProvider = context.read<LanguageProvider>();
+        _currentLanguageCode = languageProvider.currentLocale.languageCode;
+      }
+    });
     
     // Listen for desktop website preference changes
     DesktopWebsiteService.addListener(_onDesktopWebsitePreferenceChanged);
@@ -128,6 +140,82 @@ class _HomeScreenState extends State<HomeScreen> {
     webViewController?.reload();
     
     debugPrint("🔄 Desktop website preference changed: $enabled → currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
+  }
+
+  /// Handle language changes and reload page
+  Future<void> _onLanguageChanged(String newLanguageCode) async {
+    if (_currentLanguageCode != newLanguageCode && webViewController != null) {
+      debugPrint("🌐🌐🌐 LANGUAGE CHANGE DETECTED 🌐🌐🌐");
+      debugPrint("🌐 Old Language: $_currentLanguageCode");
+      debugPrint("🌐 New Language: $newLanguageCode");
+      _currentLanguageCode = newLanguageCode;
+      
+      // Get Accept-Language header based on new language
+      String acceptLanguage;
+      switch (newLanguageCode) {
+        case 'vi':
+          acceptLanguage = 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7';
+          break;
+        case 'en':
+        default:
+          acceptLanguage = 'en-US,en;q=0.9,vi-VN;q=0.8,vi;q=0.7';
+      }
+      
+      // Update navigator language with JavaScript
+      await webViewController!.evaluateJavascript(source: """
+        (function() {
+          Object.defineProperty(navigator, 'language', {
+            get: function() { return '$newLanguageCode'; }
+          });
+          Object.defineProperty(navigator, 'languages', {
+            get: function() { return ['$newLanguageCode']; }
+          });
+        })();
+      """);
+      
+      // Get current URL
+      final currentUrl = await webViewController!.getUrl();
+      debugPrint("🌐 Current URL: $currentUrl");
+      
+      // Reload the page with new language headers
+      if (currentUrl != null) {
+        debugPrint("🌐 Accept-Language: $acceptLanguage");
+        debugPrint("🔄 Starting page reload...");
+        
+        await webViewController!.loadUrl(
+          urlRequest: URLRequest(
+            url: currentUrl,
+            headers: {'Accept-Language': acceptLanguage},
+          ),
+        );
+        
+        debugPrint("✅ Page reloaded successfully with language: $newLanguageCode");
+        debugPrint("🌐🌐🌐 LANGUAGE CHANGE COMPLETE 🌐🌐🌐");
+        
+        // Show a snackbar to confirm language change
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '🌐 Page reloaded in ${newLanguageCode.toUpperCase()}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              duration: const Duration(seconds: 2),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } else {
+        debugPrint("❌ Cannot reload: URL is null");
+      }
+    } else {
+      if (_currentLanguageCode == newLanguageCode) {
+        debugPrint("🌐 Language unchanged: $newLanguageCode");
+      }
+      if (webViewController == null) {
+        debugPrint("❌ Cannot change language: WebViewController is null");
+      }
+    }
   }
 
   // Portrait mode settings management
@@ -475,6 +563,21 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDarkMode = theme.brightness == Brightness.dark;
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final iconColor = themeProvider.getIconColor(isDarkMode);
+    
+    // Check for language changes
+    final languageProvider = Provider.of<LanguageProvider>(context);
+    final currentLanguage = languageProvider.currentLocale.languageCode;
+    final currentLanguageName = languageProvider.currentLanguageName;
+    
+    debugPrint("🔍 Build - Checking language: Current=$_currentLanguageCode, Provider=$currentLanguage ($currentLanguageName)");
+    
+    if (_currentLanguageCode != null && _currentLanguageCode != currentLanguage) {
+      // Language has changed, reload the page
+      debugPrint("🎯 BUILD DETECTED LANGUAGE CHANGE! Scheduling reload...");
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _onLanguageChanged(currentLanguage);
+      });
+    }
     
     return Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),

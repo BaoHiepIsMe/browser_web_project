@@ -169,7 +169,7 @@ class AppLocalizations {
       'locked_tab': 'Locked Tab',
       'unlock_tab': 'Unlock Tab',
       'lock_tab': 'Lock Tab',
-      'close_all_tabs': 'Close All Tabs',
+      'close_all_tabs': 'Close All',
       'no_tabs': 'No tabs open',
       
       // Theme
