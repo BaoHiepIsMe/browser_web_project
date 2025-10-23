@@ -1,4 +1,5 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/theme/browser_colors.dart';
@@ -65,7 +66,7 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
                     ),
                     Expanded(
                       child: Text(
-                        'Request Desktop Website',
+                        context.l10n.requestDesktopWebsite,
                         style: TextStyle(
                           fontSize: 20,
                           color: BrowserColors.getPrimaryTextColor(isDarkMode),
@@ -89,7 +90,7 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 10),
             child: Text(
-              'Video websites like YouTube usually work better in desktop mode in terms of Picture in Picture and playing music with device locked. However, not all websites work the same way, you may try turning on and off this switch to get the best results.',
+              context.l10n.requestDesktopDescription,
               style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
             ),
           ),

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData, rootBundle;
 import 'package:provider/provider.dart';
 import 'package:yaml/yaml.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 class OtherSettings extends StatefulWidget {
   const OtherSettings({super.key});
@@ -110,9 +111,11 @@ class _OtherSettingsState extends State<OtherSettings> {
     Clipboard.setData(ClipboardData(text: _supportCode));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Support code copied to clipboard'),
-        duration: Duration(seconds: 2),
+
+      SnackBar(
+        content: Text(context.l10n.supportCodeCopied),
+        duration: const Duration(seconds: 2),
+
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -154,8 +157,11 @@ class _OtherSettingsState extends State<OtherSettings> {
                         ),
                       ),
                       Text(
-                        "Version",
-                        style: TextStyle(fontSize: 20, color: iconColor),
+                        context.l10n.version,
+                        style: TextStyle(
+                          fontSize: 20, 
+                          color: iconColor,
+                        ),
                       ),
                     ],
                   ),
@@ -199,8 +205,11 @@ class _OtherSettingsState extends State<OtherSettings> {
                           ),
                         ),
                         Text(
-                          "Support Code",
-                          style: TextStyle(fontSize: 20, color: iconColor),
+                          context.l10n.supportCode,
+                          style: TextStyle(
+                            fontSize: 20, 
+                            color: iconColor,
+                          ),
                         ),
                       ],
                     ),

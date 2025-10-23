@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
 import 'package:provider/provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 class CustomButtonBarScreen extends StatefulWidget {
   const CustomButtonBarScreen({super.key});
@@ -85,7 +86,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Customize Bars & Buttons',
+          context.l10n.customizeBarsButtons,
           style: TextStyle(
             color: BrowserColors.getPrimaryTextColor(isDarkMode),
             fontSize: 20,
@@ -102,12 +103,12 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Navigation Bar Buttons Section
-            _buildSectionHeader('NAVIGATION BAR BUTTONS', isDarkMode),
+            _buildSectionHeader(context.l10n.navigationBarButtons, isDarkMode),
             const SizedBox(height: 16),
 
             _buildToggleItem(
               icon: Icons.home,
-              title: 'Show Home Button',
+              title: context.l10n.showHomeButton,
               value: showHomeButton,
               onChanged: (value) async {
                 setState(() => showHomeButton = value);
@@ -118,7 +119,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.bookmark,
-              title: 'Show Bookmarks Button',
+              title: context.l10n.showBookmarksButton,
               value: showBookmarksButton,
               onChanged: (value) async {
                 setState(() => showBookmarksButton = value);
@@ -129,7 +130,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.history,
-              title: 'Show History Button',
+              title: context.l10n.showHistoryButton,
               value: showHistoryButton,
               onChanged: (value) async {
                 setState(() => showHistoryButton = value);
@@ -140,7 +141,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.refresh,
-              title: 'Show Reload Button',
+              title: context.l10n.showReloadButton,
               value: showReloadButton,
               onChanged: (value) async {
                 setState(() => showReloadButton = value);
@@ -151,7 +152,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.computer,
-              title: 'Show Desktop Website Button',
+              title: context.l10n.showDesktopWebsiteButton,
               value: showDesktopWebsiteButton,
               onChanged: (value) async {
                 setState(() => showDesktopWebsiteButton = value);
@@ -162,7 +163,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.share,
-              title: 'Show Share Button',
+              title: context.l10n.showShareButton,
               value: showShareButton,
               onChanged: (value) async {
                 setState(() => showShareButton = value);
@@ -173,7 +174,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.download,
-              title: 'Show Downloads Button',
+              title: context.l10n.showDownloadsButton,
               value: showDownloadsButton,
               onChanged: (value) async {
                 setState(() => showDownloadsButton = value);
@@ -186,7 +187,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             // Description text
             Text(
-              'When hidden, the buttons appear in the options menu instead.',
+              context.l10n.buttonsInOptionsMenu,
               style: TextStyle(
                 color: BrowserColors.getSecondaryTextColor(isDarkMode),
                 fontSize: 14,
@@ -196,12 +197,12 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
             const SizedBox(height: 32),
 
             // Full Screen Button Section
-            _buildSectionHeader('FULL SCREEN BUTTON', isDarkMode),
+            _buildSectionHeader(context.l10n.fullScreenButton, isDarkMode),
             const SizedBox(height: 16),
 
             _buildToggleItem(
               icon: Icons.fullscreen_exit,
-              title: 'Hide Full Screen Button',
+              title: context.l10n.hideFullScreenButton,
               value: hideFullScreenButton,
               onChanged: (value) async {
                 setState(() => hideFullScreenButton = value);
@@ -212,7 +213,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.crop_free,
-              title: 'Smaller Full Screen Button',
+              title: context.l10n.smallerFullScreenButton,
               value: smallerFullScreenButton,
               onChanged: (value) async {
                 setState(() => smallerFullScreenButton = value);
@@ -223,7 +224,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.vertical_align_top,
-              title: 'Place At The Top',
+              title: context.l10n.placeAtTheTop,
               value: placeAtTheTop,
               onChanged: (value) async {
                 setState(() => placeAtTheTop = value);
@@ -234,7 +235,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.keyboard_arrow_left,
-              title: 'Place On The Left',
+              title: context.l10n.placeOnTheLeft,
               value: placeOnTheLeft,
               onChanged: (value) async {
                 setState(() => placeOnTheLeft = value);
@@ -246,12 +247,12 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
             const SizedBox(height: 32),
 
             // Portrait Mode Section
-            _buildSectionHeader('PORTRAIT MODE', isDarkMode),
+            _buildSectionHeader(context.l10n.portraitMode, isDarkMode),
             const SizedBox(height: 16),
 
             _buildToggleItem(
               icon: Icons.swap_vert,
-              title: 'Swap Bar Positions',
+              title: context.l10n.swapBarPositions,
               value: swapBarPositions,
               onChanged: (value) async {
                 setState(() => swapBarPositions = value);
@@ -262,7 +263,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.web,
-              title: 'Show Address Bar',
+              title: context.l10n.showAddressBar,
               value: showAddressBar,
               onChanged: (value) async {
                 setState(() => showAddressBar = value);
@@ -273,7 +274,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
 
             _buildToggleItem(
               icon: Icons.zoom_in,
-              title: 'Show Zoom Bar',
+              title: context.l10n.showZoomBar,
               value: showZoomBar,
               onChanged: (value) async {
                 setState(() => showZoomBar = value);

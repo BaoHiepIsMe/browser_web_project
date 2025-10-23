@@ -1,4 +1,5 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/core/core.dart';
@@ -11,10 +12,8 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
@@ -33,7 +32,7 @@ class HistoryScreen extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 30),
                             child: Text(
-                              "TIP: The history button can be added to the navigation bar in settings",
+                              context.l10n.historyTip,
                               style: TextStyle(
                                 color: BrowserColors.getSecondaryTextColor(isDarkMode),
                                 fontSize: 13,
@@ -48,7 +47,7 @@ class HistoryScreen extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              "The maximum number of history items is 100. Older items will start to be deleted automatically when the max is reached",
+                              context.l10n.historyMaxTip,
                               style: TextStyle(
                                 color: BrowserColors.getSecondaryTextColor(isDarkMode),
                                 fontSize: 13,
@@ -85,7 +84,7 @@ class HistoryScreen extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              'History',
+              context.l10n.history,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
@@ -99,7 +98,7 @@ class HistoryScreen extends StatelessWidget {
               context.read<HistoryCubit>().clearAllHistory();
             },
             child: Text(
-              "Clear",
+              context.l10n.clear,
               style: TextStyle(
                 color: BrowserColors.darkError, 
                 fontWeight: FontWeight.bold
@@ -137,7 +136,7 @@ class HistoryScreen extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Enable History',
+              context.l10n.enableHistory,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -168,7 +167,7 @@ class HistoryScreen extends StatelessWidget {
         key: Key(item.url),
         direction: DismissDirection.endToStart,
         confirmDismiss: (direction) => _showDeleteConfirmation(context, item),
-        background: _buildDismissBackground(),
+        background: _buildDismissBackground(context),
         onDismissed: (direction) => _onDismissed(context, item),
         child: Container(
           decoration: BoxDecoration(
@@ -236,7 +235,7 @@ class HistoryScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              ' • ${_formatTimestamp(item.timestamp)}',
+                              ' • ${_formatTimestamp(context, item.timestamp)}',
                               style: TextStyle(
                                 fontSize: 13,
                                 color: BrowserColors.getSecondaryTextColor(isDarkMode),
@@ -259,7 +258,7 @@ class HistoryScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDismissBackground() {
+  Widget _buildDismissBackground(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: BrowserColors.darkError,
@@ -267,11 +266,11 @@ class HistoryScreen extends StatelessWidget {
       ),
       alignment: Alignment.centerRight,
       padding: const EdgeInsets.only(right: 20),
-      child: const Column(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            'Delete',
+            context.l10n.delete,
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -286,9 +285,9 @@ class HistoryScreen extends StatelessWidget {
   Future<bool?> _showDeleteConfirmation(BuildContext context, HistoryEntity item) async {
     return await CommonDialog.showConfirmation(
       context: context,
-      title: 'Delete History',
-      message: 'Are you sure you want to delete "${item.title}"?',
-      confirmText: 'Delete',
+      title: context.l10n.deleteHistory,
+      message: '${context.l10n.deleteHistoryConfirm} "${item.title}"?',
+      confirmText: context.l10n.delete,
       icon: Icons.history,
       isDestructive: true,
     );
@@ -298,11 +297,11 @@ class HistoryScreen extends StatelessWidget {
     context.read<HistoryCubit>().remove(item.url);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('History "${item.title}" deleted'),
+        content: Text('${context.l10n.historyDeleted} "${item.title}"'),
         duration: const Duration(seconds: 3),
         backgroundColor: BrowserColors.darkError,
         action: SnackBarAction(
-          label: 'Undo',
+          label: context.l10n.undo,
           textColor: Colors.white,
           onPressed: () {
             context.read<HistoryCubit>().add(item);
@@ -312,18 +311,18 @@ class HistoryScreen extends StatelessWidget {
     );
   }
 
-  String _formatTimestamp(DateTime timestamp) {
+  String _formatTimestamp(BuildContext context, DateTime timestamp) {
     final now = DateTime.now();
     final difference = now.difference(timestamp);
 
     if (difference.inDays > 0) {
-      return '${difference.inDays}d ago';
+      return '${difference.inDays}${context.l10n.daysAgo}';
     } else if (difference.inHours > 0) {
-      return '${difference.inHours}h ago';
+      return '${difference.inHours}${context.l10n.hoursAgo}';
     } else if (difference.inMinutes > 0) {
-      return '${difference.inMinutes}m ago';
+      return '${difference.inMinutes}${context.l10n.minutesAgo}';
     } else {
-      return 'Just now';
+      return context.l10n.justNow;
     }
   }
 }

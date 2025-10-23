@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/core/core.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 
 class EditBookmarkDialog extends StatefulWidget {
@@ -17,28 +18,28 @@ class EditBookmarkDialog extends StatefulWidget {
   static Future<void> show(BuildContext context, BookmarkEntity bookmark) async {
     final result = await CommonDialog.showMultiInput(
       context: context,
-      title: 'Edit Bookmark',
+      title: context.l10n.editBookmark,
       icon: Icons.edit,
       fields: [
         InputField(
           key: 'title',
-          label: 'Title',
+          label: context.l10n.bookmarkTitle,
           initialValue: bookmark.title,
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'Please enter a title';
+              return context.l10n.pleaseEnterTitle;
             }
             return null;
           },
         ),
         InputField(
           key: 'url',
-          label: 'URL',
+          label: context.l10n.bookmarkUrl,
           initialValue: bookmark.url,
           keyboardType: TextInputType.url,
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'Please enter a URL';
+              return context.l10n.pleaseEnterUrl;
             }
             return null;
           },
@@ -102,11 +103,11 @@ class _EditBookmarkDialogState extends State<EditBookmarkDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         TextButton(
           onPressed: _saveBookmark,
-          child: const Text('Save'),
+          child: Text(context.l10n.save),
         ),
       ],
     );

@@ -1,7 +1,10 @@
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/browser/presentation/screens/home_screen.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
+
 import 'package:browser_web_project/features/settings/presentation/widget/delete_all/presentation/cubits/delete_all_cubit.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/delete_all/presentation/cubits/delete_all_state.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,13 +18,13 @@ class DeleteAllPage extends StatelessWidget {
 
     final result = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete all data?'),
-        content: const Text('Are you sure you want to delete all saved data?'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.l10n.deleteAllDataQuestion),
+        content: Text(context.l10n.deleteAllDataConfirm),
         actions: [
           TextButton(
-            child: const Text('No'),
-            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.l10n.no),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -29,8 +32,10 @@ class DeleteAllPage extends StatelessWidget {
                   ? BrowserColors.darkError
                   : BrowserColors.lightError,
             ),
-            child: const Text('Yes'),
-            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(context.l10n.yes),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            
+
           ),
         ],
       ),
@@ -50,7 +55,7 @@ class DeleteAllPage extends StatelessWidget {
       listener: (context, state) {
         if (state.status == DeleteAllStatus.success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('All data has been deleted')),
+            SnackBar(content: Text(context.l10n.allDataDeleted)),
           );
           Navigator.of(context).pop();
           Navigator.pushReplacement(
@@ -61,8 +66,8 @@ class DeleteAllPage extends StatelessWidget {
           );
         } else if (state.status == DeleteAllStatus.failure) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Delete failed: ${state.error}')),
-          );
+            SnackBar(content: Text('${context.l10n.deleteFailed}: ${state.error}')),
+          ); 
         }
       },
       child: Padding(
@@ -100,7 +105,7 @@ class DeleteAllPage extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          "Delete All Data",
+                          context.l10n.deleteAllData,
                           style: TextStyle(
                             fontSize: 20,
                             color: isDarkMode
@@ -124,7 +129,7 @@ class DeleteAllPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Text(
-                'Deletes all saved data except bookmarks and settings.',
+                context.l10n.deleteAllDataDescription,
                 style: TextStyle(
                   color: BrowserColors.getSecondaryTextColor(isDarkMode),
                 ),

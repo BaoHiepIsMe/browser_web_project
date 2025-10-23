@@ -1,4 +1,4 @@
-import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
@@ -105,13 +105,9 @@ class BookmarkListWidget extends StatelessWidget {
   }
 
   List<Widget> _buildActionButtons(BuildContext context) {
-    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
     return [
       BookmarkActionButton(
-        text: "Add Current Page",
+        text: context.l10n.addCurrentPage,
         onTap: () {
           context.read<BookmarkCubit>().add(
             BookmarkEntity(title: title, url: url),
@@ -119,7 +115,7 @@ class BookmarkListWidget extends StatelessWidget {
         },
       ),
       BookmarkActionButton(
-        text: "Delete All Bookmarks",
+        text: context.l10n.deleteAllBookmarks,
         isDestructive: true,
         onTap: () {
           context.read<BookmarkCubit>().clearAllBookmarks();

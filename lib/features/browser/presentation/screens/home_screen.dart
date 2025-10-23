@@ -33,6 +33,7 @@ import 'package:browser_web_project/features/browser/services/app_state_service.
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/services/desktop_website_service.dart';
+import 'package:browser_web_project/core/providers/language_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -72,6 +73,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
   bool _showAddressBar = true;
   bool _showZoomBar = true;
   
+  // Language settings
+  String? _currentLanguageCode;
+  
   StreamSubscription? _homepageSub;
   StreamSubscription<Map<String, bool>>? _settingsSubscription;
 
@@ -91,6 +95,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
     // debugPrint("🔄 Restored tab $currentTabId state → url: ${_textController.text}");
     _restoreSavedState();
     _loadPortraitSettings();
+    
+    // Initialize current language
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final languageProvider = context.read<LanguageProvider>();
+        _currentLanguageCode = languageProvider.currentLocale.languageCode;
+      }
+    });
     
     // Listen for desktop website preference changes
     DesktopWebsiteService.addListener(_onDesktopWebsitePreferenceChanged);
@@ -169,6 +181,82 @@ Future<void> _handleTabSavingOnExit() async {
     webViewController?.reload();
     
     debugPrint("🔄 Desktop website preference changed: $enabled → currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
+  }
+
+  /// Handle language changes and reload page
+  Future<void> _onLanguageChanged(String newLanguageCode) async {
+    if (_currentLanguageCode != newLanguageCode && webViewController != null) {
+      debugPrint("🌐🌐🌐 LANGUAGE CHANGE DETECTED 🌐🌐🌐");
+      debugPrint("🌐 Old Language: $_currentLanguageCode");
+      debugPrint("🌐 New Language: $newLanguageCode");
+      _currentLanguageCode = newLanguageCode;
+      
+      // Get Accept-Language header based on new language
+      String acceptLanguage;
+      switch (newLanguageCode) {
+        case 'vi':
+          acceptLanguage = 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7';
+          break;
+        case 'en':
+        default:
+          acceptLanguage = 'en-US,en;q=0.9,vi-VN;q=0.8,vi;q=0.7';
+      }
+      
+      // Update navigator language with JavaScript
+      await webViewController!.evaluateJavascript(source: """
+        (function() {
+          Object.defineProperty(navigator, 'language', {
+            get: function() { return '$newLanguageCode'; }
+          });
+          Object.defineProperty(navigator, 'languages', {
+            get: function() { return ['$newLanguageCode']; }
+          });
+        })();
+      """);
+      
+      // Get current URL
+      final currentUrl = await webViewController!.getUrl();
+      debugPrint("🌐 Current URL: $currentUrl");
+      
+      // Reload the page with new language headers
+      if (currentUrl != null) {
+        debugPrint("🌐 Accept-Language: $acceptLanguage");
+        debugPrint("🔄 Starting page reload...");
+        
+        await webViewController!.loadUrl(
+          urlRequest: URLRequest(
+            url: currentUrl,
+            headers: {'Accept-Language': acceptLanguage},
+          ),
+        );
+        
+        debugPrint("✅ Page reloaded successfully with language: $newLanguageCode");
+        debugPrint("🌐🌐🌐 LANGUAGE CHANGE COMPLETE 🌐🌐🌐");
+        
+        // Show a snackbar to confirm language change
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '🌐 Page reloaded in ${newLanguageCode.toUpperCase()}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              duration: const Duration(seconds: 2),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } else {
+        debugPrint("❌ Cannot reload: URL is null");
+      }
+    } else {
+      if (_currentLanguageCode == newLanguageCode) {
+        debugPrint("🌐 Language unchanged: $newLanguageCode");
+      }
+      if (webViewController == null) {
+        debugPrint("❌ Cannot change language: WebViewController is null");
+      }
+    }
   }
 
   // Portrait mode settings management
@@ -516,7 +604,7 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
       final position = renderBox.localToGlobal(Offset.zero);
       final size = renderBox.size;
       setState(() {
-        _suggestionsTop = position.dy + size.height + 8; // 8px padding below search bar
+        _suggestionsTop = position.dy + size.height; // 8px padding below search bar
       });
     } else {
       // Fallback position - typically search bar is around 64px from top (8px padding + 48px height + 8px padding)
@@ -539,6 +627,22 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final iconColor = themeProvider.getIconColor(isDarkMode);
     
+
+    // Check for language changes
+    final languageProvider = Provider.of<LanguageProvider>(context);
+    final currentLanguage = languageProvider.currentLocale.languageCode;
+    final currentLanguageName = languageProvider.currentLanguageName;
+    
+    debugPrint("🔍 Build - Checking language: Current=$_currentLanguageCode, Provider=$currentLanguage ($currentLanguageName)");
+    
+    if (_currentLanguageCode != null && _currentLanguageCode != currentLanguage) {
+      // Language has changed, reload the page
+      debugPrint("🎯 BUILD DETECTED LANGUAGE CHANGE! Scheduling reload...");
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _onLanguageChanged(currentLanguage);
+      });
+    }
+    
     return PopScope(
       canPop: false, // Không cho pop tự động
         onPopInvoked: (didPop) async {
@@ -552,8 +656,10 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
       child: Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
-        child: Column(
+        child: Stack(
           children: [
+            Column(
+              children: [
             if (!isFullScreen)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -733,11 +839,11 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
                       savedUrlToLoad: _savedUrlToLoad,
                       initialUrl: widget.url,
                       deviceType: currentDeviceType,
-                    onWebViewCreated: _onWebViewCreated,
-                    onLoadStop: _onLoadStop,
-                    onProgressChanged: (controller, p) {
-                      setState(() => progress = p);
-                    },
+                      onWebViewCreated: _onWebViewCreated,
+                      onLoadStop: _onLoadStop,
+                      onProgressChanged: (controller, p) {
+                        setState(() => progress = p);
+                      },
                     onCreateWindow: (controller, createWindowRequest) async {
                       try {
                         final uri = createWindowRequest.request.url;
@@ -824,36 +930,39 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
                       await AppStateService.saveFullScreenState(isFullScreen);
                     },
                   ),
-
-                  // Overlay to catch taps outside suggestions
-                  if ((isTyping && searchSuggestions.isNotEmpty) || isSearchFocused)
-                    Positioned.fill(
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            isTyping = false;
-                            searchSuggestions = [];
-                            isSearchFocused = false;
-                          });
-                          FocusScope.of(context).unfocus();
-                        },
-                        behavior: HitTestBehavior.translucent,
-                        child: Container(
-                          color: BrowserColors.getOverlayColor(isDarkMode),
-                        ),
-                      ),
-                    ),
-
-                  // Search suggestions
-                  if (isTyping && searchSuggestions.isNotEmpty)
-                    SearchSuggestions(
-                      suggestions: searchSuggestions,
-                      topPosition: _suggestionsTop,
-                      onSuggestionTap: _handleSuggestionTap,
-                    ),
                 ],
               ),
             ),
+              ],
+            ),
+            
+            // Overlay and Search Suggestions - Positioned on top of everything including toolbar
+            // if ((isTyping && searchSuggestions.isNotEmpty) || isSearchFocused)
+            //   Positioned.fill(
+            //     child: GestureDetector(
+            //       onTap: () {
+            //         setState(() {
+            //           isTyping = false;
+            //           searchSuggestions = [];
+            //           isSearchFocused = false;
+            //         });
+            //         FocusScope.of(context).unfocus();
+            //       },
+            //       behavior: HitTestBehavior.translucent,
+            //       child: Container(
+            //         color: BrowserColors.getOverlayColor(isDarkMode),
+            //       ),
+            //     ),
+            //   ),
+            
+            // Search suggestions overlay
+            if (isTyping && searchSuggestions.isNotEmpty)
+              SearchSuggestions(
+                suggestions: searchSuggestions,
+                topPosition: 57,
+                onSuggestionTap: _handleSuggestionTap,
+                searchQuery: _textController.text,
+              ),
           ],
         ),
       ),

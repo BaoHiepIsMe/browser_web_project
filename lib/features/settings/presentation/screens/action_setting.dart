@@ -2,6 +2,7 @@ import 'package:browser_web_project/features/settings/presentation/widget/delete
 import 'package:browser_web_project/features/settings/settings.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/services/auto_theme_service.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -76,7 +77,7 @@ class _SettingsModalState extends State<_SettingsModal> {
                       children: <Widget>[
                         Center(
                           child: Text(
-                            "Setting",
+                            context.l10n.setting,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -135,8 +136,8 @@ class _SettingsModalState extends State<_SettingsModal> {
                                   
                                   // //Privacy Settings
                                   // PrivateSettings(),
-                                  // //Language Settings
-                                  // LanguageSettings(),
+                                  //Language Settings
+                                  LanguageSettings(),
                                   //Delete All Data
                                   DeleteAllPage(),
                                   //Share Apps

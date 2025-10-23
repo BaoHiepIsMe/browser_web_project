@@ -1,4 +1,5 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:browser_web_project/core/core.dart';
@@ -59,7 +60,7 @@ class _ThemesState extends State<Themes> {
                             ),
                           ),
                           Text(
-                            "Themes",
+                            context.l10n.themes,
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w500,
@@ -84,7 +85,7 @@ class _ThemesState extends State<Themes> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 child: Text(
-                  "Choose theme mode and auto dark mode settings.",
+                  context.l10n.themeDescription,
                   style: TextStyle(
                     color: BrowserColors.getSecondaryTextColor(isDarkMode),
                   ),

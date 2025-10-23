@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 class DownloadAppBar extends StatelessWidget {
   final VoidCallback? onClose, onDelete;
@@ -26,7 +27,7 @@ class DownloadAppBar extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              "Downloads",
+              context.l10n.downloads,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
@@ -41,7 +42,7 @@ class DownloadAppBar extends StatelessWidget {
               Icons.delete_sweep, 
               color: isDarkMode ? BrowserColors.darkError : BrowserColors.lightError,
             ),
-            tooltip: 'Clear all downloads',
+            tooltip: context.l10n.clearAllDownloadsTooltip,
           ),
         ],
       ),

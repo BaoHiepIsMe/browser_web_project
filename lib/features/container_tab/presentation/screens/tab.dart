@@ -3,6 +3,7 @@ import 'package:browser_web_project/features/browser/browser.dart';
 import 'package:browser_web_project/features/container_tab/container_tab.dart';
 import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
@@ -295,7 +296,7 @@ class _TabContainerState extends State<TabContainer> {
                   TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text(
-                      "Cancel",
+                      context.l10n.cancel,
                       style: TextStyle(
                         color: iconColor,
                         fontSize: 16,
@@ -321,7 +322,7 @@ class _TabContainerState extends State<TabContainer> {
                       await context.read<TabCubit>().initTabs(selectedGrid);
                     },
                     child: Text(
-                      "Close All",
+                      context.l10n.closeAllTabs,
                       style: TextStyle(
                         color: iconColor,
                         fontSize: 16,

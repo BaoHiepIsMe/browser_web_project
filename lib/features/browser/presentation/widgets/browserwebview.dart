@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
+import 'package:provider/provider.dart';
+import 'package:browser_web_project/core/providers/language_provider.dart';
 
 class BrowserWebView extends StatelessWidget {
   final String? savedUrlToLoad;
@@ -13,6 +15,7 @@ class BrowserWebView extends StatelessWidget {
   onCreateWindow;
   final Function(InAppWebViewController, DownloadStartRequest) onDownloadStart;
   final Function(InAppWebViewHitTestResult) onCreateContextMenu;
+  final Widget? fullscreenButton; // Add fullscreen button as parameter
 
   const BrowserWebView({
     super.key,
@@ -25,24 +28,48 @@ class BrowserWebView extends StatelessWidget {
     required this.onCreateWindow,
     required this.onDownloadStart,
     required this.onCreateContextMenu,
+    this.fullscreenButton, // Optional fullscreen button
   });
 
   @override
   Widget build(BuildContext context) {
-    return InAppWebView(
-      initialSettings: InAppWebViewSettings(
-        javaScriptEnabled: true,
-        supportZoom: true,
+    // Get current language from provider
+    final languageProvider = Provider.of<LanguageProvider>(context);
+    final currentLanguageCode = languageProvider.currentLocale.languageCode;
+    final currentLanguageName = languageProvider.currentLanguageName;
+    
+    debugPrint("🌐 BrowserWebView build - Current Language: $currentLanguageCode ($currentLanguageName)");
+
+    return Stack(
+      children: [
+        
+        InAppWebView(
+          initialSettings: InAppWebViewSettings(
+            javaScriptEnabled: true,
+            supportZoom: true,
         disableContextMenu: true,
         useShouldOverrideUrlLoading: true,
         useOnDownloadStart: true,
         javaScriptCanOpenWindowsAutomatically: true,
         supportMultipleWindows: true,
+        // Set preferred language based on app settings
+        preferredContentMode: UserPreferredContentMode.MOBILE,
       ),
       onWebViewCreated: (controller) async {
         await onWebViewCreated(controller);
 
-        // Apply UA based on device type
+        // Get Accept-Language header based on current language
+        String acceptLanguage;
+        switch (currentLanguageCode) {
+          case 'vi':
+            acceptLanguage = 'vi-VN,vi;q=0.9,en;q=0.8';
+            break;
+          case 'en':
+          default:
+            acceptLanguage = 'en-US,en;q=0.9,vi-VN;q=0.8,vi;q=0.7';
+        }
+
+        // Apply UA and language settings based on device type
         await controller.setSettings(
           settings: InAppWebViewSettings(
             userAgent:
@@ -52,18 +79,35 @@ class BrowserWebView extends StatelessWidget {
           ),
         );
 
-        // Load saved URL or initial URL
+        // Inject JavaScript to set navigator language
+        await controller.evaluateJavascript(source: """
+          (function() {
+            Object.defineProperty(navigator, 'language', {
+              get: function() { return '$currentLanguageCode'; }
+            });
+            Object.defineProperty(navigator, 'languages', {
+              get: function() { return ['$currentLanguageCode']; }
+            });
+          })();
+        """);
+
+        // Load saved URL or initial URL with language header
         if (savedUrlToLoad != null) {
           await controller.loadUrl(
-            urlRequest: URLRequest(url: WebUri(savedUrlToLoad!)),
+            urlRequest: URLRequest(
+              url: WebUri('${savedUrlToLoad!}?lang=$currentLanguageCode'),
+              headers: {'Accept-Language': acceptLanguage},
+            ),
           );
-          debugPrint("🌐 Loading URL: $savedUrlToLoad");
+          debugPrint("🌐 Loading URL: $savedUrlToLoad with language: $currentLanguageCode");
         } else {
           await controller.loadUrl(
-            urlRequest: URLRequest(url: WebUri(initialUrl)),
+            urlRequest: URLRequest(
+              url: WebUri(initialUrl),
+              headers: {'Accept-Language': acceptLanguage},
+            ),
           );
-          debugPrint("🌐 Loading initial URL: $initialUrl");
-          debugPrint("🌐 Loading URL: $savedUrlToLoad");
+          debugPrint("🌐 Loading initial URL: $initialUrl with language: $currentLanguageCode");
         }
         // final urlToLoad =
         //     savedUrlToLoad?.isNotEmpty == true ? savedUrlToLoad! : initialUrl;
@@ -80,6 +124,11 @@ class BrowserWebView extends StatelessWidget {
         settings: ContextMenuSettings(hideDefaultSystemContextMenuItems: true),
         onCreateContextMenu: onCreateContextMenu,
       ),
+        ),
+
+        // Add fullscreen button if provided
+        if (fullscreenButton != null) fullscreenButton!,
+      ],
     );
   }
 }

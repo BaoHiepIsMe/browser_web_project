@@ -3,6 +3,7 @@ import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 class ThemeCustomScreen extends StatelessWidget {
   const ThemeCustomScreen({Key? key}) : super(key: key);
@@ -12,13 +13,12 @@ class ThemeCustomScreen extends StatelessWidget {
     final autoThemeService = Provider.of<AutoThemeService>(context);
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final backgroundColor = isDarkMode ? const Color(0xFF181A20) : Colors.white;
-    final cardColor = isDarkMode ? const Color(0xFF23262F) : Colors.grey[100];
     final textColor = isDarkMode ? Colors.white : Colors.black;
     final subtitleColor = isDarkMode ? Colors.grey[400] : Colors.grey[700];
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: const Text('Themes'),
+        title: Text(context.l10n.themes),
         backgroundColor: backgroundColor,
         foregroundColor: textColor,
         elevation: 0,
@@ -30,7 +30,7 @@ class ThemeCustomScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                'Dynamic Themes',
+                context.l10n.dynamicThemes,
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
               ),
               const SizedBox(height: 16),
@@ -44,25 +44,25 @@ class ThemeCustomScreen extends StatelessWidget {
                   spacing: 16,
                   runSpacing: 16,
                   children: [
-                    _themeButton(context, 'Blue', Icons.palette, Colors.blue, true, isDarkMode),
-                    _themeButton(context, 'Orange', Icons.palette, Colors.orange, true, isDarkMode),
-                    _themeButton(context, 'Green', Icons.palette, Colors.green, true, isDarkMode),
-                    _themeButton(context, 'Purple', Icons.palette, Colors.purple, true, isDarkMode),
-                    _themeButton(context, 'Red', Icons.palette, Colors.red, true, isDarkMode),
-                    _themeButton(context, 'Teal', Icons.palette, Colors.teal, true, isDarkMode),
-                    _themeButton(context, 'Indigo', Icons.palette, Colors.indigo, true, isDarkMode),
-                    _themeButton(context, 'Yellow', Icons.palette, Colors.yellow, true, isDarkMode),
+                    _themeButton(context, 'Blue', context.l10n.themeBlue, Icons.palette, Colors.blue, true, isDarkMode),
+                    _themeButton(context, 'Orange', context.l10n.themeOrange, Icons.palette, Colors.orange, true, isDarkMode),
+                    _themeButton(context, 'Green', context.l10n.themeGreen, Icons.palette, Colors.green, true, isDarkMode),
+                    _themeButton(context, 'Purple', context.l10n.themePurple, Icons.palette, Colors.purple, true, isDarkMode),
+                    _themeButton(context, 'Red', context.l10n.themeRed, Icons.palette, Colors.red, true, isDarkMode),
+                    _themeButton(context, 'Teal', context.l10n.themeTeal, Icons.palette, Colors.teal, true, isDarkMode),
+                    _themeButton(context, 'Indigo', context.l10n.themeIndigo, Icons.palette, Colors.indigo, true, isDarkMode),
+                    _themeButton(context, 'Yellow', context.l10n.themeYellow, Icons.palette, Colors.yellow, true, isDarkMode),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                'Theme brightness changes automatically according to system light / dark settings.',
+                context.l10n.themeAutoChangeDescription,
                 style: TextStyle(fontSize: 14, color: subtitleColor),
               ),
               const SizedBox(height: 32),
               Text(
-                'Solid Themes',
+                context.l10n.solidThemes,
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
               ),
               const SizedBox(height: 16),
@@ -76,12 +76,12 @@ class ThemeCustomScreen extends StatelessWidget {
                   spacing: 16,
                   runSpacing: 16,
                   children: [
-                    _solidThemeButton(context, 'Solid Blue', Icons.palette, Colors.blue, true, isDarkMode),
-                    _solidThemeButton(context, 'Solid Orange', Icons.palette, Colors.orange, true, isDarkMode),
-                    _solidThemeButton(context, 'Solid Green', Icons.palette, Colors.green, true, isDarkMode),
-                    _solidThemeButton(context, 'Solid Purple', Icons.palette, Colors.purple, true, isDarkMode),
-                    _solidThemeButton(context, 'Solid Pink', Icons.palette, Colors.pink, true, isDarkMode),
-                    _solidThemeButton(context, 'Solid Spring', Icons.palette, Colors.lightGreen, true, isDarkMode),
+                    _solidThemeButton(context, 'Solid Blue', context.l10n.solidBlue, Icons.palette, Colors.blue, true, isDarkMode),
+                    _solidThemeButton(context, 'Solid Orange', context.l10n.solidOrange, Icons.palette, Colors.orange, true, isDarkMode),
+                    _solidThemeButton(context, 'Solid Green', context.l10n.solidGreen, Icons.palette, Colors.green, true, isDarkMode),
+                    _solidThemeButton(context, 'Solid Purple', context.l10n.solidPurple, Icons.palette, Colors.purple, true, isDarkMode),
+                    _solidThemeButton(context, 'Solid Pink', context.l10n.solidPink, Icons.palette, Colors.pink, true, isDarkMode),
+                    _solidThemeButton(context, 'Solid Spring', context.l10n.solidSpring, Icons.palette, Colors.lightGreen, true, isDarkMode),
                   ],
                 ),
               ),
@@ -111,7 +111,7 @@ class ThemeCustomScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 10),
                             Text(
-                              "Auto Dark Mode",
+                              context.l10n.autoDarkMode,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
@@ -134,7 +134,7 @@ class ThemeCustomScreen extends StatelessWidget {
                     if (autoThemeService.isAutoThemeEnabled) ...[
                       const SizedBox(height: 8),
                       Text(
-                        "Dark mode theo thời gian mặt trời lặn",
+                        context.l10n.autoDarkModeDescription,
                         style: TextStyle(
                           color: BrowserColors.getSecondaryTextColor(isDarkMode),
                           fontSize: 12,
@@ -163,7 +163,7 @@ class ThemeCustomScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Manual Theme Selection",
+                        context.l10n.manualThemeSelection,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
@@ -175,25 +175,25 @@ class ThemeCustomScreen extends StatelessWidget {
                         context, 
                         autoThemeService,
                         ThemeMode.system,
-                        "System Default",
+                        context.l10n.systemDefault,
                         Icons.settings,
-                        "Follow system setting",
+                        context.l10n.followSystemSetting,
                       ),
                       _buildThemeOption(
                         context,
                         autoThemeService, 
                         ThemeMode.light,
-                        "Light Mode",
+                        context.l10n.lightMode,
                         Icons.light_mode,
-                        "Always use light theme",
+                        context.l10n.alwaysLightTheme,
                       ),
                       _buildThemeOption(
                         context,
                         autoThemeService,
                         ThemeMode.dark,
-                        "Dark Mode", 
+                        context.l10n.darkMode, 
                         Icons.dark_mode,
-                        "Always use dark theme",
+                        context.l10n.alwaysDarkTheme,
                       ),
                     ],
                   ),
@@ -233,7 +233,7 @@ class ThemeCustomScreen extends StatelessWidget {
               ),
               const SizedBox(width: 5),
               Text(
-                "Current: ${info['currentTheme']} mode",
+                "${context.l10n.currentMode}: ${info['currentTheme']} ${context.l10n.mode}",
                 style: TextStyle(
                   color: BrowserColors.getPrimaryTextColor(isDarkMode),
                   fontSize: 12,
@@ -245,7 +245,7 @@ class ThemeCustomScreen extends StatelessWidget {
           if (info['sunrise'] != null && info['sunset'] != null) ...[
             const SizedBox(height: 5),
             Text(
-              "🌅 Sunrise: ${info['sunrise']} | 🌅 Sunset: ${info['sunset']}",
+              "🌅 ${context.l10n.sunrise}: ${info['sunrise']} | � ${context.l10n.sunset}: ${info['sunset']}",
               style: TextStyle(
                 fontSize: 11,
                 color: BrowserColors.getPrimaryTextColor(isDarkMode),
@@ -255,7 +255,7 @@ class ThemeCustomScreen extends StatelessWidget {
           if (info['nextSwitchIn'] != null) ...[
             const SizedBox(height: 5),
             Text(
-              "⏰ Next switch in: ${info['nextSwitchIn']}",
+              "⏰ ${context.l10n.nextSwitchIn}: ${info['nextSwitchIn']}",
               style: TextStyle(
                 fontSize: 11,
                 color: BrowserColors.getAccentColor(isDarkMode),
@@ -345,9 +345,9 @@ class ThemeCustomScreen extends StatelessWidget {
     );
   }
 
-  Widget _themeButton(BuildContext context, String label, IconData icon, Color color, bool unlocked, bool isDarkMode) {
+  Widget _themeButton(BuildContext context, String internalName, String displayLabel, IconData icon, Color color, bool unlocked, bool isDarkMode) {
     final themeProvider = Provider.of<AppThemeProvider>(context);
-    final isSelected = themeProvider.selectedThemeName == label;
+    final isSelected = themeProvider.selectedThemeName == internalName;
     
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
@@ -366,7 +366,7 @@ class ThemeCustomScreen extends StatelessWidget {
         elevation: 0,
       ),
       onPressed: unlocked ? () {
-        themeProvider.setTheme(label, color, isSolid: false);
+        themeProvider.setTheme(internalName, color, isSolid: false);
       } : null,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -379,16 +379,16 @@ class ThemeCustomScreen extends StatelessWidget {
           ],
           
           const SizedBox(width: 8),
-          Text(label, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+          Text(displayLabel, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
            
         ],
       ),
     );
   }
 
-  Widget _solidThemeButton(BuildContext context, String label, IconData icon, Color color, bool unlocked, bool isDarkMode) {
+  Widget _solidThemeButton(BuildContext context, String internalName, String displayLabel, IconData icon, Color color, bool unlocked, bool isDarkMode) {
     final themeProvider = Provider.of<AppThemeProvider>(context);
-    final isSelected = themeProvider.selectedThemeName == label;
+    final isSelected = themeProvider.selectedThemeName == internalName;
     
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
@@ -407,10 +407,10 @@ class ThemeCustomScreen extends StatelessWidget {
         elevation: 0,
       ),
       onPressed: unlocked ? () {
-        themeProvider.setTheme(label, color, isSolid: true);
+        themeProvider.setTheme(internalName, color, isSolid: true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Solid theme changed to $label'),
+            content: Text('${context.l10n.solidThemeChanged} $displayLabel'),
             duration: const Duration(seconds: 1),
             backgroundColor: color,
           ),
@@ -421,7 +421,7 @@ class ThemeCustomScreen extends StatelessWidget {
         children: [
           Icon(icon, color: color),
           const SizedBox(width: 8),
-          Text(label, style: TextStyle(color: isDarkMode ? Colors.white : Colors.black, fontWeight: FontWeight.bold)),
+          Text(displayLabel, style: TextStyle(color: isDarkMode ? Colors.white : Colors.black, fontWeight: FontWeight.bold)),
           if (!unlocked) ...[
             const SizedBox(width: 8),
             const Icon(Icons.lock, color: Colors.grey, size: 18),

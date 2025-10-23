@@ -78,7 +78,7 @@ class _FullscreenButtonState extends State<FullscreenButton> {
     double? top, bottom, left, right;
     
     if (placeAtTop) {
-      top = 100; // Below toolbar
+      top = 10; // Below toolbar
       bottom = null;
     } else {
       bottom = 100; // Default position
