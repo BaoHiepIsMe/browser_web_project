@@ -1,21 +1,17 @@
-import 'package:browser_web_project/features/settings/presentation/widget/delete_all/cubits/cubit_delete.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/delete_all/presentation/cubits/delete_all_cubit.dart';
 import 'package:browser_web_project/features/settings/settings.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/services/auto_theme_service.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 
 void showOptionSetting(BuildContext context) {
 showCupertinoModalPopup(
   context: context,
   builder: (BuildContext context) {
-    return BlocProvider(
-      create: (_) => DeleteAllCubit(),
-      child: const _SettingsModal(),
-    );
+    return _SettingsModal();
   },
 );
 
@@ -124,11 +120,11 @@ class _SettingsModalState extends State<_SettingsModal> {
                                   //Themes
                                   Themes(),
                                   //App Icon
-                                  AppIcon(),
+                                  AppIconTile(),
                                   // Home Page - BookMarks - History
                                   Home_Book_History(),
-                                  // //Restore Tabs on Start-up
-                                  // RestoreTabsTile(),
+                                  //Restore Tabs on Start-up
+                                   RestoreTabsTile(),
                                   //Search Engine
                                   SearchEnginer(),
                                   //Request Desktop Website
@@ -143,7 +139,7 @@ class _SettingsModalState extends State<_SettingsModal> {
                                   //Language Settings
                                   LanguageSettings(),
                                   //Delete All Data
-                                  DeleteAllData(),
+                                  DeleteAllPage(),
                                   //Share Apps
                                   ShareApp(),
                                   //OtherSettings

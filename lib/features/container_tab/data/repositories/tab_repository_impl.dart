@@ -56,4 +56,25 @@ class TabRepositoryImpl implements TabRepository {
       title: title,
     );
   }
+  
+  @override
+Future<void> setPinnedMode(bool enable) async {
+  return await datasource.setPinnedMode(enable);
+}
+
+@override
+Future<bool> getPinnedMode() async {
+  return await datasource.getPinnedMode();
+}
+
+@override
+Future<void> setCurrentTab(int id) async {
+  return await datasource.setCurrentTab(id);
+}
+
+@override
+Future<int?> getCurrentTabId() async {
+  return await datasource.getCurrentTabId();
+}
+
 }

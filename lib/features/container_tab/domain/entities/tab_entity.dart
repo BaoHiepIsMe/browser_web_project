@@ -6,6 +6,7 @@ class TabEntity {
   final String title;
   final String url;
   final bool isLocked;
+  final bool isPinned;
 
   TabEntity({
     required this.id,
@@ -13,6 +14,7 @@ class TabEntity {
     required this.title,
     required this.url,
     this.isLocked = false,
+    this.isPinned = false,
   });
 
   TabEntity copyWith({
@@ -21,6 +23,7 @@ class TabEntity {
     String? title,
     String? url,
     bool? isLocked,
+    bool? isPinned,
   }) {
     return TabEntity(
       id: id ?? this.id,
@@ -28,6 +31,7 @@ class TabEntity {
       title: title ?? this.title,
       url: url ?? this.url,
       isLocked: isLocked ?? this.isLocked,
+      isPinned: isPinned ?? this.isPinned,
     );
   }
 }

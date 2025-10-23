@@ -13,3 +13,7 @@ export 'domain/usecases/toggle_lock.dart';
 export 'domain/usecases/update_tab_current_usecase.dart';
 export 'presentation/cubits/tab_cubit.dart';
 export 'presentation/screens/tab.dart';
+export 'domain/usecases/get_current_tab_id.dart';
+export 'domain/usecases/get_pinned_mode_usecase.dart';
+export 'domain/usecases/set_current_tab.dart';
+export 'domain/usecases/set_pinned_mode.dart';

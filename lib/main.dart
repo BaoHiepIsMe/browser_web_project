@@ -1,4 +1,13 @@
 // Flutter imports
+import 'package:browser_web_project/features/settings/presentation/widget/delete_all/data/repositories/delete_repository_impl.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/delete_all/domain/usecases/delete_all_data_usecase.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/delete_all/presentation/cubits/delete_all_cubit.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/delete_all/presentation/screen/delete_all_data.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/search_engine/data/datasources/search_engine_local_data_source.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/search_engine/data/repositories/search_engine_repository_impl.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/search_engine/domain/usecases/get_current_engine.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/search_engine/domain/usecases/get_search_engines.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/search_engine/domain/usecases/save_search_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
@@ -19,7 +28,7 @@ import 'features/container_tab/container_tab.dart';
 import 'features/download/download.dart';
 import 'features/history/history.dart';
 import 'features/homepage/homepage.dart';
-import 'package:browser_web_project/features/settings/presentation/widget/search_engine/cubits/search_engine_cubit.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/search_engine/presentation/cubits/search_engine_cubit.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -97,7 +106,21 @@ void main() async {
   final getTabs = GetTabs(tabRepository);
   final toggleLock = ToggleLock(tabRepository);
   final updateTabCurrent = UpdateTabCurrentUsecase(tabRepository);
+  final setPinnedMode = SetPinnedMode(tabRepository);
+  final getPinnedMode = GetPinnedModeUsecase(tabRepository);
+  final setCurrentTab = SetCurrentTab(tabRepository);
+  final getCurrentTab = GetCurrentTabId(tabRepository);
 
+  //delete all data
+  final deleteAllDataRepository = DeleteRepositoryImpl();
+  final useCaseDelete = DeleteAllDataUseCase(deleteAllDataRepository);
+  
+  //engine search
+  final engineSearchDataSource = SearchEngineLocalDataSourceImpl();
+  final engineSearchRepository = SearchEngineRepositoryImpl(engineSearchDataSource);
+  final getEngines = GetSearchEngines(engineSearchRepository);
+  final getCurrent = GetCurrentEngine(engineSearchRepository);
+  final saveEngine = SaveSearchEngine(engineSearchRepository);
   runApp(
     MultiBlocProvider(
       providers: [
@@ -172,12 +195,32 @@ void main() async {
                 getTabsUsecase: getTabs,
                 toggleLockUsecase: toggleLock,
                 updateTabCurrentUsecase: updateTabCurrent,
+                getCurrentTabIdUsecase: getCurrentTab,
+                getPinnedModeUsecase: getPinnedMode,
+                setCurrentTabUsecase: setCurrentTab,
+                setPinnedModeUsecase: setPinnedMode, 
+
+                
+                
               )..loadTabs(),
         ),
-        BlocProvider<SearchEngineCubit>(
-          create: (_) => SearchEngineCubit()..loadSearchEngines(),
+        BlocProvider(
+          create: (_) => DeleteAllCubit(useCaseDelete),
+          child: const DeleteAllPage(),
         ),
 
+        BlocProvider<SearchEngineCubit>(
+        create: (_) {
+          final cubit = SearchEngineCubit(
+            getEngines: getEngines,
+            getCurrent: getCurrent,
+            saveEngine: saveEngine,
+          );
+
+          cubit.load();
+          return cubit;
+        },
+      )
       ],
       child: MultiProvider(
         providers: [
