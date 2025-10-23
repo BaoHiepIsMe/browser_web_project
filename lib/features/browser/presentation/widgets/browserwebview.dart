@@ -15,6 +15,7 @@ class BrowserWebView extends StatelessWidget {
   onCreateWindow;
   final Function(InAppWebViewController, DownloadStartRequest) onDownloadStart;
   final Function(InAppWebViewHitTestResult) onCreateContextMenu;
+  final Widget? fullscreenButton; // Add fullscreen button as parameter
 
   const BrowserWebView({
     super.key,
@@ -27,6 +28,7 @@ class BrowserWebView extends StatelessWidget {
     required this.onCreateWindow,
     required this.onDownloadStart,
     required this.onCreateContextMenu,
+    this.fullscreenButton, // Optional fullscreen button
   });
 
   @override
@@ -37,13 +39,14 @@ class BrowserWebView extends StatelessWidget {
     final currentLanguageName = languageProvider.currentLanguageName;
     
     debugPrint("🌐 BrowserWebView build - Current Language: $currentLanguageCode ($currentLanguageName)");
-    
+
     return Stack(
       children: [
+        
         InAppWebView(
-      initialSettings: InAppWebViewSettings(
-        javaScriptEnabled: true,
-        supportZoom: true,
+          initialSettings: InAppWebViewSettings(
+            javaScriptEnabled: true,
+            supportZoom: true,
         disableContextMenu: true,
         useShouldOverrideUrlLoading: true,
         useOnDownloadStart: true,
@@ -59,7 +62,7 @@ class BrowserWebView extends StatelessWidget {
         String acceptLanguage;
         switch (currentLanguageCode) {
           case 'vi':
-            acceptLanguage = 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7';
+            acceptLanguage = 'vi-VN,vi;q=0.9,en;q=0.8';
             break;
           case 'en':
           default:
@@ -92,7 +95,7 @@ class BrowserWebView extends StatelessWidget {
         if (savedUrlToLoad != null) {
           await controller.loadUrl(
             urlRequest: URLRequest(
-              url: WebUri(savedUrlToLoad!),
+              url: WebUri('${savedUrlToLoad!}?lang=$currentLanguageCode'),
               headers: {'Accept-Language': acceptLanguage},
             ),
           );
@@ -121,7 +124,10 @@ class BrowserWebView extends StatelessWidget {
         settings: ContextMenuSettings(hideDefaultSystemContextMenuItems: true),
         onCreateContextMenu: onCreateContextMenu,
       ),
-    ),
+        ),
+
+        // Add fullscreen button if provided
+        if (fullscreenButton != null) fullscreenButton!,
       ],
     );
   }

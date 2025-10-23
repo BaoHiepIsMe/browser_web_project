@@ -541,7 +541,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final position = renderBox.localToGlobal(Offset.zero);
       final size = renderBox.size;
       setState(() {
-        _suggestionsTop = position.dy + size.height + 8; // 8px padding below search bar
+        _suggestionsTop = position.dy + size.height; // 8px padding below search bar
       });
     } else {
       // Fallback position - typically search bar is around 64px from top (8px padding + 48px height + 8px padding)
@@ -582,8 +582,10 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
-        child: Column(
+        child: Stack(
           children: [
+            Column(
+              children: [
             if (!isFullScreen)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -763,11 +765,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       savedUrlToLoad: _savedUrlToLoad,
                       initialUrl: widget.url,
                       deviceType: currentDeviceType,
-                    onWebViewCreated: _onWebViewCreated,
-                    onLoadStop: _onLoadStop,
-                    onProgressChanged: (controller, p) {
-                      setState(() => progress = p);
-                    },
+                      onWebViewCreated: _onWebViewCreated,
+                      onLoadStop: _onLoadStop,
+                      onProgressChanged: (controller, p) {
+                        setState(() => progress = p);
+                      },
                     onCreateWindow: (controller, createWindowRequest) async {
                       try {
                         final uri = createWindowRequest.request.url;
@@ -854,36 +856,39 @@ class _HomeScreenState extends State<HomeScreen> {
                       await AppStateService.saveFullScreenState(isFullScreen);
                     },
                   ),
-
-                  // Overlay to catch taps outside suggestions
-                  if ((isTyping && searchSuggestions.isNotEmpty) || isSearchFocused)
-                    Positioned.fill(
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            isTyping = false;
-                            searchSuggestions = [];
-                            isSearchFocused = false;
-                          });
-                          FocusScope.of(context).unfocus();
-                        },
-                        behavior: HitTestBehavior.translucent,
-                        child: Container(
-                          color: BrowserColors.getOverlayColor(isDarkMode),
-                        ),
-                      ),
-                    ),
-
-                  // Search suggestions
-                  if (isTyping && searchSuggestions.isNotEmpty)
-                    SearchSuggestions(
-                      suggestions: searchSuggestions,
-                      topPosition: _suggestionsTop,
-                      onSuggestionTap: _handleSuggestionTap,
-                    ),
                 ],
               ),
             ),
+              ],
+            ),
+            
+            // Overlay and Search Suggestions - Positioned on top of everything including toolbar
+            // if ((isTyping && searchSuggestions.isNotEmpty) || isSearchFocused)
+            //   Positioned.fill(
+            //     child: GestureDetector(
+            //       onTap: () {
+            //         setState(() {
+            //           isTyping = false;
+            //           searchSuggestions = [];
+            //           isSearchFocused = false;
+            //         });
+            //         FocusScope.of(context).unfocus();
+            //       },
+            //       behavior: HitTestBehavior.translucent,
+            //       child: Container(
+            //         color: BrowserColors.getOverlayColor(isDarkMode),
+            //       ),
+            //     ),
+            //   ),
+            
+            // Search suggestions overlay
+            if (isTyping && searchSuggestions.isNotEmpty)
+              SearchSuggestions(
+                suggestions: searchSuggestions,
+                topPosition: 57,
+                onSuggestionTap: _handleSuggestionTap,
+                searchQuery: _textController.text,
+              ),
           ],
         ),
       ),
