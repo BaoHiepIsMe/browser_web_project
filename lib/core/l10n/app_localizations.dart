@@ -29,7 +29,10 @@ class AppLocalizations {
       'upgrade_to_pro': 'Upgrade to Pro',
       'our_other_apps': 'Our Other Apps',
       'restore_tabs_startup': 'Restore Tabs on Start-up',
+      'restore_tabs_description': 'Automatically saves all open tabs, and restores them at app start-up.',
       'allow_popups': 'Allow Pop-ups',
+      'popups_allowed_description': 'Websites can open new windows and tabs',
+      'popups_blocked_description': 'Pop-ups are blocked. Login and payment forms may not work',
       'privacy_settings': 'Privacy Settings',
       'edit_homepage_url': 'Edit Homepage URL',
       
@@ -330,7 +333,10 @@ class AppLocalizations {
       'upgrade_to_pro': 'Nâng cấp lên Pro',
       'our_other_apps': 'Các ứng dụng khác',
       'restore_tabs_startup': 'Khôi phục tab khi khởi động',
+      'restore_tabs_description': 'Tự động lưu tất cả các tab đang mở và khôi phục khi khởi động ứng dụng.',
       'allow_popups': 'Cho phép cửa sổ bật lên',
+      'popups_allowed_description': 'Trang web có thể mở cửa sổ và tab mới',
+      'popups_blocked_description': 'Cửa sổ bật lên bị chặn. Biểu mẫu đăng nhập và thanh toán có thể không hoạt động',
       'privacy_settings': 'Cài đặt riêng tư',
       'edit_homepage_url': 'Chỉnh sửa URL trang chủ',
       
@@ -635,6 +641,11 @@ class AppLocalizations {
   String get shareApp => translate('share_app');
   String get otherSettings => translate('other_settings');
   String get editHomepageUrl => translate('edit_homepage_url');
+  String get restoreTabsStartup => translate('restore_tabs_startup');
+  String get restoreTabsDescription => translate('restore_tabs_description');
+  String get allowPopups => translate('allow_popups');
+  String get popupsAllowedDescription => translate('popups_allowed_description');
+  String get popupsBlockedDescription => translate('popups_blocked_description');
   
   // Language
   String get selectLanguage => translate('select_language');

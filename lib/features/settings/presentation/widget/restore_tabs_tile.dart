@@ -37,27 +37,27 @@ class _RestoreTabsTileState extends State<RestoreTabsTile> {
   await context.read<TabCubit>().togglePinnedMode(val);
   
   if (val) {
-    debugPrint("💾 Restore tabs ENABLED - tabs will be saved on exit");
+    debugPrint(" Restore tabs ENABLED - tabs will be saved on exit");
   } else {
-    debugPrint("🗑️ Restore tabs DISABLED - tabs will be cleared on exit");
+    debugPrint(" Restore tabs DISABLED - tabs will be cleared on exit");
   }
 }
 
   @override
   Widget build(BuildContext context) {
-    SizeConfig.init(context); // ✅ Initialize responsive
+    SizeConfig.init(context); //  Initialize responsive
     
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: SizeConfig.padding * 1.56), // ✅ Responsive padding (25dp equivalent)
+      padding: EdgeInsets.only(bottom: SizeConfig.padding * 1.56), //  Responsive padding (25dp equivalent)
       child: Column(
         children: [
           Container(
             decoration: BoxDecoration(
               color: BrowserColors.getCardColor(isDarkMode),
-              borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.83), // ✅ Responsive border radius (10dp equivalent)
+              borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.83), //  Responsive border radius (10dp equivalent)
               border: Border.all(
                 color: BrowserColors.getBorderColor(isDarkMode),
                 width: 1,
@@ -66,18 +66,18 @@ class _RestoreTabsTileState extends State<RestoreTabsTile> {
             child: Row(
               children: [
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 0.625), // ✅ Responsive padding (10dp equivalent)
+                  padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 0.625), //  Responsive padding (10dp equivalent)
                   child: Icon(
                     Icons.grid_view,
                     color: BrowserColors.getAccentColor(isDarkMode),
-                    size: SizeConfig.scaledIconSize(20), // ✅ Responsive icon size
+                    size: SizeConfig.scaledIconSize(20), //  Responsive icon size
                   ),
                 ),
                 Expanded(
                   child: Text(
                     context.l10n.restoreTabsStartup,
                     style: TextStyle(
-                      fontSize: SizeConfig.fontSize('h2'), // ✅ Responsive font size
+                      fontSize: SizeConfig.fontSize('h2'), //  Responsive font size
                       color: BrowserColors.getPrimaryTextColor(isDarkMode),
                     ),
                   ),
@@ -85,18 +85,18 @@ class _RestoreTabsTileState extends State<RestoreTabsTile> {
                 Switch(
                   value: restoreTabs,
                   activeColor: BrowserColors.getAccentColor(isDarkMode),
-                  onChanged: _togglePinnedMode, // ✅ gọi hàm save state
+                  onChanged: _togglePinnedMode, //  gọi hàm save state
                 ),
               ],
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 0.625), // ✅ Responsive padding
+            padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 0.625), //  Responsive padding
             child: Text(
               context.l10n.restoreTabsDescription,
               style: TextStyle(
                 color: BrowserColors.getSecondaryTextColor(isDarkMode),
-                fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
+                fontSize: SizeConfig.fontSize('caption'), //  Responsive font size
               ),
             ),
           ),
