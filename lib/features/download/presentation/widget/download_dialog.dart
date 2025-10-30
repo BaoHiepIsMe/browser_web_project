@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/features/download/domain/entities/download_entity.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 
 class DownloadDialog extends StatefulWidget {
   final String url;
@@ -24,11 +25,13 @@ class _DownloadDialogState extends State<DownloadDialog> {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); // ✅ Initialize responsive
+    
     return AlertDialog(
       title: Row(
         children: [
           Icon(Icons.download, color: Theme.of(context).primaryColor),
-          const SizedBox(width: 8),
+          SizedBox(width: SizeConfig.widthPercent(2)), // ✅ Responsive spacing
           const Text('Download File'),
         ],
       ),
@@ -40,15 +43,18 @@ class _DownloadDialogState extends State<DownloadDialog> {
             'File: ${widget.fileName}',
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: SizeConfig.widthPercent(2)), // ✅ Responsive spacing
           Text(
             'URL: ${widget.url}',
-            style: TextStyle(color: Colors.grey[600], fontSize: 12),
+            style: TextStyle(
+              color: Colors.grey[600], 
+              fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
+            ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           if (_isDownloading) ...[
-            const SizedBox(height: 16),
+            SizedBox(height: SizeConfig.padding), // ✅ Responsive spacing
             LinearProgressIndicator(
               value: _progress / 100,
               backgroundColor: Colors.grey[300],
@@ -56,26 +62,33 @@ class _DownloadDialogState extends State<DownloadDialog> {
                 Theme.of(context).primaryColor,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: SizeConfig.widthPercent(2)), // ✅ Responsive spacing
             Text('Downloading... $_progress%'),
           ],
           if (_errorMessage != null) ...[
-            const SizedBox(height: 16),
+            SizedBox(height: SizeConfig.padding), // ✅ Responsive spacing
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(SizeConfig.widthPercent(2)), // ✅ Responsive padding
               decoration: BoxDecoration(
                 color: Colors.red[50],
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(SizeConfig.widthPercent(1)), // ✅ Responsive border radius
                 border: Border.all(color: Colors.red[200]!),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.error, color: Colors.red[600], size: 16),
-                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.error, 
+                    color: Colors.red[600], 
+                    size: SizeConfig.scaledIconSize(16), // ✅ Responsive icon size
+                  ),
+                  SizedBox(width: SizeConfig.widthPercent(2)), // ✅ Responsive spacing
                   Expanded(
                     child: Text(
                       _errorMessage!,
-                      style: TextStyle(color: Colors.red[700], fontSize: 12),
+                      style: TextStyle(
+                        color: Colors.red[700], 
+                        fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
+                      ),
                     ),
                   ),
                 ],
@@ -158,11 +171,13 @@ class DownloadProgressDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); // ✅ Initialize responsive
+    
     return AlertDialog(
       title: Row(
         children: [
           const Icon(Icons.download, color: Colors.blue),
-          const SizedBox(width: 8),
+          SizedBox(width: SizeConfig.widthPercent(2)), // ✅ Responsive spacing
           const Text('Downloading...'),
         ],
       ),
@@ -171,20 +186,23 @@ class DownloadProgressDialog extends StatelessWidget {
         children: [
           Text(
             fileName,
-            style: const TextStyle(fontSize: 16),
+            style: TextStyle(fontSize: SizeConfig.fontSize('body')), // ✅ Responsive font size
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: SizeConfig.padding), // ✅ Responsive spacing
           LinearProgressIndicator(
             value: progress / 100,
             backgroundColor: Colors.grey[300],
             valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: SizeConfig.widthPercent(2)), // ✅ Responsive spacing
           Text(
             '$progress%',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: SizeConfig.fontSize('body'), // ✅ Responsive font size
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),

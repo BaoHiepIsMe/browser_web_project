@@ -6,6 +6,7 @@ import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/core/services/auto_theme_service.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/settings/presentation/screens/theme_custom_screen.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 
 class Themes extends StatefulWidget {
   const Themes({super.key});
@@ -17,8 +18,20 @@ class Themes extends StatefulWidget {
 class _ThemesState extends State<Themes> {
   @override
   Widget build(BuildContext context) {
+    // Initialize SizeConfig for responsive sizing
+    SizeConfig.init(context);
+    
+    // Responsive values
+    final bottomPadding = SizeConfig.heightPercent(3);
+    final buttonHeight = SizeConfig.buttonHeight;
+    final borderRadius = SizeConfig.borderRadius;
+    final horizontalPadding = SizeConfig.padding;
+    final iconSize = SizeConfig.scaledIconSize(20);
+    final fontSize = SizeConfig.fontSize('h3');
+    final descriptionFontSize = SizeConfig.fontSize('caption');
+    final descriptionPadding = SizeConfig.heightPercent(1);
+    
     final themeProvider = Provider.of<AppThemeProvider>(context);
-    final themeColor = themeProvider.selectedColor;
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final backgroundColor = themeProvider.getOptionColor(isDarkMode);
     final iconColor = themeProvider.getIconColor(isDarkMode);
@@ -26,7 +39,7 @@ class _ThemesState extends State<Themes> {
     return Consumer<AutoThemeService>(
       builder: (context, autoThemeService, child) {
         return Padding(
-          padding: const EdgeInsets.only(bottom: 25),
+          padding: EdgeInsets.only(bottom: bottomPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -40,39 +53,48 @@ class _ThemesState extends State<Themes> {
                   );
                 },
                 child: Container(
-                  height: 50,
+                  height: buttonHeight,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: backgroundColor,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(borderRadius),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            child: Icon(
-                              Icons.palette_outlined,
-                              size: 20,
-                              color: iconColor,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                              child: Icon(
+                                Icons.palette_outlined,
+                                size: iconSize,
+                                color: iconColor,
+                              ),
                             ),
-                          ),
-                          Text(
-                            context.l10n.themes,
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w500,
-                              color: iconColor,
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  context.l10n.themes,
+                                  style: TextStyle(
+                                    fontSize: fontSize,
+                                    fontWeight: FontWeight.w500,
+                                    color: iconColor,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       Padding(
-                        padding: EdgeInsets.only(right: 10),
+                        padding: EdgeInsets.only(right: horizontalPadding),
                         child: Icon(
                           Icons.chevron_right, 
+                          size: iconSize,
                           color: iconColor,
                         ),
                       ),
@@ -83,10 +105,14 @@ class _ThemesState extends State<Themes> {
               
               // Description
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                  vertical: descriptionPadding,
+                ),
                 child: Text(
                   context.l10n.themeDescription,
                   style: TextStyle(
+                    fontSize: descriptionFontSize,
                     color: BrowserColors.getSecondaryTextColor(isDarkMode),
                   ),
                 ),

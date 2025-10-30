@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:browser_web_project/features/download/download.dart';
 
 class DownloadScreen extends StatefulWidget {
@@ -64,7 +65,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
     final downloadEntities = downloads.cast<DownloadEntity>();
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.symmetric(vertical: SizeConfig.widthPercent(2)), // ✅ Responsive padding
       itemCount: downloadEntities.length,
       itemBuilder: (context, index) {
         final download = downloadEntities[index];
@@ -97,23 +98,23 @@ class _DownloadScreenState extends State<DownloadScreen> {
         children: [
           Icon(
             Icons.download_outlined, 
-            size: 64, 
+            size: SizeConfig.scaledIconSize(64), // ✅ Responsive icon size
             color: BrowserColors.getSecondaryTextColor(isDarkMode),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: SizeConfig.padding), // ✅ Responsive spacing
           Text(
             message,
             style: TextStyle(
-              fontSize: 18,
+              fontSize: SizeConfig.fontSize('h3'), // ✅ Responsive font size
               color: BrowserColors.getSecondaryTextColor(isDarkMode),
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: SizeConfig.widthPercent(2)), // ✅ Responsive spacing
           Text(
             context.l10n.filesDownloadAppear,
             style: TextStyle(
-              fontSize: 14, 
+              fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
               color: BrowserColors.getSecondaryTextColor(isDarkMode),
             ),
           ),
@@ -133,7 +134,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
           CircularProgressIndicator(
             color: BrowserColors.getAccentColor(isDarkMode),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: SizeConfig.padding), // ✅ Responsive spacing
           Text(
             context.l10n.loadingDownloads,
             style: TextStyle(
@@ -150,23 +151,30 @@ class _DownloadScreenState extends State<DownloadScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 64, color: Colors.red),
-          const SizedBox(height: 16),
+          Icon(
+            Icons.error_outline, 
+            size: SizeConfig.scaledIconSize(64), // ✅ Responsive icon size
+            color: Colors.red,
+          ),
+          SizedBox(height: SizeConfig.padding), // ✅ Responsive spacing
           Text(
             context.l10n.errorLoadingDownloads,
-            style: const TextStyle(
-              fontSize: 18,
+            style: TextStyle(
+              fontSize: SizeConfig.fontSize('h3'), // ✅ Responsive font size
               color: Colors.red,
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: SizeConfig.widthPercent(2)), // ✅ Responsive spacing
           Text(
             message,
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
+            style: TextStyle(
+              fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
+              color: Colors.grey,
+            ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: SizeConfig.padding), // ✅ Responsive spacing
           ElevatedButton(
             onPressed: () => context.read<DownloadCubit>().getDownloads(),
             child: Text(context.l10n.retry),

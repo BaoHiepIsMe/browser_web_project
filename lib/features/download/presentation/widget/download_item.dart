@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:browser_web_project/features/download/domain/entities/download_entity.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 
 class DownloadItem extends StatelessWidget {
   final DownloadEntity download;
@@ -23,34 +24,42 @@ class DownloadItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); // ✅ Initialize responsive
+    
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      margin: EdgeInsets.symmetric(
+        horizontal: SizeConfig.padding, // ✅ Responsive horizontal margin
+        vertical: SizeConfig.widthPercent(1), // ✅ Responsive vertical margin
+      ),
       decoration: BoxDecoration(
         color: BrowserColors.getCardColor(isDarkMode),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(SizeConfig.borderRadius), // ✅ Responsive border radius
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.symmetric(
+          horizontal: SizeConfig.padding, // ✅ Responsive horizontal padding
+          vertical: SizeConfig.padding * 0.75, // ✅ Responsive vertical padding
+        ),
         child: Row(
           children: [
             // Download icon
             Container(
-              width: 40,
-              height: 40,
+              width: SizeConfig.buttonHeight * 0.83, // ✅ Responsive width (40dp equivalent)
+              height: SizeConfig.buttonHeight * 0.83, // ✅ Responsive height (40dp equivalent)
               decoration: BoxDecoration(
                 color: _getStatusColor().withOpacity(0.1),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(SizeConfig.buttonHeight * 0.42), // ✅ Responsive border radius (20dp equivalent)
               ),
               child: Icon(
                 _getStatusIcon(),
                 color: _getStatusColor(),
-                size: 20,
+                size: SizeConfig.scaledIconSize(20), // ✅ Responsive icon size
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: SizeConfig.widthPercent(2)), // ✅ Responsive spacing
             // File info
             Expanded(
               child: Column(
@@ -59,21 +68,21 @@ class DownloadItem extends StatelessWidget {
                   Text(
                     download.fileName,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: SizeConfig.fontSize('body'), // ✅ Responsive font size
                       fontWeight: FontWeight.w500,
                       color: BrowserColors.getPrimaryTextColor(isDarkMode),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: SizeConfig.widthPercent(0.5)), // ✅ Responsive spacing
                   Row(
                     children: [
                       Flexible(
                         child: Text(
                           _getStatusText(context),
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
                             color: _getStatusColor(),
                             fontWeight: FontWeight.w500,
                           ),
@@ -84,7 +93,7 @@ class DownloadItem extends StatelessWidget {
                         child: Text(
                           ' • ${_formatBytes(download.fileSize > 0 ? download.fileSize : download.downloadedBytes)}',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
                             color: BrowserColors.getSecondaryTextColor(isDarkMode),
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -94,14 +103,14 @@ class DownloadItem extends StatelessWidget {
                         Text(
                           ' • ${download.progress}%',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
                             color: Colors.grey[600],
                           ),
                         ),
                     ],
                   ),
                   if (download.status == DownloadStatus.downloading && download.progress != null) ...[
-                    const SizedBox(height: 6),
+                    SizedBox(height: SizeConfig.widthPercent(1.5)), // ✅ Responsive spacing
                     LinearProgressIndicator(
                       value: (download.progress ?? 0) / 100,
                       backgroundColor: BrowserColors.getBorderColor(isDarkMode),
@@ -112,7 +121,7 @@ class DownloadItem extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: SizeConfig.padding * 0.75), // ✅ Responsive spacing
             // Action buttons
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -121,49 +130,61 @@ class DownloadItem extends StatelessWidget {
                   IconButton(
                     icon: Icon(
                       Icons.pause, 
-                      size: 18,
+                      size: SizeConfig.scaledIconSize(18), // ✅ Responsive icon size
                       color: BrowserColors.getSecondaryTextColor(isDarkMode),
                     ),
                     onPressed: onPause,
                     tooltip: context.l10n.pause,
-                    padding: const EdgeInsets.all(4),
-                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                    padding: EdgeInsets.all(SizeConfig.widthPercent(1)), // ✅ Responsive padding
+                    constraints: BoxConstraints(
+                      minWidth: SizeConfig.buttonHeight * 0.58, // ✅ Responsive constraints (28dp equivalent)
+                      minHeight: SizeConfig.buttonHeight * 0.58,
+                    ),
                   ),
                 if (download.status == DownloadStatus.paused)
                   IconButton(
                     icon: Icon(
                       Icons.play_arrow, 
-                      size: 18,
+                      size: SizeConfig.scaledIconSize(18), // ✅ Responsive icon size
                       color: BrowserColors.getSecondaryTextColor(isDarkMode),
                     ),
                     onPressed: onResume,
                     tooltip: context.l10n.resume,
-                    padding: const EdgeInsets.all(4),
-                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                    padding: EdgeInsets.all(SizeConfig.widthPercent(1)), // ✅ Responsive padding
+                    constraints: BoxConstraints(
+                      minWidth: SizeConfig.buttonHeight * 0.58, // ✅ Responsive constraints
+                      minHeight: SizeConfig.buttonHeight * 0.58,
+                    ),
                   ),
                 if (download.status == DownloadStatus.downloading ||
                     download.status == DownloadStatus.paused)
                   IconButton(
                     icon: Icon(
                       Icons.stop, 
-                      size: 18,
+                      size: SizeConfig.scaledIconSize(18), // ✅ Responsive icon size
                       color: BrowserColors.getSecondaryTextColor(isDarkMode),
                     ),
                     onPressed: onCancel,
                     tooltip: context.l10n.cancel,
-                    padding: const EdgeInsets.all(4),
-                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                    padding: EdgeInsets.all(SizeConfig.widthPercent(1)), // ✅ Responsive padding
+                    constraints: BoxConstraints(
+                      minWidth: SizeConfig.buttonHeight * 0.58, // ✅ Responsive constraints
+                      minHeight: SizeConfig.buttonHeight * 0.58,
+                    ),
                   ),
                 IconButton(
                   icon: Icon(
                     Icons.remove, 
-                    size: 18,
+                    size: SizeConfig.scaledIconSize(18), // ✅ Responsive icon size
                     color: BrowserColors.getSecondaryTextColor(isDarkMode),
                   ),
                   onPressed: onRemove,
                   tooltip: context.l10n.options,
-                  padding: const EdgeInsets.all(4),
-                  constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                  padding: EdgeInsets.all(SizeConfig.widthPercent(1)), // ✅ Responsive padding
+                  constraints: BoxConstraints(
+                    minWidth: SizeConfig.buttonHeight * 0.58, // ✅ Responsive constraints
+                    minHeight: SizeConfig.buttonHeight * 0.58,
+                  ),
                 ),
               ],
             ),

@@ -8,6 +8,7 @@ import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/features/history/history.dart';
 import 'package:provider/provider.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 
 class Home_Book_History extends StatefulWidget {
   const Home_Book_History({super.key});
@@ -32,6 +33,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
   }
 
   void _showHomepageOptions(BuildContext context, String currentUrl) {
+    SizeConfig.init(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     
@@ -39,24 +41,24 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
       context: context,
       backgroundColor: BrowserColors.getSurfaceColor(isDarkMode),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(SizeConfig.padding)), // 16
       ),
       builder: (BuildContext context) {
         return Container(
           
-          padding: EdgeInsets.symmetric(vertical: 16),
+          padding: EdgeInsets.symmetric(vertical: SizeConfig.padding), // 16
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 40,
+                width: SizeConfig.widthPercent(10), // 40
                 height: 4,
                 decoration: BoxDecoration(
                   color: BrowserColors.getCardColor(isDarkMode),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              SizedBox(height: 16),
+              SizedBox(height: SizeConfig.padding), // 16
               ListTile(
                 leading: Icon(Icons.edit, color: BrowserColors.getAccentColor(isDarkMode)),
                 title: Text(
@@ -156,17 +158,18 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context);
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Padding(
-      padding: EdgeInsets.only(bottom: 25),
+      padding: EdgeInsets.only(bottom: SizeConfig.padding * 1.56), // 25
       child: Container(
         decoration: BoxDecoration(
           color: BrowserColors.getCardColor(isDarkMode),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.83), // 10
         ),
         child: Column(
           children: [
@@ -227,7 +230,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
                       url.length > 45 ? '${url.substring(0, 42)}...' : url,
                       style: TextStyle(
                         color: BrowserColors.getSecondaryTextColor(isDarkMode), 
-                        fontSize: 13,
+                        fontSize: SizeConfig.fontSize('caption'), // 13
                       ),
                     ),
                     trailing: Row(
@@ -262,7 +265,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
             ),
             Divider(
               height: 1, 
-              indent: 56,
+              indent: SizeConfig.padding * 3.5, // 56
               color: BrowserColors.getBorderColor(isDarkMode),
             ),
 
@@ -367,7 +370,7 @@ class _Home_Book_HistoryState extends State<Home_Book_History> {
 
             Divider(
               height: 1, 
-              indent: 56,
+              indent: SizeConfig.padding * 3.5, // 56
               color: BrowserColors.getBorderColor(isDarkMode),
             ),
 

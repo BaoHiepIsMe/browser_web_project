@@ -5,7 +5,7 @@ import 'package:browser_web_project/features/browser/presentation/widgets/browse
 import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
 import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
 import 'package:browser_web_project/features/settings/presentation/screens/action_setting.dart';
-
+import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/presentation/cubits/search_engine_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
@@ -141,20 +141,20 @@ void dispose() {
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
       debugPrint("📦 App is going to background — saving tabs...");
-      await _handleTabSavingOnExit(); // ✅ Lưu ngay khi app bị ẩn
+      await _handleTabSavingOnExit(); //  Lưu ngay khi app bị ẩn
     }
   }
 Future<void> _handleTabSavingOnExit() async {
   try {
     final isPinned = await _tabCubit.loadPinnedMode();
     
-    // ❌ XÓA dòng này:
+    //  XÓA dòng này:
     // tabCubit.initTabs(2);
     
     debugPrint("🔍 isPinned value: $isPinned");
 
     if (!isPinned) {
-      // ✅ Xóa tất cả tabs đã lưu
+      //  Xóa tất cả tabs đã lưu
       await _tabCubit.closeAllTabs();
       debugPrint("🗑️ Cleared all tabs on app exit because pinned = false");
     } else {
@@ -280,7 +280,7 @@ Future<void> _handleTabSavingOnExit() async {
     final isPinned = await tabCubit.loadPinnedMode();
 
     if (isPinned) {
-      // ✅ Chỉ restore nếu pinned = true
+      //  Chỉ restore nếu pinned = true
       final int? savedTabId = await tabCubit.loadSavedTabId();
 
       if (savedTabId != null) {
@@ -299,12 +299,12 @@ Future<void> _handleTabSavingOnExit() async {
             );
           }
 
-          debugPrint("✅ Restored tab #$savedTabId → URL = $savedUrl");
+          debugPrint(" Restored tab #$savedTabId → URL = $savedUrl");
           return;
         }
       }
     }
-    // ❌ KHÔNG XÓA ở đây nữa - để user dùng bình thường
+    //  KHÔNG XÓA ở đây nữa - để user dùng bình thường
 
     // Load URL mặc định
     setState(() {
@@ -395,7 +395,7 @@ Future<void> _handleTabSavingOnExit() async {
         document.body.style.width = 'auto';
       """,
     );
-    debugPrint("🖥️ Applied Desktop settings with zoom: ${zoomLevel}x");
+    debugPrint(" Applied Desktop settings with zoom: ${zoomLevel}x");
   }
 
   /// Apply desktop website preference immediately
@@ -414,7 +414,7 @@ Future<void> _handleTabSavingOnExit() async {
       // Reload webViewController to ensure settings take effect
       await webViewController!.reload();
       
-      debugPrint("⚙️ Applied settings for currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
+      debugPrint(" Applied settings for currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
     }
   }
 
@@ -427,7 +427,7 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
       'https://suggestqueries.google.com/complete/search?client=firefox&q=$query',
     );
 
-    // ✅ Thêm header giả lập trình duyệt
+    //  Thêm header giả lập trình duyệt
     final response = await http.get(
       url,
       headers: {
@@ -443,14 +443,14 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
       final List<dynamic> data = json.decode(response.body);
       return List<String>.from(data[1]); // dữ liệu gợi ý
     } else {
-      print('⚠️ Google suggest API lỗi: ${response.statusCode}');
+      print(' Google suggest API lỗi: ${response.statusCode}');
     }
   } on http.ClientException catch (e) {
-    print('❌ ClientException: $e');
+    print(' ClientException: $e');
   } on FormatException catch (e) {
-    print('❌ JSON decode error: $e');
+    print(' JSON decode error: $e');
   } catch (e) {
-    print('❌ Lỗi khác: $e');
+    print(' Lỗi khác: $e');
   }
   return [];
 }
@@ -504,7 +504,7 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
   // Zoom controls
   void _zoomWeb() {
     final zoom = zoomLevel.toStringAsFixed(2);
-    debugPrint("🔍 Tab $currentTabId zoom level changed: ${zoom}x (${(zoomLevel * 100).toInt()}%)");
+    debugPrint(" Tab $currentTabId zoom level changed: ${zoom}x (${(zoomLevel * 100).toInt()}%)");
     webViewController?.evaluateJavascript(
       source: "document.body.style.zoom = '$zoom'",
     );
@@ -513,20 +513,20 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
 
   void _handleZoomOut() {
     final newZoom = (zoomLevel - 0.05).clamp(0.5, 1.0);
-    debugPrint("🔍 Zoom out: ${zoomLevel.toStringAsFixed(2)}x → ${newZoom.toStringAsFixed(2)}x");
+    debugPrint(" Zoom out: ${zoomLevel.toStringAsFixed(2)}x → ${newZoom.toStringAsFixed(2)}x");
     setState(() => zoomLevel = newZoom);
     _zoomWeb();
   }
 
   void _handleZoomIn() {
     final newZoom = (zoomLevel + 0.05).clamp(0.5, 1.0);
-    debugPrint("🔍 Zoom in: ${zoomLevel.toStringAsFixed(2)}x → ${newZoom.toStringAsFixed(2)}x");
+    debugPrint(" Zoom in: ${zoomLevel.toStringAsFixed(2)}x → ${newZoom.toStringAsFixed(2)}x");
     setState(() => zoomLevel = newZoom);
     _zoomWeb();
   }
 
   void _handleZoomChanged(double value) {
-    debugPrint("🎚️ Zoom slider moved from ${zoomLevel.toStringAsFixed(2)}x to ${value.toStringAsFixed(2)}x");
+    debugPrint(" Zoom slider moved from ${zoomLevel.toStringAsFixed(2)}x to ${value.toStringAsFixed(2)}x");
     setState(() => zoomLevel = value);
     _zoomWeb();
   }
@@ -622,6 +622,8 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); //  Initialize responsive
+    
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     final themeProvider = Provider.of<AppThemeProvider>(context);
@@ -662,7 +664,10 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
               children: [
             if (!isFullScreen)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                padding: EdgeInsets.symmetric(
+                  horizontal: SizeConfig.widthPercent(2), //  Responsive horizontal padding (2% of screen width)
+                  vertical: SizeConfig.widthPercent(2), //  Responsive vertical padding
+                ),
                 child: Column(
                   children: [
                       if (_showAddressBar) ...[
@@ -959,7 +964,7 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
             if (isTyping && searchSuggestions.isNotEmpty)
               SearchSuggestions(
                 suggestions: searchSuggestions,
-                topPosition: 57,
+                topPosition: SizeConfig.buttonHeight + SizeConfig.widthPercent(2) * 2, // ✅ Responsive top position (button height + padding)
                 onSuggestionTap: _handleSuggestionTap,
                 searchQuery: _textController.text,
               ),

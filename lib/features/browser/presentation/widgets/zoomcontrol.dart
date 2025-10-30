@@ -3,6 +3,7 @@ import 'package:browser_web_project/core/theme/app_styles.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:provider/provider.dart';
 
 class ZoomControls extends StatelessWidget {
@@ -21,6 +22,8 @@ class ZoomControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); //  Initialize responsive
+    
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
@@ -32,10 +35,9 @@ class ZoomControls extends StatelessWidget {
       right: 1,
       bottom: 0,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        // padding: EdgeInsets.all(SizeConfig.padding), //  Responsive padding
         decoration: BoxDecoration(
           color: backgroundColor,
-          
         ),
         child: Row(
           children: [
@@ -43,6 +45,7 @@ class ZoomControls extends StatelessWidget {
               icon: Icon(
                 Icons.zoom_out,
                 color: iconColor,
+                size: SizeConfig.scaledIconSize(24), //  Responsive icon size
               ),
               onPressed: onZoomOut,
             ),
@@ -61,6 +64,7 @@ class ZoomControls extends StatelessWidget {
               icon: Icon(
                 Icons.zoom_in,
                 color: iconColor,
+                size: SizeConfig.scaledIconSize(24), //  Responsive icon size
               ),
               onPressed: onZoomIn,
             ),

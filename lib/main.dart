@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 // Core theme imports
 import 'core/core.dart';
@@ -20,6 +21,7 @@ import 'core/utils/debug_helper.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/providers/language_provider.dart';
 import 'core/l10n/app_localizations.dart';
+import 'core/responsive/responsive.dart';
 
 // App barrel import
 import 'features/bookmark/bookmark.dart';
@@ -121,6 +123,7 @@ void main() async {
   final getEngines = GetSearchEngines(engineSearchRepository);
   final getCurrent = GetCurrentEngine(engineSearchRepository);
   final saveEngine = SaveSearchEngine(engineSearchRepository);
+  
   runApp(
     MultiBlocProvider(
       providers: [
@@ -234,7 +237,6 @@ void main() async {
             value: languageProvider,
           ),
         ],
-
         child: const MyApp(),
       ),
     ),
@@ -248,45 +250,54 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer3<AutoThemeService, AppThemeProvider, LanguageProvider>(
       builder: (context, autoThemeService, appThemeProvider, languageProvider, child) {
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: "Web Browser",
-          theme: appThemeProvider.getThemeData(Brightness.light),
-          darkTheme: appThemeProvider.getThemeData(Brightness.dark),
-          themeMode: autoThemeService.currentThemeMode,
-          locale: languageProvider.currentLocale,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [
-            Locale('en'), // English
-            Locale('vi'), // Vietnamese
-          ],
-          routes: {
-            '/bookmarks': (context) => const BookmarksScreen(),
-            '/history': (context) => const HistoryScreen(),
-            '/tab': (context) => const TabContainer(),
-            '/downloads': (context) => const DownloadScreen(),
+        return ScreenUtilInit(
+          designSize: ResponsiveConstants.defaultDesignSize,
+          minTextAdapt: true,
+          splitScreenMode: true,
+          builder: (context, child) {
+            SizeConfig.init(context);
+            
+            return MaterialApp(
+              debugShowCheckedModeBanner: false,
+              title: "Web Browser",
+              theme: appThemeProvider.getThemeData(Brightness.light),
+              darkTheme: appThemeProvider.getThemeData(Brightness.dark),
+              themeMode: autoThemeService.currentThemeMode,
+              locale: languageProvider.currentLocale,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [
+                Locale('en'), // English
+                Locale('vi'), // Vietnamese
+              ],
+              routes: {
+                '/bookmarks': (context) => const BookmarksScreen(),
+                '/history': (context) => const HistoryScreen(),
+                '/tab': (context) => const TabContainer(),
+                '/downloads': (context) => const DownloadScreen(),
+              },
+              home: BlocBuilder<HomepageCubit, HomepageState>(
+                builder: (context, state) {
+                  return state.when(
+                    initial: () => const Scaffold(
+                      body: Center(child: CircularProgressIndicator()),
+                    ),
+                    loading: () => const Scaffold(
+                      body: Center(child: CircularProgressIndicator()),
+                    ),
+                    loaded: (url) => HomeScreen(url: url),
+                    error: (message) => Scaffold(
+                      body: Center(child: Text("Error: $message")),
+                    ),
+                  );
+                },
+              ),
+            );
           },
-          home: BlocBuilder<HomepageCubit, HomepageState>(
-            builder: (context, state) {
-              return state.when(
-                initial: () => const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
-                ),
-                loading: () => const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
-                ),
-                loaded: (url) => HomeScreen(url: url),
-                error: (message) => Scaffold(
-                  body: Center(child: Text("Error: $message")),
-                ),
-              );
-            },
-          ),
         );
       },
     );

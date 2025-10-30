@@ -2,6 +2,7 @@ import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -153,17 +154,30 @@ class ShareApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Initialize SizeConfig for responsive sizing
+    SizeConfig.init(context);
+    
+    // Responsive values
+    final bottomPadding = SizeConfig.heightPercent(3);
+    final borderRadius = SizeConfig.borderRadius;
+    final itemHeight = SizeConfig.buttonHeight;
+    final horizontalPadding = SizeConfig.widthPercent(4.3);
+    final iconSize = SizeConfig.scaledIconSize(20);
+    final imageSize = SizeConfig.scaledIconSize(24);
+    final fontSize = SizeConfig.fontSize('h3');
+    final dividerIndent = SizeConfig.widthPercent(14);
+    
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Padding(
-      padding: EdgeInsets.only(bottom: 25),
+      padding: EdgeInsets.only(bottom: bottomPadding),
       child: Container(
         decoration: BoxDecoration(
           color: BrowserColors.getCardColor(isDarkMode),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(
             color: BrowserColors.getBorderColor(isDarkMode),
             width: 1,
@@ -175,22 +189,28 @@ class ShareApp extends StatelessWidget {
             GestureDetector(
               onTap: () => _shareApp(context),
               child: SizedBox(
-                height: 50,
+                height: itemHeight,
                 child: Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 17),
+                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                       child: Icon(
                         Icons.ios_share_outlined,
-                        size: 20,
+                        size: iconSize,
                         color: iconColor,
                       ),
                     ),
-                    Text(
-                      context.l10n.shareThisApp,
-                      style: TextStyle(
-                        fontSize: 20, 
-                        color: iconColor,
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          context.l10n.shareThisApp,
+                          style: TextStyle(
+                            fontSize: fontSize, 
+                            color: iconColor,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -199,28 +219,34 @@ class ShareApp extends StatelessWidget {
             ),
             Divider(
               height: 1, 
-              indent: 56,
+              indent: dividerIndent,
               color: BrowserColors.getBorderColor(isDarkMode),
             ),
             GestureDetector(
               onTap: () => _rateApp(context),
               child: SizedBox(
-                height: 50,
+                height: itemHeight,
                 child: Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 17),
+                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                       child: Icon(
                         Icons.star_border_outlined,
-                        size: 20,
+                        size: iconSize,
                         color: iconColor,
                       ),
                     ),
-                    Text(
-                      context.l10n.rateThisApp,
-                      style: TextStyle(
-                        fontSize: 20, 
-                        color: iconColor,
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          context.l10n.rateThisApp,
+                          style: TextStyle(
+                            fontSize: fontSize, 
+                            color: iconColor,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -229,28 +255,34 @@ class ShareApp extends StatelessWidget {
             ),
             Divider(
               height: 1, 
-              indent: 56,
+              indent: dividerIndent,
               color: BrowserColors.getBorderColor(isDarkMode),
             ),
             GestureDetector(
               onTap: () => _sendFeedback(context),
               child: SizedBox(
-                height: 50,
+                height: itemHeight,
                 child: Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 17),
+                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                       child: Icon(
                         Icons.email_outlined,
-                        size: 20,
+                        size: iconSize,
                         color: iconColor,
                       ),
                     ),
-                    Text(
-                      context.l10n.sendFeedback,
-                      style: TextStyle(
-                        fontSize: 20, 
-                        color: iconColor,
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          context.l10n.sendFeedback,
+                          style: TextStyle(
+                            fontSize: fontSize, 
+                            color: iconColor,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -259,28 +291,34 @@ class ShareApp extends StatelessWidget {
             ),
             Divider(
               height: 1, 
-              indent: 56,
+              indent: dividerIndent,
               color: BrowserColors.getBorderColor(isDarkMode),
             ),
             GestureDetector(
               onTap: () => _openTwitter(context),
               child: SizedBox(
-                height: 50,
+                height: itemHeight,
                 child: Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 17),
+                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                       child: Image.asset(
                         "images/twitter.png",
-                        height: 24,
-                        width: 24,
+                        height: imageSize,
+                        width: imageSize,
                       ),
                     ),
-                    Text(
-                      context.l10n.findUsOnTwitter,
-                      style: TextStyle(
-                        fontSize: 20, 
-                        color: iconColor,
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          context.l10n.findUsOnTwitter,
+                          style: TextStyle(
+                            fontSize: fontSize, 
+                            color: iconColor,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -289,28 +327,34 @@ class ShareApp extends StatelessWidget {
             ),
             Divider(
               height: 1, 
-              indent: 56,
+              indent: dividerIndent,
               color: BrowserColors.getBorderColor(isDarkMode),
             ),
             GestureDetector(
               onTap: () => _openReddit(context),
               child: SizedBox(
-                height: 50,
+                height: itemHeight,
                 child: Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 17),
+                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                       child: Image.asset(
                         "images/reddit.png",
-                        height: 24,
-                        width: 24,
+                        height: imageSize,
+                        width: imageSize,
                       ),
                     ),
-                    Text(
-                      context.l10n.findUsOnReddit,
-                      style: TextStyle(
-                        fontSize: 20, 
-                        color: iconColor,
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          context.l10n.findUsOnReddit,
+                          style: TextStyle(
+                            fontSize: fontSize, 
+                            color: iconColor,
+                          ),
+                        ),
                       ),
                     ),
                   ],

@@ -4,6 +4,7 @@ import 'package:browser_web_project/features/container_tab/container_tab.dart';
 import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
@@ -26,6 +27,18 @@ class _TabContainerState extends State<TabContainer> {
 
   @override
   Widget build(BuildContext context) {
+    // Initialize SizeConfig for responsive sizing
+    SizeConfig.init(context);
+    
+    // Responsive values
+    final gridPadding = SizeConfig.padding;
+    final gridSpacing = SizeConfig.widthPercent(2);
+    final closeButtonSize = SizeConfig.scaledIconSize(40);
+    final closeIconSize = SizeConfig.scaledIconSize(40);
+    final borderRadiusValue = SizeConfig.borderRadius;
+    final bottomPadding = SizeConfig.heightPercent(1.2);
+    final buttonFontSize = SizeConfig.fontSize('body');
+    final titleFontSize = SizeConfig.fontSize('caption');
 
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final themeColor = themeProvider.selectedColor;
@@ -56,9 +69,9 @@ class _TabContainerState extends State<TabContainer> {
 
                       return GridView.count(
                         crossAxisCount: selectedGrid,
-                        padding: EdgeInsets.all(AppConstants.spacing12),
-                        mainAxisSpacing: AppConstants.tabMainAxisSpacing,
-                        crossAxisSpacing: AppConstants.tabCrossAxisSpacing,
+                        padding: EdgeInsets.all(gridPadding),
+                        mainAxisSpacing: gridSpacing,
+                        crossAxisSpacing: gridSpacing,
                         childAspectRatio: 7 / 12,
                         children: List.generate(maxCells, (index) {
                           final expectedId = index + 1;
@@ -151,7 +164,7 @@ class _TabContainerState extends State<TabContainer> {
                                                         : AppColors.white,
                                                 borderRadius:
                                                     BorderRadius.circular(
-                                                      AppConstants.radius16,
+                                                      borderRadiusValue,
                                                     ),
                                               ),
                                               child: Stack(
@@ -159,7 +172,7 @@ class _TabContainerState extends State<TabContainer> {
                                                   ClipRRect(
                                                     borderRadius:
                                                         BorderRadius.circular(
-                                                          AppConstants.radius16,
+                                                          borderRadiusValue,
                                                         ),
                                                     child: Image.memory(
                                                       tab.thumbnail,
@@ -174,7 +187,7 @@ class _TabContainerState extends State<TabContainer> {
                                                     right: 0,
                                                     child: Container(
                                                       padding: EdgeInsets.all(
-                                                        AppConstants.spacing10,
+                                                        SizeConfig.widthPercent(2.5),
                                                       ),
                                                       decoration: BoxDecoration(
                                                         color: AppColors.black
@@ -182,13 +195,11 @@ class _TabContainerState extends State<TabContainer> {
                                                         borderRadius: BorderRadius.only(
                                                           bottomLeft:
                                                               Radius.circular(
-                                                                AppConstants
-                                                                    .radius16,
+                                                                borderRadiusValue,
                                                               ),
                                                           bottomRight:
                                                               Radius.circular(
-                                                                AppConstants
-                                                                    .radius16,
+                                                                borderRadiusValue,
                                                               ),
                                                         ),
                                                       ),
@@ -203,8 +214,7 @@ class _TabContainerState extends State<TabContainer> {
                                                                       .white,
                                                             ).copyWith(
                                                               fontSize:
-                                                                  AppStyles
-                                                                      .fontSize12,
+                                                                  titleFontSize,
                                                             ),
                                                         overflow:
                                                             TextOverflow
@@ -244,8 +254,8 @@ class _TabContainerState extends State<TabContainer> {
 
                               // nút đóng (dấu trừ) ở góc trên phải
                               Positioned(
-                                top: 6,
-                                right: 6,
+                                top: SizeConfig.heightPercent(0.7),
+                                right: SizeConfig.widthPercent(1.5),
                                 child: GestureDetector(
                                   onTap: () async {
                                     await context.read<TabCubit>().closeTab(
@@ -256,8 +266,8 @@ class _TabContainerState extends State<TabContainer> {
                                     );
                                   },
                                   child: Container(
-                                    width: 40,
-                                    height: 40,
+                                    width: closeButtonSize,
+                                    height: closeButtonSize,
                                     decoration: BoxDecoration(
                                       color:
                                           isDarkMode
@@ -265,10 +275,10 @@ class _TabContainerState extends State<TabContainer> {
                                               : Colors.red,
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.remove,
                                       color: Colors.white,
-                                      size: 40,
+                                      size: closeIconSize,
                                     ),
                                   ),
                                 ),
@@ -287,45 +297,69 @@ class _TabContainerState extends State<TabContainer> {
 
             // Thanh điều khiển dưới
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+              padding: EdgeInsets.symmetric(
+                vertical: bottomPadding,
+                horizontal: SizeConfig.widthPercent(3),
+              ),
               color: backgroundColor,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Cancel
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(
-                      context.l10n.cancel,
-                      style: TextStyle(
-                        color: iconColor,
-                        fontSize: 16,
+                  // Cancel - Fixed width
+                  SizedBox(
+                    width: SizeConfig.widthPercent(18),
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.symmetric(horizontal: SizeConfig.widthPercent(1)),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          context.l10n.cancel,
+                          style: TextStyle(
+                            color: iconColor,
+                            fontSize: buttonFontSize,
+                          ),
+                        ),
                       ),
                     ),
                   ),
 
-                  // Các nút 2x2, 3x3, 4x4
-                  Row(
-                    children: [
-                      buildGridButton("2 × 2", 2),
-                      const SizedBox(width: 8),
-                      buildGridButton("3 × 3", 3),
-                      const SizedBox(width: 8),
-                      buildGridButton("4 × 4", 4),
-                    ],
+                  // Các nút 2x2, 3x3, 4x4 - Giữa màn hình
+                  Expanded(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        buildGridButton("2 × 2", 2),
+                        SizedBox(width: SizeConfig.widthPercent(1.5)),
+                        buildGridButton("3 × 3", 3),
+                        SizedBox(width: SizeConfig.widthPercent(1.5)),
+                        buildGridButton("4 × 4", 4),
+                      ],
+                    ),
                   ),
 
-                  // Close All
-                  TextButton(
-                    onPressed: () async {
-                      await context.read<TabCubit>().closeAllTabs();
-                      await context.read<TabCubit>().initTabs(selectedGrid);
-                    },
-                    child: Text(
-                      context.l10n.closeAllTabs,
-                      style: TextStyle(
-                        color: iconColor,
-                        fontSize: 16,
+                  // Close All - Fixed width
+                  SizedBox(
+                    width: SizeConfig.widthPercent(18),
+                    child: TextButton(
+                      onPressed: () async {
+                        await context.read<TabCubit>().closeAllTabs();
+                        await context.read<TabCubit>().initTabs(selectedGrid);
+                      },
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.symmetric(horizontal: SizeConfig.widthPercent(1)),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          context.l10n.closeAllTabs,
+                          style: TextStyle(
+                            color: iconColor,
+                            fontSize: buttonFontSize,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -342,13 +376,22 @@ class _TabContainerState extends State<TabContainer> {
   Widget buildGridButton(String label, int grid) {
     final bool isSelected = selectedGrid == grid;
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    
+    final buttonPaddingH = SizeConfig.widthPercent(2.5);
+    final buttonPaddingV = SizeConfig.heightPercent(0.8);
+    final buttonRadius = SizeConfig.borderRadius * 0.6;
+    final gridButtonFontSize = SizeConfig.fontSize('body');
+    
     return GestureDetector(
       onTap: () async {
         setState(() => selectedGrid = grid);
         await context.read<TabCubit>().initTabs(grid);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: EdgeInsets.symmetric(
+          horizontal: buttonPaddingH,
+          vertical: buttonPaddingV,
+        ),
         decoration: BoxDecoration(
           color:
               isSelected
@@ -356,17 +399,28 @@ class _TabContainerState extends State<TabContainer> {
                   : (isDarkMode
                       ? BrowserColors.darkSurface
                       : const Color.fromARGB(255, 225, 225, 227)),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(buttonRadius),
+          border: isSelected
+              ? Border.all(
+                  color: isDarkMode
+                      ? BrowserColors.getPrimaryTextColor(isDarkMode)
+                      : Colors.black.withOpacity(0.2),
+                  width: 1.5,
+                )
+              : null,
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color:
-                isDarkMode
-                    ? BrowserColors.getPrimaryTextColor(isDarkMode)
-                    : Colors.black,
-            fontSize: 14,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+              color:
+                  isDarkMode
+                      ? BrowserColors.getPrimaryTextColor(isDarkMode)
+                      : Colors.black,
+              fontSize: gridButtonFontSize,
+            ),
           ),
         ),
       ),
@@ -375,16 +429,19 @@ class _TabContainerState extends State<TabContainer> {
 
   Widget buildEmptyCell() {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final emptyBorderRadius = SizeConfig.borderRadius;
+    final emptyBorderWidth = SizeConfig.widthPercent(0.5);
+    
     return Container(
       decoration: BoxDecoration(
         color:
             isDarkMode
                 ? BrowserColors.darkCard
                 : Colors.white, // ô trống màu trắng
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(emptyBorderRadius),
         border: Border.all(
           color: isDarkMode ? BrowserColors.darkBorder : Colors.white,
-          width: 2,
+          width: emptyBorderWidth,
         ),
       ),
     );

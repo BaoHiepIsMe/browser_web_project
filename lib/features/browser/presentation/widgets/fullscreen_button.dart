@@ -3,6 +3,7 @@ import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:provider/provider.dart';
 
 class FullscreenButton extends StatefulWidget {
@@ -64,6 +65,8 @@ class _FullscreenButtonState extends State<FullscreenButton> {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); // ✅ Initialize responsive
+    
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
@@ -78,23 +81,25 @@ class _FullscreenButtonState extends State<FullscreenButton> {
     double? top, bottom, left, right;
     
     if (placeAtTop) {
-      top = 10; // Below toolbar
+      top = SizeConfig.padding; // ✅ Responsive top position
       bottom = null;
     } else {
-      bottom = 100; // Default position
+      bottom = SizeConfig.heightPercent(12); // ✅ Responsive bottom position (12% from bottom)
       top = null;
     }
     
     if (placeOnLeft) {
-      left = 10;
+      left = SizeConfig.padding;
       right = null;
     } else {
-      right = 10; // Default position
+      right = SizeConfig.padding; // ✅ Responsive right position
       left = null;
     }
 
     // Button size based on settings
-    double iconSize = smallerButton ? 20 : 24;
+    double iconSize = smallerButton 
+      ? SizeConfig.scaledIconSize(20) 
+      : SizeConfig.scaledIconSize(24); // ✅ Responsive icon size
 
     return Positioned(
       top: top,

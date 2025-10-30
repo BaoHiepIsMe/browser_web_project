@@ -4,6 +4,7 @@ import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/features/homepage/homepage.dart';
 import 'package:browser_web_project/features/browser/browser.dart';
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

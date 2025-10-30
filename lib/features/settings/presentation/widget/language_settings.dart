@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/theme/browser_colors.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/l10n/localization_extension.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../screens/language_selection_screen.dart';
 
 class LanguageSettings extends StatelessWidget {
@@ -10,12 +11,25 @@ class LanguageSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Initialize SizeConfig for responsive sizing
+    SizeConfig.init(context);
+    
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    
+    // Responsive values cho iPhone 13 và mọi devices
+    final bottomPadding = SizeConfig.heightPercent(3);
+    final horizontalPadding = SizeConfig.padding;
+    final buttonHeight = SizeConfig.buttonHeight;
+    final borderRadius = SizeConfig.borderRadius;
+    final iconSize = SizeConfig.scaledIconSize(23);
+    final titleFontSize = SizeConfig.fontSize('h3');
+    final badgeFontSize = SizeConfig.fontSize('caption');
+    final descriptionFontSize = SizeConfig.fontSize('caption');
     
     return Consumer<LanguageProvider>(
       builder: (context, languageProvider, child) {
         return Padding(
-          padding: const EdgeInsets.only(bottom: 25),
+          padding: EdgeInsets.only(bottom: bottomPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -29,62 +43,50 @@ class LanguageSettings extends StatelessWidget {
                   );
                 },
                 child: Container(
-                  height: 50,
+                  height: buttonHeight,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: BrowserColors.getCardColor(isDarkMode),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(borderRadius),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Icon(
-                              Icons.language,
-                              size: 23,
-                              color: BrowserColors.getAccentColor(isDarkMode),
-                            ),
-                          ),
-                          Text(
-                            context.l10n.languageSettings,
-                            style: TextStyle(
-                              fontSize: 20,
-                              
-                              color: BrowserColors.getPrimaryTextColor(isDarkMode),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 10),
+                      Expanded(
                         child: Row(
                           children: [
-                            // Show current language name
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.3),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Text(
-                                languageProvider.currentLanguageName,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: BrowserColors.getAccentColor(isDarkMode),
-                                ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                              child: Icon(
+                                Icons.language,
+                                size: iconSize,
+                                color: BrowserColors.getAccentColor(isDarkMode),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                context.l10n.languageSettings,
+                                style: TextStyle(
+                                  fontSize: titleFontSize,
+                                  color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(right: horizontalPadding),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Show current language name
+                            
+                            SizedBox(width: SizeConfig.widthPercent(2)),
                             Icon(
                               Icons.chevron_right,
+                              size: iconSize,
                               color: BrowserColors.getSecondaryTextColor(isDarkMode),
                             ),
                           ],
@@ -97,10 +99,14 @@ class LanguageSettings extends StatelessWidget {
               
               // Description
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                  vertical: SizeConfig.heightPercent(1),
+                ),
                 child: Text(
                   context.l10n.languageDescription,
                   style: TextStyle(
+                    fontSize: descriptionFontSize,
                     color: BrowserColors.getSecondaryTextColor(isDarkMode),
                   ),
                 ),

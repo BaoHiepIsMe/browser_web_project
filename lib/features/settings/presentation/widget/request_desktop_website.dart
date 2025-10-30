@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/theme/browser_colors.dart';
 import '../../../../core/services/desktop_website_service.dart';
+import '../../../../core/responsive/responsive.dart';
 
 class RequestDesktopWebsite extends StatefulWidget {
   const RequestDesktopWebsite({super.key});
@@ -37,38 +38,40 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); // ✅ Initialize responsive
+    
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     final iconColor = themeProvider.getIconColor(isDarkMode);
     
     return Padding(
-      padding: EdgeInsets.fromLTRB(0, 0, 0, 25),
+      padding: EdgeInsets.fromLTRB(0, 0, 0, SizeConfig.padding * 1.56), // ✅ Responsive padding (25dp equivalent)
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             decoration: BoxDecoration(
               color: BrowserColors.getCardColor(isDarkMode),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.83), // ✅ Responsive border radius (10dp equivalent)
             ),
             child: Column(
               children: [
                 Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 0.625), // ✅ Responsive padding (10dp equivalent)
                       child: Icon(
                         Icons.desktop_mac_outlined,
                         color: iconColor,
-                        size: 20,
+                        size: SizeConfig.scaledIconSize(20), // ✅ Responsive icon size
                       ),
                     ),
                     Expanded(
                       child: Text(
                         context.l10n.requestDesktopWebsite,
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: SizeConfig.fontSize('h2'), // ✅ Responsive font size
                           color: BrowserColors.getPrimaryTextColor(isDarkMode),
                         ),
                       ),
@@ -88,10 +91,13 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10),
+            padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 0.625), // ✅ Responsive padding
             child: Text(
               context.l10n.requestDesktopDescription,
-              style: TextStyle(color: BrowserColors.getSecondaryTextColor(isDarkMode)),
+              style: TextStyle(
+                color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
+              ),
             ),
           ),
         ],
