@@ -3,8 +3,9 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 import 'package:provider/provider.dart';
 import 'package:browser_web_project/core/providers/language_provider.dart';
+import 'package:browser_web_project/features/browser/services/popup_settings_service.dart';
 
-class BrowserWebView extends StatelessWidget {
+class BrowserWebView extends StatefulWidget {
   final String? savedUrlToLoad;
   final String initialUrl;
   final DeviceType deviceType;
@@ -32,6 +33,28 @@ class BrowserWebView extends StatelessWidget {
   });
 
   @override
+  State<BrowserWebView> createState() => _BrowserWebViewState();
+}
+
+class _BrowserWebViewState extends State<BrowserWebView> {
+  bool _allowPopups = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPopupSettings();
+  }
+
+  Future<void> _loadPopupSettings() async {
+    final allowPopups = await PopupSettingsService.instance.getAllowPopups();
+    if (mounted) {
+      setState(() {
+        _allowPopups = allowPopups;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Get current language from provider
     final languageProvider = Provider.of<LanguageProvider>(context);
@@ -50,13 +73,13 @@ class BrowserWebView extends StatelessWidget {
         disableContextMenu: true,
         useShouldOverrideUrlLoading: true,
         useOnDownloadStart: true,
-        javaScriptCanOpenWindowsAutomatically: true,
-        supportMultipleWindows: true,
+        javaScriptCanOpenWindowsAutomatically: _allowPopups,
+        supportMultipleWindows: _allowPopups,
         // Set preferred language based on app settings
         preferredContentMode: UserPreferredContentMode.MOBILE,
       ),
       onWebViewCreated: (controller) async {
-        await onWebViewCreated(controller);
+        await widget.onWebViewCreated(controller);
 
         // Get Accept-Language header based on current language
         String acceptLanguage;
@@ -73,7 +96,7 @@ class BrowserWebView extends StatelessWidget {
         await controller.setSettings(
           settings: InAppWebViewSettings(
             userAgent:
-                deviceType == DeviceType.mobile
+                widget.deviceType == DeviceType.mobile
                     ? "Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Mobile/15E148 Safari/604.1"
                     : "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
           ),
@@ -92,22 +115,22 @@ class BrowserWebView extends StatelessWidget {
         """);
 
         // Load saved URL or initial URL with language header
-        if (savedUrlToLoad != null) {
+        if (widget.savedUrlToLoad != null) {
           await controller.loadUrl(
             urlRequest: URLRequest(
-              url: WebUri('${savedUrlToLoad!}?lang=$currentLanguageCode'),
+              url: WebUri('${widget.savedUrlToLoad!}?lang=$currentLanguageCode'),
               headers: {'Accept-Language': acceptLanguage},
             ),
           );
-          debugPrint("🌐 Loading URL: $savedUrlToLoad with language: $currentLanguageCode");
+          debugPrint("🌐 Loading URL: ${widget.savedUrlToLoad} with language: $currentLanguageCode");
         } else {
           await controller.loadUrl(
             urlRequest: URLRequest(
-              url: WebUri(initialUrl),
+              url: WebUri(widget.initialUrl),
               headers: {'Accept-Language': acceptLanguage},
             ),
           );
-          debugPrint("🌐 Loading initial URL: $initialUrl with language: $currentLanguageCode");
+          debugPrint("🌐 Loading initial URL: ${widget.initialUrl} with language: $currentLanguageCode");
         }
         // final urlToLoad =
         //     savedUrlToLoad?.isNotEmpty == true ? savedUrlToLoad! : initialUrl;
@@ -116,18 +139,18 @@ class BrowserWebView extends StatelessWidget {
         //   urlRequest: URLRequest(url: WebUri(urlToLoad)),
         // );
       },
-      onLoadStop: onLoadStop,
-      onProgressChanged: onProgressChanged,
-      onCreateWindow: onCreateWindow,
-      onDownloadStartRequest: onDownloadStart,
+      onLoadStop: widget.onLoadStop,
+      onProgressChanged: widget.onProgressChanged,
+      onCreateWindow: widget.onCreateWindow,
+      onDownloadStartRequest: widget.onDownloadStart,
       contextMenu: ContextMenu(
         settings: ContextMenuSettings(hideDefaultSystemContextMenuItems: true),
-        onCreateContextMenu: onCreateContextMenu,
+        onCreateContextMenu: widget.onCreateContextMenu,
       ),
         ),
 
         // Add fullscreen button if provided
-        if (fullscreenButton != null) fullscreenButton!,
+        if (widget.fullscreenButton != null) widget.fullscreenButton!,
       ],
     );
   }

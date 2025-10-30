@@ -72,6 +72,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
   // Portrait mode settings
   bool _showAddressBar = true;
   bool _showZoomBar = true;
+  bool _swapBarPositions = false;
   
   // Language settings
   String? _currentLanguageCode;
@@ -114,6 +115,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
           setState(() {
             _showAddressBar = settings['showAddressBar'] ?? true;
             _showZoomBar = settings['showZoomBar'] ?? true;
+            _swapBarPositions = settings['swapBarPositions'] ?? false;
           });
         }
       },
@@ -267,6 +269,7 @@ Future<void> _handleTabSavingOnExit() async {
         setState(() {
           _showAddressBar = settings['showAddressBar'] ?? true;
           _showZoomBar = settings['showZoomBar'] ?? true;
+          _swapBarPositions = settings['swapBarPositions'] ?? false;
         });
       }
     } catch (e) {
@@ -670,7 +673,8 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
                 ),
                 child: Column(
                   children: [
-                      if (_showAddressBar) ...[
+                    // Search bar always first
+                    if (_showAddressBar) ...[
                       Container(
                         key: _searchBarKey,
                         child: BrowserSearchBar(
@@ -732,103 +736,115 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
                         },
                         ),
                       ),
-                      ],
+                    ],
                     
-                    // Browser Toolbar
-                    BrowserToolbar(
-                      webViewController: webViewController,
-                      onHome: () async {
-                        final homepageCubit = context.read<HomepageCubit>();
-                        await homepageCubit.loadHomepage();
-                        final state = homepageCubit.state;
-                        state.maybeWhen(
-                          loaded: (url) {
-                            webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(url)));
-                            setState(() {
-                              _textController.text = url;
-                            });
-                          },
-                          orElse: () {},
-                        );
-                      },
-                      onBookmarks: () async {
-                        final title = await webViewController?.getTitle();
-                        final url = (await webViewController?.getUrl())?.toString();
-                        if (title != null && url != null) {
-                          Navigator.pushNamed(
-                            context,
-                            '/bookmarks',
-                            arguments: {'title': title, 'url': url},
+                    // Swap position between Toolbar and ZoomBar based on setting
+                    if (_swapBarPositions) ...[
+                      // When swapped: ZoomBar on top (Toolbar will be at bottom)
+                      if (_showZoomBar)
+                        ZoomControls(
+                          zoomLevel: zoomLevel,
+                          onZoomChanged: _handleZoomChanged,
+                          onZoomOut: _handleZoomOut,
+                          onZoomIn: _handleZoomIn,
+                        ),
+                    ] else ...[
+                      // Default: Toolbar on top (ZoomBar will be at bottom)
+                      BrowserToolbar(
+                        webViewController: webViewController,
+                        onHome: () async {
+                          final homepageCubit = context.read<HomepageCubit>();
+                          await homepageCubit.loadHomepage();
+                          final state = homepageCubit.state;
+                          state.maybeWhen(
+                            loaded: (url) {
+                              webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(url)));
+                              setState(() {
+                                _textController.text = url;
+                              });
+                            },
+                            orElse: () {},
                           );
-                        }
-                      },
-                      onReload: () => webViewController?.reload(),
-                      onBack: () async {
-                        if (await webViewController?.canGoBack() ?? false) {
-                          webViewController?.goBack();
-                        }
-                      },
-                      onForward: () async {
-                        if (await webViewController?.canGoForward() ?? false) {
-                          webViewController?.goForward();
-                        }
-                      },
-                      onMore: () async {
-                        final title = await webViewController?.getTitle();
-                        final url = (await webViewController?.getUrl())?.toString();
-                        showOptions(
-                          context, 
-                          title, 
-                          url,
-                          currentDeviceType,
-                          _switchDeviceView,
-                          webViewController,
-                          onUrlSelected: (selectedUrl) {
-                            navigateToUrl(selectedUrl);
-                          },
-                          onFullscreenToggle: () async {
-                            setState(() => isFullScreen = !isFullScreen);
-                            await AppStateService.saveFullScreenState(isFullScreen);
-                          },
-                        );
-                      },
-                      onSettings: () => showOptionSetting(context),
-                      onTabs: () async {
-                        final title = await webViewController?.getTitle();
-                        final url = (await webViewController?.getUrl())?.toString();
-                        final screenshot = await webViewController?.takeScreenshot() as Uint8List;
-                        if (!mounted) return;
-                        final int id = tabId ?? 1;
-
-                        context.read<TabCubit>().addOrUpdateTab(
-                          id,
-                          thumbnail: screenshot,
-                          url: url ?? "",
-                          title: title ?? "",
-                        );
-
-                        Navigator.pushNamed(context, '/tab');
-                      },
-                      onDownloads: () {
-                        Navigator.pushNamed(context, '/downloads');
-                      },
-                      onHistory: () {
-                        Navigator.pushNamed(context, '/history');
-                      },
-                      onDesktopView: () {
-                        _switchDeviceView(currentDeviceType == DeviceType.mobile ? DeviceType.desktop : DeviceType.mobile);
-                      },
-                      onShare: () async {
-                        final url = (await webViewController?.getUrl())?.toString();
-                        final title = await webViewController?.getTitle();
-                        if (url != null) {
-                          await Share.share(
+                        },
+                        onBookmarks: () async {
+                          final title = await webViewController?.getTitle();
+                          final url = (await webViewController?.getUrl())?.toString();
+                          if (title != null && url != null) {
+                            Navigator.pushNamed(
+                              context,
+                              '/bookmarks',
+                              arguments: {'title': title, 'url': url},
+                            );
+                          }
+                        },
+                        onReload: () => webViewController?.reload(),
+                        onBack: () async {
+                          if (await webViewController?.canGoBack() ?? false) {
+                            webViewController?.goBack();
+                          }
+                        },
+                        onForward: () async {
+                          if (await webViewController?.canGoForward() ?? false) {
+                            webViewController?.goForward();
+                          }
+                        },
+                        onMore: () async {
+                          final title = await webViewController?.getTitle();
+                          final url = (await webViewController?.getUrl())?.toString();
+                          showOptions(
+                            context, 
+                            title, 
                             url,
-                            subject: title ?? 'Shared from Browser',
+                            currentDeviceType,
+                            _switchDeviceView,
+                            webViewController,
+                            onUrlSelected: (selectedUrl) {
+                              navigateToUrl(selectedUrl);
+                            },
+                            onFullscreenToggle: () async {
+                              setState(() => isFullScreen = !isFullScreen);
+                              await AppStateService.saveFullScreenState(isFullScreen);
+                            },
                           );
-                        }
-                      },
-                    ),
+                        },
+                        onSettings: () => showOptionSetting(context),
+                        onTabs: () async {
+                          final title = await webViewController?.getTitle();
+                          final url = (await webViewController?.getUrl())?.toString();
+                          final screenshot = await webViewController?.takeScreenshot() as Uint8List;
+                          if (!mounted) return;
+                          final int id = tabId ?? 1;
+
+                          context.read<TabCubit>().addOrUpdateTab(
+                            id,
+                            thumbnail: screenshot,
+                            url: url ?? "",
+                            title: title ?? "",
+                          );
+
+                          Navigator.pushNamed(context, '/tab');
+                        },
+                        onDownloads: () {
+                          Navigator.pushNamed(context, '/downloads');
+                        },
+                        onHistory: () {
+                          Navigator.pushNamed(context, '/history');
+                        },
+                        onDesktopView: () {
+                          _switchDeviceView(currentDeviceType == DeviceType.mobile ? DeviceType.desktop : DeviceType.mobile);
+                        },
+                        onShare: () async {
+                          final url = (await webViewController?.getUrl())?.toString();
+                          final title = await webViewController?.getTitle();
+                          if (url != null) {
+                            await Share.share(
+                              url,
+                              subject: title ?? 'Shared from Browser',
+                            );
+                          }
+                        },
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -918,15 +934,6 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
                       valueColor: AlwaysStoppedAnimation<Color>(iconColor),
                     ),
 
-                  // Zoom controls
-                  if (!isFullScreen && _showZoomBar)
-                    ZoomControls(
-                      zoomLevel: zoomLevel,
-                      onZoomChanged: _handleZoomChanged,
-                      onZoomOut: _handleZoomOut,
-                      onZoomIn: _handleZoomIn,
-                    ),
-
                   // Fullscreen toggle
                   FullscreenButton(
                     isFullScreen: isFullScreen,
@@ -967,6 +974,135 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
                 topPosition: SizeConfig.buttonHeight + SizeConfig.widthPercent(2) * 2, // ✅ Responsive top position (button height + padding)
                 onSuggestionTap: _handleSuggestionTap,
                 searchQuery: _textController.text,
+              ),
+            
+            // ZoomBar or Toolbar at bottom based on swap setting
+            if (!isFullScreen)
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: _swapBarPositions
+                    ? // When swapped: Toolbar at bottom with background
+                      Container(
+                        decoration: BoxDecoration(
+                          color: BrowserColors.getScaffoldBackground(isDarkMode),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, -2),
+                            ),
+                          ],
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: SizeConfig.widthPercent(2),
+                          vertical: SizeConfig.widthPercent(2),
+                        ),
+                        child: BrowserToolbar(
+                          webViewController: webViewController,
+                          onHome: () async {
+                            final homepageCubit = context.read<HomepageCubit>();
+                            await homepageCubit.loadHomepage();
+                            final state = homepageCubit.state;
+                            state.maybeWhen(
+                              loaded: (url) {
+                                webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(url)));
+                                setState(() {
+                                  _textController.text = url;
+                                });
+                              },
+                              orElse: () {},
+                            );
+                          },
+                          onBookmarks: () async {
+                            final title = await webViewController?.getTitle();
+                            final url = (await webViewController?.getUrl())?.toString();
+                            if (title != null && url != null) {
+                              Navigator.pushNamed(
+                                context,
+                                '/bookmarks',
+                                arguments: {'title': title, 'url': url},
+                              );
+                            }
+                          },
+                          onReload: () => webViewController?.reload(),
+                          onBack: () async {
+                            if (await webViewController?.canGoBack() ?? false) {
+                              webViewController?.goBack();
+                            }
+                          },
+                          onForward: () async {
+                            if (await webViewController?.canGoForward() ?? false) {
+                              webViewController?.goForward();
+                            }
+                          },
+                          onMore: () async {
+                            final title = await webViewController?.getTitle();
+                            final url = (await webViewController?.getUrl())?.toString();
+                            showOptions(
+                              context, 
+                              title, 
+                              url,
+                              currentDeviceType,
+                              _switchDeviceView,
+                              webViewController,
+                              onUrlSelected: (selectedUrl) {
+                                navigateToUrl(selectedUrl);
+                              },
+                              onFullscreenToggle: () async {
+                                setState(() => isFullScreen = !isFullScreen);
+                                await AppStateService.saveFullScreenState(isFullScreen);
+                              },
+                            );
+                          },
+                          onSettings: () => showOptionSetting(context),
+                          onTabs: () async {
+                            final title = await webViewController?.getTitle();
+                            final url = (await webViewController?.getUrl())?.toString();
+                            final screenshot = await webViewController?.takeScreenshot() as Uint8List;
+                            if (!mounted) return;
+                            final int id = tabId ?? 1;
+
+                            context.read<TabCubit>().addOrUpdateTab(
+                              id,
+                              thumbnail: screenshot,
+                              url: url ?? "",
+                              title: title ?? "",
+                            );
+
+                            Navigator.pushNamed(context, '/tab');
+                          },
+                          onDownloads: () {
+                            Navigator.pushNamed(context, '/downloads');
+                          },
+                          onHistory: () {
+                            Navigator.pushNamed(context, '/history');
+                          },
+                          onDesktopView: () {
+                            _switchDeviceView(currentDeviceType == DeviceType.mobile ? DeviceType.desktop : DeviceType.mobile);
+                          },
+                          onShare: () async {
+                            final url = (await webViewController?.getUrl())?.toString();
+                            final title = await webViewController?.getTitle();
+                            if (url != null) {
+                              await Share.share(
+                                url,
+                                subject: title ?? 'Shared from Browser',
+                              );
+                            }
+                          },
+                        ),
+                      )
+                    : // Default: ZoomBar at bottom (if enabled)
+                      _showZoomBar
+                        ? ZoomControls(
+                            zoomLevel: zoomLevel,
+                            onZoomChanged: _handleZoomChanged,
+                            onZoomOut: _handleZoomOut,
+                            onZoomIn: _handleZoomIn,
+                          )
+                        : const SizedBox.shrink(),
               ),
           ],
         ),

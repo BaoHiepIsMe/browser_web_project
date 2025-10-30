@@ -129,8 +129,8 @@ class _SettingsModalState extends State<_SettingsModal> {
                                   SearchEnginer(),
                                   //Request Desktop Website
                                   RequestDesktopWebsite(),
-                                  // //Allow Pop-ups
-                                  // AllowPopUps(),
+                                  //Allow Pop-ups
+                                  AllowPopUps(),
                                   //Customize bars and button
                                   CustomBarButton(),
                                   
