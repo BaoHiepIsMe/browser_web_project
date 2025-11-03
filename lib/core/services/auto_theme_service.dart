@@ -33,7 +33,7 @@ class AutoThemeService extends ChangeNotifier {
     }
     
     _logCurrentState();
-    debugPrint('🌅 AutoThemeService initialized - Auto: $_isAutoThemeEnabled, Theme: $_currentThemeMode');
+    // debugPrint('🌅 AutoThemeService initialized - Auto: $_isAutoThemeEnabled, Theme: $_currentThemeMode');
   }
 
   /// In log thông tin chi tiết về trạng thái hiện tại
@@ -41,11 +41,11 @@ class AutoThemeService extends ChangeNotifier {
     final DateTime now = DateTime.now();
     final String timeString = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
     
-    debugPrint('🎨 =========================');
-    debugPrint('🎨 THEME STATUS at $timeString');
-    debugPrint('🎨 =========================');
-    debugPrint('🎨 Auto Theme: ${_isAutoThemeEnabled ? "ENABLED" : "DISABLED"}');
-    debugPrint('🎨 Current Mode: ${_currentThemeMode.name.toUpperCase()}');
+    // debugPrint('🎨 =========================');
+    // debugPrint('🎨 THEME STATUS at $timeString');
+    // debugPrint('🎨 =========================');
+    // debugPrint('🎨 Auto Theme: ${_isAutoThemeEnabled ? "ENABLED" : "DISABLED"}');
+    // debugPrint('🎨 Current Mode: ${_currentThemeMode.name.toUpperCase()}');
     
     if (_isAutoThemeEnabled && _todaySunTimes != null) {
       final sunrise = _todaySunTimes!['sunrise']!;
@@ -53,13 +53,13 @@ class AutoThemeService extends ChangeNotifier {
       final isNight = SunCalculatorService.isNightTime(_todaySunTimes!, currentTime: now);
       final timeUntilSwitch = getTimeUntilNextThemeSwitch();
       
-      debugPrint('🌅 Sunrise: ${sunrise.hour.toString().padLeft(2, '0')}:${sunrise.minute.toString().padLeft(2, '0')}');
-      debugPrint('🌇 Sunset: ${sunset.hour.toString().padLeft(2, '0')}:${sunset.minute.toString().padLeft(2, '0')}');
-      debugPrint('🌙 Is Night: ${isNight ? "YES" : "NO"}');
-      debugPrint('⏰ Next Switch: ${timeUntilSwitch != null ? "${timeUntilSwitch.inHours}h ${timeUntilSwitch.inMinutes % 60}m" : "Unknown"}');
+      // debugPrint('🌅 Sunrise: ${sunrise.hour.toString().padLeft(2, '0')}:${sunrise.minute.toString().padLeft(2, '0')}');
+      // debugPrint('🌇 Sunset: ${sunset.hour.toString().padLeft(2, '0')}:${sunset.minute.toString().padLeft(2, '0')}');
+      // debugPrint('🌙 Is Night: ${isNight ? "YES" : "NO"}');
+      // debugPrint('⏰ Next Switch: ${timeUntilSwitch != null ? "${timeUntilSwitch.inHours}h ${timeUntilSwitch.inMinutes % 60}m" : "Unknown"}');
     }
     
-    debugPrint('🎨 =========================');
+    // debugPrint('🎨 =========================');
   }
 
   /// Load settings từ SharedPreferences
@@ -93,7 +93,7 @@ class AutoThemeService extends ChangeNotifier {
       final sunrise = _todaySunTimes!['sunrise']!;
       final sunset = _todaySunTimes!['sunset']!;
       
-      debugPrint('🌅 Sun times updated - Sunrise: ${sunrise.hour}:${sunrise.minute.toString().padLeft(2, '0')}, Sunset: ${sunset.hour}:${sunset.minute.toString().padLeft(2, '0')}');
+      // debugPrint('🌅 Sun times updated - Sunrise: ${sunrise.hour}:${sunrise.minute.toString().padLeft(2, '0')}, Sunset: ${sunset.hour}:${sunset.minute.toString().padLeft(2, '0')}');
     } catch (e) {
       debugPrint('❌ Error updating sun times: $e');
     }
@@ -116,7 +116,7 @@ class AutoThemeService extends ChangeNotifier {
     
     _logCurrentState();
     notifyListeners();
-    debugPrint('🌓 Auto theme ${enabled ? 'enabled' : 'disabled'}');
+    // debugPrint('🌓 Auto theme ${enabled ? 'enabled' : 'disabled'}');
   }
 
   /// Set theme mode thủ công (chỉ khi auto theme bị tắt)
@@ -134,7 +134,7 @@ class AutoThemeService extends ChangeNotifier {
     _logCurrentState();
     notifyListeners();
     
-    debugPrint('🎨 Manual theme set to: $mode');
+    // debugPrint('🎨 Manual theme set to: $mode');
   }
 
   /// Bắt đầu kiểm tra auto theme
@@ -152,14 +152,14 @@ class AutoThemeService extends ChangeNotifier {
       }
     });
     
-    debugPrint('⏰ Auto theme checking started');
+    // debugPrint('⏰ Auto theme checking started');
   }
 
   /// Dừng kiểm tra auto theme
   void _stopAutoThemeChecking() {
     _themeCheckTimer?.cancel();
     _themeCheckTimer = null;
-    debugPrint('⏰ Auto theme checking stopped');
+    // debugPrint('⏰ Auto theme checking stopped');
   }
 
   /// Kiểm tra và cập nhật theme theo thời gian mặt trời
@@ -186,7 +186,7 @@ class AutoThemeService extends ChangeNotifier {
         notifyListeners();
         
         final String timeString = '${now.hour}:${now.minute.toString().padLeft(2, '0')}';
-        debugPrint('🌓 Auto theme switched to ${isNight ? 'dark' : 'light'} mode at $timeString');
+        // debugPrint('🌓 Auto theme switched to ${isNight ? 'dark' : 'light'} mode at $timeString');
         
         // Log chi tiết khi có thay đổi
         _logCurrentState();
@@ -248,13 +248,13 @@ class AutoThemeService extends ChangeNotifier {
 
   /// Bật auto theme ngay lập tức (method tiện ích)
   Future<void> enableAutoTheme() async {
-    debugPrint('🔄 Enabling auto theme...');
+    // debugPrint('🔄 Enabling auto theme...');
     await setAutoThemeEnabled(true);
   }
 
   /// Tắt auto theme và chuyển về system mode
   Future<void> disableAutoTheme() async {
-    debugPrint('🔄 Disabling auto theme...');
+    // debugPrint('🔄 Disabling auto theme...');
     await setAutoThemeEnabled(false);
     await setManualThemeMode(ThemeMode.system);
   }

@@ -12,7 +12,7 @@ class DebugHelper {
   static Future<void> enableAutoTheme() async {
     if (_autoThemeService != null) {
       await _autoThemeService!.enableAutoTheme();
-      debugPrint('✅ Auto theme enabled via debug command');
+      // debugPrint('✅ Auto theme enabled via debug command');
     } else {
       debugPrint('❌ AutoThemeService not available');
     }
@@ -21,7 +21,7 @@ class DebugHelper {
   static Future<void> disableAutoTheme() async {
     if (_autoThemeService != null) {
       await _autoThemeService!.disableAutoTheme();
-      debugPrint('✅ Auto theme disabled via debug command');
+      // debugPrint('✅ Auto theme disabled via debug command');
     } else {
       debugPrint('❌ AutoThemeService not available');
     }
@@ -38,7 +38,7 @@ class DebugHelper {
   static Future<void> forceThemeCheck() async {
     if (_autoThemeService != null) {
       await _autoThemeService!.forceCheckTheme();
-      debugPrint('✅ Theme check forced via debug command');
+      // debugPrint('✅ Theme check forced via debug command');
     } else {
       debugPrint('❌ AutoThemeService not available');
     }

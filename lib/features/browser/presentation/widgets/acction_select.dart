@@ -1,10 +1,11 @@
+import 'dart:io' show Platform;
+
 import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/features/homepage/homepage.dart';
 import 'package:browser_web_project/features/browser/browser.dart';
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
-import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,6 +35,56 @@ class BrowserActionSheet {
     this.onUrlSelected,
     this.onFullscreenToggle,
   });
+  
+  /// Get external browser name based on platform
+  String _getExternalBrowserName() {
+    try {
+      if (Platform.isAndroid) {
+        debugPrint('🤖 [Platform] Detected: Android');
+        return 'Chrome';
+      } else if (Platform.isIOS) {
+        debugPrint('🍎 [Platform] Detected: iOS');
+        return 'Safari';
+      } else if (Platform.isWindows) {
+        debugPrint('🪟 [Platform] Detected: Windows');
+        return 'Edge';
+      } else if (Platform.isMacOS) {
+        debugPrint('🍎 [Platform] Detected: macOS');
+        return 'Safari';
+      } else if (Platform.isLinux) {
+        debugPrint('🐧 [Platform] Detected: Linux');
+        return 'Browser';
+      } else {
+        debugPrint('❓ [Platform] Unknown platform');
+        return 'Browser';
+      }
+    } catch (e) {
+      debugPrint('⚠️ [Platform] Error detecting platform: $e');
+      return 'Browser';
+    }
+  }
+  
+  /// Get localized text for "Open in [Browser]"
+  String _getOpenInBrowserText() {
+    final browserName = _getExternalBrowserName();
+    
+    // Log platform info on app start
+    debugPrint('📱 [BrowserActionSheet] Platform: ${Platform.operatingSystem}');
+    debugPrint('📱 [BrowserActionSheet] Version: ${Platform.operatingSystemVersion}');
+    debugPrint('🌐 [BrowserActionSheet] External browser: $browserName');
+    
+    if (Platform.isAndroid) {
+      return context.l10n.openInChrome;
+    } else if (Platform.isIOS) {
+      return context.l10n.openInSafari;
+    } else if (Platform.isWindows) {
+      return context.l10n.openInEdge;
+    } else if (Platform.isMacOS) {
+      return context.l10n.openInSafari;
+    } else {
+      return context.l10n.openInBrowser;
+    }
+  }
   
 
   Future<void> show() async {
@@ -292,20 +343,27 @@ class BrowserActionSheet {
     // Home - luôn hiển thị
     
 
-    // Open in Chrome - luôn hiển thị
+    // Open in External Browser (Chrome/Safari/Edge based on platform)
     actions.add(
       CupertinoActionSheetAction(
         onPressed: () async {
           Navigator.pop(context);
           final Uri uri = Uri.parse(urlUse);
+          
+          debugPrint('🌐 [OpenExternal] Opening URL: $urlUse');
+          debugPrint('🌐 [OpenExternal] Platform: ${Platform.operatingSystem}');
+          debugPrint('🌐 [OpenExternal] Browser: ${_getExternalBrowserName()}');
+          
           if (await canLaunchUrl(uri)) {
             await launchUrl(uri, mode: LaunchMode.externalApplication);
+            debugPrint('✅ [OpenExternal] URL opened successfully in ${_getExternalBrowserName()}');
           } else {
+            debugPrint('❌ [OpenExternal] Cannot launch URL: $urlUse');
             throw '${context.l10n.cannotOpenUrl} $url';
           }
         },
         child: Text(
-          context.l10n.openInChrome,
+          _getOpenInBrowserText(),
           style: TextStyle(color: iconColor),
         ),
       ),

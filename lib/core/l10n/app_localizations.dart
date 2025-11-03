@@ -93,6 +93,9 @@ class AppLocalizations {
       'share_this_page': 'Share this Page',
       'add_to_bookmarks': 'Add to Bookmarks',
       'open_in_chrome': 'Open in Chrome',
+      'open_in_safari': 'Open in Safari',
+      'open_in_edge': 'Open in Edge',
+      'open_in_browser': 'Open in Browser',
       'bookmarked_title': 'Bookmarked',
       'cannot_save_empty_url': 'Cannot save: URL is empty',
       'set_homepage_success': 'Set as homepage successfully',
@@ -397,6 +400,9 @@ class AppLocalizations {
       'share_this_page': 'Chia sẻ trang này',
       'add_to_bookmarks': 'Thêm vào dấu trang',
       'open_in_chrome': 'Mở trong Chrome',
+      'open_in_safari': 'Mở trong Safari',
+      'open_in_edge': 'Mở trong Edge',
+      'open_in_browser': 'Mở trong trình duyệt',
       'bookmarked_title': 'Đã đánh dấu',
       'cannot_save_empty_url': 'Không thể lưu: URL rỗng',
       'set_homepage_success': 'Đã đặt làm trang chủ',
@@ -704,6 +710,9 @@ class AppLocalizations {
   String get shareThisPage => translate('share_this_page');
   String get addToBookmarks => translate('add_to_bookmarks');
   String get openInChrome => translate('open_in_chrome');
+  String get openInSafari => translate('open_in_safari');
+  String get openInEdge => translate('open_in_edge');
+  String get openInBrowser => translate('open_in_browser');
   String get bookmarkedTitle => translate('bookmarked_title');
   String get cannotSaveEmptyUrl => translate('cannot_save_empty_url');
   String get setHomepageSuccess => translate('set_homepage_success');
