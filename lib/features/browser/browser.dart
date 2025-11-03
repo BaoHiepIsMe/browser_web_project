@@ -23,3 +23,5 @@ export 'presentation/widgets/searchsuggestion.dart';
 export 'presentation/widgets/toolbar.dart';
 export 'presentation/widgets/zoomcontrol.dart';
 export 'services/app_state_service.dart';
+export 'services/popup_settings_service.dart';
+export 'services/advanced_popup_blocker_service.dart';

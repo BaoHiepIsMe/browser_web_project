@@ -4,6 +4,7 @@ import 'package:browser_web_project/features/browser/presentation/widgets/device
 import 'package:provider/provider.dart';
 import 'package:browser_web_project/core/providers/language_provider.dart';
 import 'package:browser_web_project/features/browser/services/popup_settings_service.dart';
+import 'package:browser_web_project/features/browser/services/advanced_popup_blocker_service.dart';
 
 class BrowserWebView extends StatefulWidget {
   final String? savedUrlToLoad;
@@ -61,7 +62,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
     final currentLanguageCode = languageProvider.currentLocale.languageCode;
     final currentLanguageName = languageProvider.currentLanguageName;
     
-    debugPrint("🌐 BrowserWebView build - Current Language: $currentLanguageCode ($currentLanguageName)");
+    // debugPrint("🌐 BrowserWebView build - Current Language: $currentLanguageCode ($currentLanguageName)");
 
     return Stack(
       children: [
@@ -113,7 +114,10 @@ class _BrowserWebViewState extends State<BrowserWebView> {
             });
           })();
         """);
-
+        
+        // 🚫 Inject Advanced Popup Blocker (covers ALL popup scenarios)
+        await AdvancedPopupBlockerService.injectAdvancedBlocker(controller);
+        
         // Load saved URL or initial URL with language header
         if (widget.savedUrlToLoad != null) {
           await controller.loadUrl(
@@ -122,7 +126,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
               headers: {'Accept-Language': acceptLanguage},
             ),
           );
-          debugPrint("🌐 Loading URL: ${widget.savedUrlToLoad} with language: $currentLanguageCode");
+          // debugPrint("🌐 Loading URL: ${widget.savedUrlToLoad} with language: $currentLanguageCode");
         } else {
           await controller.loadUrl(
             urlRequest: URLRequest(
@@ -130,7 +134,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
               headers: {'Accept-Language': acceptLanguage},
             ),
           );
-          debugPrint("🌐 Loading initial URL: ${widget.initialUrl} with language: $currentLanguageCode");
+          // debugPrint("🌐 Loading initial URL: ${widget.initialUrl} with language: $currentLanguageCode");
         }
         // final urlToLoad =
         //     savedUrlToLoad?.isNotEmpty == true ? savedUrlToLoad! : initialUrl;
@@ -139,7 +143,13 @@ class _BrowserWebViewState extends State<BrowserWebView> {
         //   urlRequest: URLRequest(url: WebUri(urlToLoad)),
         // );
       },
-      onLoadStop: widget.onLoadStop,
+      onLoadStop: (controller, url) async {
+        // Re-inject popup blocker after each navigation
+        await AdvancedPopupBlockerService.reinjectOnNavigation(controller);
+        
+        // Call original onLoadStop handler
+        await widget.onLoadStop(controller, url);
+      },
       onProgressChanged: widget.onProgressChanged,
       onCreateWindow: widget.onCreateWindow,
       onDownloadStartRequest: widget.onDownloadStart,
