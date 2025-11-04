@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
+import 'package:browser_web_project/features/browser/services/popup_settings_service.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 class AllowPopUps extends StatefulWidget {
   const AllowPopUps({super.key});
@@ -9,22 +12,63 @@ class AllowPopUps extends StatefulWidget {
 }
 
 class _AllowPopUpsState extends State<AllowPopUps> {
-  bool restoreTabs = true;
+  bool _allowPopups = true;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSettings();
+  }
+
+  Future<void> _loadSettings() async {
+    final allowPopups = await PopupSettingsService.instance.getAllowPopups();
+    if (mounted) {
+      setState(() {
+        _allowPopups = allowPopups;
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _togglePopups(bool value) async {
+    setState(() => _allowPopups = value);
+    await PopupSettingsService.instance.setAllowPopups(value);
+    
+    if (mounted) {
+      // Show snackbar to inform user
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            value 
+                ? context.l10n.popupsAllowedDescription
+                : context.l10n.popupsBlockedDescription,
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    
     return Padding(
-      padding: EdgeInsets.fromLTRB(0, 0, 0, 25),
+      padding: EdgeInsets.fromLTRB(0, 0, 0, SizeConfig.padding * 1.56), // 25
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             decoration: BoxDecoration(
               color: BrowserColors.getCardColor(isDarkMode),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.83), // 10
               border: Border.all(
                 color: BrowserColors.getBorderColor(isDarkMode),
                 width: 1,
@@ -35,28 +79,26 @@ class _AllowPopUpsState extends State<AllowPopUps> {
                 Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 0.625), // 10
                       child: Icon(
-                        Icons.horizontal_split_outlined,
+                        Icons.open_in_new,
                         color: BrowserColors.getAccentColor(isDarkMode),
-                        size: 20,
+                        size: SizeConfig.scaledIconSize(20),
                       ),
                     ),
                     Expanded(
                       child: Text(
-                        'Allow Pop-ups',
+                        context.l10n.allowPopups,
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: SizeConfig.fontSize('h2'), // 20
                           color: BrowserColors.getPrimaryTextColor(isDarkMode),
                         ),
                       ),
                     ),
                     Switch(
-                      value: restoreTabs,
+                      value: _allowPopups,
                       activeColor: BrowserColors.getAccentColor(isDarkMode),
-                      onChanged: (val) {
-                        setState(() => restoreTabs = val);
-                      },
+                      onChanged: _togglePopups,
                     ),
                   ],
                 ),
@@ -64,11 +106,17 @@ class _AllowPopUpsState extends State<AllowPopUps> {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10),
+            padding: EdgeInsets.symmetric(
+              horizontal: SizeConfig.padding * 0.625,
+              vertical: SizeConfig.padding * 0.31,
+            ), // 10, 5
             child: Text(
-              'Requires app restart to take effect',
+              _allowPopups 
+                  ? context.l10n.popupsAllowedDescription
+                  : context.l10n.popupsBlockedDescription,
               style: TextStyle(
                 color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                fontSize: SizeConfig.fontSize('caption'),
               ),
             ),
           ),

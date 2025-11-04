@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 
 class SearchSuggestions extends StatelessWidget {
   final List<String> suggestions;
@@ -65,23 +66,25 @@ class SearchSuggestions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); // ✅ Initialize responsive
+    
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     
     return Positioned(
       top: topPosition,
-      left: 12,
-      right: 90,
+      left: SizeConfig.padding, // ✅ Responsive left position
+      right: SizeConfig.widthPercent(23), // ✅ Responsive right position (23% for cancel button)
       child: Material(
         elevation: 8,
         shadowColor: Colors.black.withOpacity(0.3),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(SizeConfig.borderRadius), // ✅ Responsive border radius
         color: isDarkMode 
             ? Colors.grey[900]!.withOpacity(0.95)
             : Colors.white.withOpacity(0.95),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SizeConfig.borderRadius), // ✅ Responsive border radius
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 400),
+            constraints: BoxConstraints(maxHeight: SizeConfig.heightPercent(50)), // ✅ Responsive max height (50% of screen)
             child: ListView.builder(
               shrinkWrap: true,
               padding: EdgeInsets.zero,
@@ -93,16 +96,19 @@ class SearchSuggestions extends StatelessWidget {
                 return InkWell(
                   onTap: () => onSuggestionTap(suggestion),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: SizeConfig.padding, // ✅ Responsive horizontal padding
+                      vertical: SizeConfig.padding * 0.75, // ✅ Responsive vertical padding
+                    ),
                     child: Row(
                       children: [
                         // Search icon on the left
                         Icon(
                           Icons.search,
-                          size: 24,
+                          size: SizeConfig.scaledIconSize(24), // ✅ Responsive icon size
                           color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
                         ),
-                        const SizedBox(width: 16),
+                        SizedBox(width: SizeConfig.padding), // ✅ Responsive spacing
                         
                         // Suggestion text in the middle
                         Expanded(
@@ -113,12 +119,12 @@ class SearchSuggestions extends StatelessWidget {
                           ),
                         ),
                         
-                        const SizedBox(width: 12),
+                        SizedBox(width: SizeConfig.padding * 0.75), // ✅ Responsive spacing
                         
                         // Arrow icon on the right
                         Icon(
                           Icons.north_west,
-                          size: 20,
+                          size: SizeConfig.scaledIconSize(20), // ✅ Responsive icon size
                           color: Colors.blue,
                         ),
                       ],

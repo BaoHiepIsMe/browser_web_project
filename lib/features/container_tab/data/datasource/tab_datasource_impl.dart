@@ -59,7 +59,7 @@ Future<void> closeAllTabs() async {
   await prefs.remove(keyTabs);
   await prefs.remove(keyActiveTabId);
   
-  debugPrint("🗑️ DELETED all tabs from SharedPreferences");
+  // debugPrint("🗑️ DELETED all tabs from SharedPreferences");
 }
 
   @override

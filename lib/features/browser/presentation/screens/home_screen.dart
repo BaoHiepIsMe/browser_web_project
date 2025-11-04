@@ -1,41 +1,49 @@
+// Dart
 import 'dart:async';
-import 'dart:convert';
-import 'package:browser_web_project/core/providers/theme_provider.dart';
-import 'package:browser_web_project/features/browser/presentation/widgets/browsersearchbar.dart';
-import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
-import 'package:browser_web_project/features/homepage/presentation/cubits/homepage_cubit.dart';
-import 'package:browser_web_project/features/settings/presentation/screens/action_setting.dart';
 
-import 'package:browser_web_project/features/settings/presentation/widget/search_engine/presentation/cubits/search_engine_cubit.dart';
-import 'package:flutter/foundation.dart';
+// Flutter
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:http/http.dart' as http;
+
+// External packages
 import 'package:flutter_bloc/flutter_bloc.dart';
-// Widgets
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:provider/provider.dart';
+
+// Core
+import 'package:browser_web_project/core/providers/language_provider.dart';
+import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
+import 'package:browser_web_project/core/services/desktop_website_service.dart';
+import 'package:browser_web_project/core/theme/browser_colors.dart';
+
+// Features - Browser
+import 'package:browser_web_project/features/browser/presentation/helpers/browser_helpers.dart';
+import 'package:browser_web_project/features/browser/presentation/widgets/browserwebview.dart';
+import 'package:browser_web_project/features/browser/presentation/widgets/browsersearchbar.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/browsertoolbar.dart';
+import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
+import 'package:browser_web_project/features/browser/presentation/widgets/fullscreen_button.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/searchsuggestion.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/zoomcontrol.dart';
-import 'package:browser_web_project/features/browser/presentation/widgets/browserwebview.dart';
-import 'package:browser_web_project/features/browser/presentation/widgets/fullscreen_button.dart';
-
-// Other imports
-import 'package:browser_web_project/features/browser/presentation/widgets/acction_select.dart';
-
-import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
-import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
-import 'package:browser_web_project/features/download/di/download_dependency_injection.dart';
-import 'package:browser_web_project/features/download/integration/browser_download_integration.dart';
-import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 import 'package:browser_web_project/features/browser/services/app_state_service.dart';
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
-import 'package:browser_web_project/core/theme/browser_colors.dart';
-import 'package:browser_web_project/core/services/desktop_website_service.dart';
-import 'package:browser_web_project/core/providers/language_provider.dart';
-import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
+
+// Features - Container Tab
+import 'package:browser_web_project/features/container_tab/presentation/cubits/tab_cubit.dart';
+
+// Features - Download
+import 'package:browser_web_project/features/download/di/download_dependency_injection.dart';
+import 'package:browser_web_project/features/download/integration/browser_download_integration.dart';
+
+// Features - History
+import 'package:browser_web_project/features/history/domain/entities/history_entity.dart';
+import 'package:browser_web_project/features/history/presentation/cubits/history_cubit.dart';
+
+// Features - Settings
+import 'package:browser_web_project/features/settings/presentation/widget/search_engine/presentation/cubits/search_engine_cubit.dart';
 
 class HomeScreen extends StatefulWidget {
   final String url;
@@ -72,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
   // Portrait mode settings
   bool _showAddressBar = true;
   bool _showZoomBar = true;
+  bool _swapBarPositions = false;
   
   // Language settings
   String? _currentLanguageCode;
@@ -114,6 +123,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
           setState(() {
             _showAddressBar = settings['showAddressBar'] ?? true;
             _showZoomBar = settings['showZoomBar'] ?? true;
+            _swapBarPositions = settings['swapBarPositions'] ?? false;
           });
         }
       },
@@ -128,8 +138,8 @@ void dispose() {
   _textController.dispose();
   _tabCubit.clearCurrentTab();
   
-  // ✅ Fire-and-forget async call
-  _handleTabSavingOnExit().catchError((error) {
+  // Fire-and-forget async call
+  LifecycleHelper.handleTabSavingOnExit(_tabCubit).catchError((error) {
     debugPrint('Error during tab saving on exit: $error');
   });
 
@@ -137,32 +147,13 @@ void dispose() {
   WidgetsBinding.instance.removeObserver(this);
   super.dispose();
 }
+
  @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
-      debugPrint("📦 App is going to background — saving tabs...");
-      await _handleTabSavingOnExit(); // ✅ Lưu ngay khi app bị ẩn
+      // debugPrint("📦 App is going to background — saving tabs...");
+      await LifecycleHelper.handleTabSavingOnExit(_tabCubit);
     }
-  }
-Future<void> _handleTabSavingOnExit() async {
-  try {
-    final isPinned = await _tabCubit.loadPinnedMode();
-    
-    // ❌ XÓA dòng này:
-    // tabCubit.initTabs(2);
-    
-    debugPrint("🔍 isPinned value: $isPinned");
-
-    if (!isPinned) {
-      // ✅ Xóa tất cả tabs đã lưu
-      await _tabCubit.closeAllTabs();
-      debugPrint("🗑️ Cleared all tabs on app exit because pinned = false");
-    } else {
-      debugPrint("💾 Keeping tabs for next launch because pinned = true");
-    }
-  } catch (e) {
-    debugPrint('❌ Error in _handleTabSavingOnExit: $e');
-  }
   }
   /// Handle desktop website preference changes
   void _onDesktopWebsitePreferenceChanged(bool enabled) {
@@ -180,143 +171,58 @@ Future<void> _handleTabSavingOnExit() async {
     // Reload webViewController to apply new settings
     webViewController?.reload();
     
-    debugPrint("🔄 Desktop website preference changed: $enabled → currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
+    // debugPrint("🔄 Desktop website preference changed: $enabled → currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
   }
 
   /// Handle language changes and reload page
   Future<void> _onLanguageChanged(String newLanguageCode) async {
     if (_currentLanguageCode != newLanguageCode && webViewController != null) {
-      debugPrint("🌐🌐🌐 LANGUAGE CHANGE DETECTED 🌐🌐🌐");
-      debugPrint("🌐 Old Language: $_currentLanguageCode");
-      debugPrint("🌐 New Language: $newLanguageCode");
       _currentLanguageCode = newLanguageCode;
-      
-      // Get Accept-Language header based on new language
-      String acceptLanguage;
-      switch (newLanguageCode) {
-        case 'vi':
-          acceptLanguage = 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7';
-          break;
-        case 'en':
-        default:
-          acceptLanguage = 'en-US,en;q=0.9,vi-VN;q=0.8,vi;q=0.7';
-      }
-      
-      // Update navigator language with JavaScript
-      await webViewController!.evaluateJavascript(source: """
-        (function() {
-          Object.defineProperty(navigator, 'language', {
-            get: function() { return '$newLanguageCode'; }
-          });
-          Object.defineProperty(navigator, 'languages', {
-            get: function() { return ['$newLanguageCode']; }
-          });
-        })();
-      """);
-      
-      // Get current URL
-      final currentUrl = await webViewController!.getUrl();
-      debugPrint("🌐 Current URL: $currentUrl");
-      
-      // Reload the page with new language headers
-      if (currentUrl != null) {
-        debugPrint("🌐 Accept-Language: $acceptLanguage");
-        debugPrint("🔄 Starting page reload...");
-        
-        await webViewController!.loadUrl(
-          urlRequest: URLRequest(
-            url: currentUrl,
-            headers: {'Accept-Language': acceptLanguage},
-          ),
-        );
-        
-        debugPrint("✅ Page reloaded successfully with language: $newLanguageCode");
-        debugPrint("🌐🌐🌐 LANGUAGE CHANGE COMPLETE 🌐🌐🌐");
-        
-        // Show a snackbar to confirm language change
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                '🌐 Page reloaded in ${newLanguageCode.toUpperCase()}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              duration: const Duration(seconds: 2),
-              backgroundColor: Colors.green,
-            ),
-          );
-        }
-      } else {
-        debugPrint("❌ Cannot reload: URL is null");
-      }
-    } else {
-      if (_currentLanguageCode == newLanguageCode) {
-        debugPrint("🌐 Language unchanged: $newLanguageCode");
-      }
-      if (webViewController == null) {
-        debugPrint("❌ Cannot change language: WebViewController is null");
-      }
+      await LifecycleHelper.handleLanguageChange(
+        webViewController: webViewController,
+        context: context,
+        newLanguageCode: newLanguageCode,
+      );
     }
   }
 
   // Portrait mode settings management
   Future<void> _loadPortraitSettings() async {
-    try {
-      final settings = await ToolbarSettingsService.instance.getAllSettings();
-      if (mounted) {
-        setState(() {
-          _showAddressBar = settings['showAddressBar'] ?? true;
-          _showZoomBar = settings['showZoomBar'] ?? true;
-        });
-      }
-    } catch (e) {
-      debugPrint('Failed to load portrait settings: $e');
+    final settings = await StateHelper.loadPortraitSettings();
+    if (mounted) {
+      setState(() {
+        _showAddressBar = settings['showAddressBar'] ?? true;
+        _showZoomBar = settings['showZoomBar'] ?? true;
+        _swapBarPositions = settings['swapBarPositions'] ?? false;
+      });
     }
   }
 
  Future<void> _restoreSavedState() async {
   try {
     final tabCubit = context.read<TabCubit>();
-    final isPinned = await tabCubit.loadPinnedMode();
-
-    if (isPinned) {
-      // ✅ Chỉ restore nếu pinned = true
-      final int? savedTabId = await tabCubit.loadSavedTabId();
-
-      if (savedTabId != null) {
-        final String? savedUrl = await tabCubit.loadUrl(savedTabId);
-
-        if (savedUrl != null && savedUrl.isNotEmpty) {
-          setState(() {
-            _textController.text = savedUrl;
-            _savedUrlToLoad = savedUrl;
-            _isStateRestored = true;
-          });
-
-          if (webViewController != null) {
-            webViewController!.loadUrl(
-              urlRequest: URLRequest(url: WebUri(savedUrl)),
-            );
-          }
-
-          debugPrint("✅ Restored tab #$savedTabId → URL = $savedUrl");
-          return;
-        }
-      }
-    }
-    // ❌ KHÔNG XÓA ở đây nữa - để user dùng bình thường
-
-    // Load URL mặc định
+    final result = await LifecycleHelper.restoreSavedState(
+      tabCubit: tabCubit,
+      defaultUrl: widget.url,
+    );
+    
     setState(() {
-      _isStateRestored = true;
-      _textController.text = widget.url;
-      _savedUrlToLoad = widget.url;
+      _textController.text = result['url'];
+      _savedUrlToLoad = result['url'];
+      _isStateRestored = result['isRestored'];
     });
+
+    if (webViewController != null && result['url'] != widget.url) {
+      webViewController!.loadUrl(
+        urlRequest: URLRequest(url: WebUri(result['url'])),
+      );
+    }
   } catch (e) {
     debugPrint("⚠ Error restoring tabs: $e");
     setState(() {
       _isStateRestored = true;
       _textController.text = widget.url;
+      _savedUrlToLoad = widget.url;
     });
   }
 }
@@ -327,10 +233,10 @@ Future<void> _handleTabSavingOnExit() async {
       currentDeviceType = deviceType;
     });
 
-    AppStateService.saveTabState(currentTabId, deviceType: deviceType);
+    StateHelper.saveTabState(tabId: currentTabId, deviceType: deviceType);
     
     // Update desktop website preference to match device type
-    DesktopWebsiteService.setRequestDesktopWebsite(deviceType == DeviceType.desktop);
+    StateHelper.updateDesktopWebsitePreference(deviceType);
 
     switch (deviceType) {
       case DeviceType.mobile:
@@ -344,58 +250,15 @@ Future<void> _handleTabSavingOnExit() async {
     // Reload webViewController to apply new device settings
     webViewController?.reload();
     
-    debugPrint("🔄 Tab $currentTabId device switched to: ${deviceType.name} → desktop preference updated → WebView reloaded");
+    // debugPrint("🔄 Tab $currentTabId device switched to: ${deviceType.name} → desktop preference updated → WebView reloaded");
   }
 
   void _applyMobileSettings() {
-    webViewController?.setSettings(settings: InAppWebViewSettings(
-      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Mobile/15E148 Safari/604.1",
-    ));
-    
-    webViewController?.evaluateJavascript(
-      source: """
-        var viewport = document.querySelector('meta[name=viewport]');
-        if (viewport) {
-          viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, user-scalable=yes');
-        } else {
-          var meta = document.createElement('meta');
-          meta.name = 'viewport';
-          meta.content = 'width=400, initial-scale=${zoomLevel}, user-scalable=yes';
-          document.getElementsByTagName('head')[0].appendChild(meta);
-        }
-        
-        document.body.style.maxWidth = '';
-        document.body.style.margin = '';
-        document.body.style.width = '';
-        document.body.style.zoom = '1.0';
-      """,
-    );
-    debugPrint("📱 Applied Mobile settings with zoom: ${zoomLevel}x");
+    WebViewHelper.applyMobileSettings(webViewController, zoomLevel);
   }
 
   void _applyDesktopSettings() {
-    webViewController?.setSettings(settings: InAppWebViewSettings(
-      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-    ));
-    
-    webViewController?.evaluateJavascript(
-      source: """
-        var viewport = document.querySelector('meta[name=viewport]');
-        if (viewport) {
-          viewport.setAttribute('content', 'width=1024, initial-scale=${zoomLevel}, user-scalable=yes');
-        } else {
-          var meta = document.createElement('meta');
-          meta.name = 'viewport';
-          meta.content = 'width=device-width, initial-scale=${zoomLevel}, user-scalable=yes';
-          document.getElementsByTagName('head')[0].appendChild(meta);
-        }
-        
-        document.body.style.maxWidth = 'none';
-        document.body.style.margin = 'unset';
-        document.body.style.width = 'auto';
-      """,
-    );
-    debugPrint("🖥️ Applied Desktop settings with zoom: ${zoomLevel}x");
+    WebViewHelper.applyDesktopSettings(webViewController, zoomLevel);
   }
 
   /// Apply desktop website preference immediately
@@ -414,46 +277,12 @@ Future<void> _handleTabSavingOnExit() async {
       // Reload webViewController to ensure settings take effect
       await webViewController!.reload();
       
-      debugPrint("⚙️ Applied settings for currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
+      debugPrint(" Applied settings for currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
     }
   }
 
   // Search and navigation
 
-
-Future<List<String>> fetchGoogleSuggestions(String query) async {
-  try {
-    final url = Uri.parse(
-      'https://suggestqueries.google.com/complete/search?client=firefox&q=$query',
-    );
-
-    // ✅ Thêm header giả lập trình duyệt
-    final response = await http.get(
-      url,
-      headers: {
-        'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
-            'AppleWebKit/537.36 (KHTML, like Gecko) '
-            'Chrome/106.0.0.0 Safari/537.36',
-        'Accept': 'application/json,text/plain,*/*',
-      },
-    ).timeout(const Duration(seconds: 5)); // ⏱️ Timeout phòng treo
-
-    if (response.statusCode == 200) {
-      final List<dynamic> data = json.decode(response.body);
-      return List<String>.from(data[1]); // dữ liệu gợi ý
-    } else {
-      print('⚠️ Google suggest API lỗi: ${response.statusCode}');
-    }
-  } on http.ClientException catch (e) {
-    print('❌ ClientException: $e');
-  } on FormatException catch (e) {
-    print('❌ JSON decode error: $e');
-  } catch (e) {
-    print('❌ Lỗi khác: $e');
-  }
-  return [];
-}
 
   void _goToUrl() {
     String input = _textController.text.trim();
@@ -461,39 +290,29 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
   }
 
  void _navigateToUrl(String input) {
-  String finalUrl;
+  // Lấy engine hiện tại từ SearchEngineCubit
+  final searchEngineCubit = context.read<SearchEngineCubit>();
+  final currentEngine = searchEngineCubit.state.currentEngine;
 
-  // Nếu là URL trực tiếp thì load luôn
-  if (input.startsWith('http://') || input.startsWith('https://')) {
-    finalUrl = input;
-  } else if (RegExp(r'^[a-zA-Z0-9\-\.]+\.[a-z]{2,}$').hasMatch(input)) {
-    finalUrl = 'https://$input';
-  } else {
-    // Lấy engine hiện tại từ SearchEngineCubit
-    final searchEngineCubit = context.read<SearchEngineCubit>();
-    final currentEngine = searchEngineCubit.state.currentEngine;
+  // Nếu chưa có engine thì dùng Google mặc định
+  final engineName = (currentEngine?.name.isNotEmpty ?? false)
+      ? currentEngine!.name
+      : "google";
 
-    // Nếu chưa có engine thì dùng Google mặc định
-    final engineUrl = (currentEngine?.url.isNotEmpty ?? false)
-        ? currentEngine!.url
-        : "https://www.google.com/search?q=%s";
-
-    // Thay %s bằng query người dùng
-    finalUrl = engineUrl.replaceAll("%s", Uri.encodeComponent(input));
-  }
+  final finalUrl = SearchHelper.getNavigationUrl(input, engineName);
 
   _textController.text = input;
-  webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(finalUrl)));
-  AppStateService.saveTabState(currentTabId, url: finalUrl);
+  NavigationHelper.navigateToUrl(webViewController, finalUrl);
+  StateHelper.saveTabState(tabId: currentTabId, url: finalUrl);
 
   setState(() {
     isTyping = false;
     searchSuggestions = [];
     isSearchFocused = false;
   });
-  FocusScope.of(context).unfocus();
+  UIHelper.unfocusKeyboard(context);
 
-  debugPrint("🔗 Navigating to: $finalUrl");
+  // debugPrint("🔗 Navigating to: $finalUrl");
 }
 
 
@@ -503,30 +322,24 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
 
   // Zoom controls
   void _zoomWeb() {
-    final zoom = zoomLevel.toStringAsFixed(2);
-    debugPrint("🔍 Tab $currentTabId zoom level changed: ${zoom}x (${(zoomLevel * 100).toInt()}%)");
-    webViewController?.evaluateJavascript(
-      source: "document.body.style.zoom = '$zoom'",
-    );
-    AppStateService.saveTabState(currentTabId, zoomLevel: zoomLevel);
+    ZoomHelper.applyZoom(webViewController, zoomLevel);
+    StateHelper.saveTabState(tabId: currentTabId, zoomLevel: zoomLevel);
   }
 
   void _handleZoomOut() {
-    final newZoom = (zoomLevel - 0.05).clamp(0.5, 1.0);
-    debugPrint("🔍 Zoom out: ${zoomLevel.toStringAsFixed(2)}x → ${newZoom.toStringAsFixed(2)}x");
+    final newZoom = ZoomHelper.zoomOut(zoomLevel);
     setState(() => zoomLevel = newZoom);
     _zoomWeb();
   }
 
   void _handleZoomIn() {
-    final newZoom = (zoomLevel + 0.05).clamp(0.5, 1.0);
-    debugPrint("🔍 Zoom in: ${zoomLevel.toStringAsFixed(2)}x → ${newZoom.toStringAsFixed(2)}x");
+    final newZoom = ZoomHelper.zoomIn(zoomLevel);
     setState(() => zoomLevel = newZoom);
     _zoomWeb();
   }
 
   void _handleZoomChanged(double value) {
-    debugPrint("🎚️ Zoom slider moved from ${zoomLevel.toStringAsFixed(2)}x to ${value.toStringAsFixed(2)}x");
+    debugPrint(" Zoom slider moved from ${zoomLevel.toStringAsFixed(2)}x to ${value.toStringAsFixed(2)}x");
     setState(() => zoomLevel = value);
     _zoomWeb();
   }
@@ -550,7 +363,7 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
       currentUrl = urlString;
     });
 
-    await AppStateService.saveTabState(currentTabId, url: urlString);
+    await StateHelper.saveTabState(tabId: currentTabId, url: urlString);
 
     if (title != null && title.isNotEmpty) {
       final historyCubit = context.read<HistoryCubit>();
@@ -599,15 +412,13 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
 
   // Calculate suggestions position based on search bar position
   void _calculateSuggestionsPosition() {
-    final RenderBox? renderBox = _searchBarKey.currentContext?.findRenderObject() as RenderBox?;
-    if (renderBox != null) {
-      final position = renderBox.localToGlobal(Offset.zero);
-      final size = renderBox.size;
+    final position = UIHelper.calculateSuggestionsPosition(_searchBarKey);
+    if (position > 0) {
       setState(() {
-        _suggestionsTop = position.dy + size.height; // 8px padding below search bar
+        _suggestionsTop = position;
       });
     } else {
-      // Fallback position - typically search bar is around 64px from top (8px padding + 48px height + 8px padding)
+      // Fallback position
       setState(() {
         _suggestionsTop = 64.0;
       });
@@ -622,6 +433,8 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); //  Initialize responsive
+    
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     final themeProvider = Provider.of<AppThemeProvider>(context);
@@ -633,11 +446,11 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
     final currentLanguage = languageProvider.currentLocale.languageCode;
     final currentLanguageName = languageProvider.currentLanguageName;
     
-    debugPrint("🔍 Build - Checking language: Current=$_currentLanguageCode, Provider=$currentLanguage ($currentLanguageName)");
+    // debugPrint("🔍 Build - Checking language: Current=$_currentLanguageCode, Provider=$currentLanguage ($currentLanguageName)");
     
     if (_currentLanguageCode != null && _currentLanguageCode != currentLanguage) {
       // Language has changed, reload the page
-      debugPrint("🎯 BUILD DETECTED LANGUAGE CHANGE! Scheduling reload...");
+      // debugPrint("🎯 BUILD DETECTED LANGUAGE CHANGE! Scheduling reload...");
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _onLanguageChanged(currentLanguage);
       });
@@ -662,10 +475,14 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
               children: [
             if (!isFullScreen)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                padding: EdgeInsets.symmetric(
+                  horizontal: SizeConfig.widthPercent(2), //  Responsive horizontal padding (2% of screen width)
+                  vertical: SizeConfig.widthPercent(2), //  Responsive vertical padding
+                ),
                 child: Column(
                   children: [
-                      if (_showAddressBar) ...[
+                    // Search bar always first
+                    if (_showAddressBar) ...[
                       Container(
                         key: _searchBarKey,
                         child: BrowserSearchBar(
@@ -694,7 +511,7 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
                           }
                           
                           if (value.isNotEmpty) {
-                            final suggestions = await fetchGoogleSuggestions(value);
+                            final suggestions = await SearchHelper.fetchGoogleSuggestions(value);
                             if (mounted) {
                               setState(() {
                                 searchSuggestions = suggestions;
@@ -723,107 +540,61 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
                             isTyping = false;
                             searchSuggestions = [];
                           });
-                          FocusScope.of(context).unfocus();
+                          UIHelper.unfocusKeyboard(context);
                         },
                         ),
                       ),
-                      ],
+                    ],
                     
-                    // Browser Toolbar
-                    BrowserToolbar(
-                      webViewController: webViewController,
-                      onHome: () async {
-                        final homepageCubit = context.read<HomepageCubit>();
-                        await homepageCubit.loadHomepage();
-                        final state = homepageCubit.state;
-                        state.maybeWhen(
-                          loaded: (url) {
-                            webViewController?.loadUrl(urlRequest: URLRequest(url: WebUri(url)));
-                            setState(() {
-                              _textController.text = url;
-                            });
-                          },
-                          orElse: () {},
-                        );
-                      },
-                      onBookmarks: () async {
-                        final title = await webViewController?.getTitle();
-                        final url = (await webViewController?.getUrl())?.toString();
-                        if (title != null && url != null) {
-                          Navigator.pushNamed(
-                            context,
-                            '/bookmarks',
-                            arguments: {'title': title, 'url': url},
-                          );
-                        }
-                      },
-                      onReload: () => webViewController?.reload(),
-                      onBack: () async {
-                        if (await webViewController?.canGoBack() ?? false) {
-                          webViewController?.goBack();
-                        }
-                      },
-                      onForward: () async {
-                        if (await webViewController?.canGoForward() ?? false) {
-                          webViewController?.goForward();
-                        }
-                      },
-                      onMore: () async {
-                        final title = await webViewController?.getTitle();
-                        final url = (await webViewController?.getUrl())?.toString();
-                        showOptions(
-                          context, 
-                          title, 
-                          url,
-                          currentDeviceType,
-                          _switchDeviceView,
-                          webViewController,
-                          onUrlSelected: (selectedUrl) {
-                            navigateToUrl(selectedUrl);
-                          },
-                          onFullscreenToggle: () async {
-                            setState(() => isFullScreen = !isFullScreen);
-                            await AppStateService.saveFullScreenState(isFullScreen);
-                          },
-                        );
-                      },
-                      onSettings: () => showOptionSetting(context),
-                      onTabs: () async {
-                        final title = await webViewController?.getTitle();
-                        final url = (await webViewController?.getUrl())?.toString();
-                        final screenshot = await webViewController?.takeScreenshot() as Uint8List;
-                        if (!mounted) return;
-                        final int id = tabId ?? 1;
-
-                        context.read<TabCubit>().addOrUpdateTab(
-                          id,
-                          thumbnail: screenshot,
-                          url: url ?? "",
-                          title: title ?? "",
-                        );
-
-                        Navigator.pushNamed(context, '/tab');
-                      },
-                      onDownloads: () {
-                        Navigator.pushNamed(context, '/downloads');
-                      },
-                      onHistory: () {
-                        Navigator.pushNamed(context, '/history');
-                      },
-                      onDesktopView: () {
-                        _switchDeviceView(currentDeviceType == DeviceType.mobile ? DeviceType.desktop : DeviceType.mobile);
-                      },
-                      onShare: () async {
-                        final url = (await webViewController?.getUrl())?.toString();
-                        final title = await webViewController?.getTitle();
-                        if (url != null) {
-                          await Share.share(
-                            url,
-                            subject: title ?? 'Shared from Browser',
-                          );
-                        }
-                      },
-                    ),
+                    // Swap position between Toolbar and ZoomBar based on setting
+                    if (_swapBarPositions) ...[
+                      // When swapped: ZoomBar on top (Toolbar will be at bottom)
+                      if (_showZoomBar)
+                        ZoomControls(
+                          zoomLevel: zoomLevel,
+                          onZoomChanged: _handleZoomChanged,
+                          onZoomOut: _handleZoomOut,
+                          onZoomIn: _handleZoomIn,
+                        ),
+                    ] else ...[
+                      // Default: Toolbar on top (ZoomBar will be at bottom)
+                      BrowserToolbar(
+                        webViewController: webViewController,
+                        onHome: () => ToolbarActionsHelper.handleHome(
+                          context: context,
+                          webViewController: webViewController,
+                          onUrlChanged: (url) => setState(() => _textController.text = url),
+                        ),
+                        onBookmarks: () => ToolbarActionsHelper.handleBookmarks(
+                          context: context,
+                          webViewController: webViewController,
+                        ),
+                        onReload: () => ToolbarActionsHelper.handleReload(webViewController),
+                        onBack: () => ToolbarActionsHelper.handleBack(webViewController),
+                        onForward: () => ToolbarActionsHelper.handleForward(webViewController),
+                        onMore: () => ToolbarActionsHelper.handleMore(
+                          context: context,
+                          webViewController: webViewController,
+                          currentDeviceType: currentDeviceType,
+                          onDeviceSwitch: _switchDeviceView,
+                          onUrlSelected: navigateToUrl,
+                          onFullscreenToggle: () => setState(() => isFullScreen = !isFullScreen),
+                        ),
+                        onSettings: () => ToolbarActionsHelper.handleSettings(context),
+                        onTabs: () => ToolbarActionsHelper.handleTabs(
+                          context: context,
+                          webViewController: webViewController,
+                          tabId: tabId,
+                        ),
+                        onDownloads: () => ToolbarActionsHelper.handleDownloads(context),
+                        onHistory: () => ToolbarActionsHelper.handleHistory(context, webViewController),
+                        onDesktopView: () => ToolbarActionsHelper.handleDesktopView(
+                          currentDeviceType: currentDeviceType,
+                          onDeviceSwitch: _switchDeviceView,
+                        ),
+                        onShare: () => ToolbarActionsHelper.handleShare(webViewController),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -844,56 +615,22 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
                       onProgressChanged: (controller, p) {
                         setState(() => progress = p);
                       },
-                    onCreateWindow: (controller, createWindowRequest) async {
-                      try {
-                        final uri = createWindowRequest.request.url;
-                        if (uri != null) {
-                          final url = uri.toString();
-                          if (DownloadDependencyInjection.webViewInterceptor.shouldInterceptNavigation(url)) {
-                            String? fileName;
-                            try {
-                              fileName = await DownloadDependencyInjection.webViewInterceptor.getFilenameFromContentDisposition(url);
-                            } catch (_) {}
-                            fileName ??= DownloadDependencyInjection.webViewInterceptor.getSuggestedFileName(url);
-                            fileName ??= "download_${DateTime.now().millisecondsSinceEpoch}";
-                            await BrowserDownloadIntegration.handleDownloadWithContext(
-                              context,
-                              url,
-                              fileName,
-                            );
-                          } else {
-                            await controller.loadUrl(urlRequest: URLRequest(url: WebUri(url)));
-                          }
-                        }
-                        return true;
-                      } catch (e) {
-                        debugPrint('onCreateWindow error: $e');
-                        return false;
-                      }
-                    },
-                    onDownloadStart: (controller, request) async {
-                      try {
-                        final url = request.url.toString();
-                        String? fileName = request.suggestedFilename;
-                        fileName ??= await DownloadDependencyInjection.webViewInterceptor.getFilenameFromContentDisposition(url);
-                        fileName ??= DownloadDependencyInjection.webViewInterceptor.getSuggestedFileName(url);
-                        fileName ??= "download_${DateTime.now().millisecondsSinceEpoch}";
-                        await BrowserDownloadIntegration.handleDownloadWithContext(
-                          context,
-                          url,
-                          fileName,
-                        );
-                      } catch (e) {
-                        debugPrint('onDownloadStartRequest error: $e');
-                      }
-                    },
-                    onCreateContextMenu: (hitTestResult) async {
-                      if (hitTestResult.type == InAppWebViewHitTestResultType.IMAGE_TYPE ||
-                          hitTestResult.type == InAppWebViewHitTestResultType.SRC_IMAGE_ANCHOR_TYPE) {
-                        final src = hitTestResult.extra ?? "";
-                        _showImageDownloadDialog(src);
-                      }
-                    },
+                    onCreateWindow: (controller, createWindowRequest) => 
+                      WebViewEventsHelper.handleCreateWindow(
+                        controller: controller,
+                        createWindowRequest: createWindowRequest,
+                        context: context,
+                      ),
+                    onDownloadStart: (controller, request) => 
+                      WebViewEventsHelper.handleDownloadStart(
+                        request: request,
+                        context: context,
+                      ),
+                    onCreateContextMenu: (hitTestResult) => 
+                      WebViewEventsHelper.handleCreateContextMenu(
+                        hitTestResult: hitTestResult,
+                        onImageDownload: _showImageDownloadDialog,
+                      ),
                   ),
 
                   // Loading indicator while restoring state
@@ -913,22 +650,13 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
                       valueColor: AlwaysStoppedAnimation<Color>(iconColor),
                     ),
 
-                  // Zoom controls
-                  if (!isFullScreen && _showZoomBar)
-                    ZoomControls(
-                      zoomLevel: zoomLevel,
-                      onZoomChanged: _handleZoomChanged,
-                      onZoomOut: _handleZoomOut,
-                      onZoomIn: _handleZoomIn,
-                    ),
-
                   // Fullscreen toggle
                   FullscreenButton(
                     isFullScreen: isFullScreen,
-                    onPressed: () async {
-                      setState(() => isFullScreen = !isFullScreen);
-                      await AppStateService.saveFullScreenState(isFullScreen);
-                    },
+                    onPressed: () => ToolbarActionsHelper.handleFullscreenToggle(
+                      isFullScreen: isFullScreen,
+                      onFullscreenChanged: (value) => setState(() => isFullScreen = value),
+                    ),
                   ),
                 ],
               ),
@@ -936,32 +664,85 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
               ],
             ),
             
-            // Overlay and Search Suggestions - Positioned on top of everything including toolbar
-            // if ((isTyping && searchSuggestions.isNotEmpty) || isSearchFocused)
-            //   Positioned.fill(
-            //     child: GestureDetector(
-            //       onTap: () {
-            //         setState(() {
-            //           isTyping = false;
-            //           searchSuggestions = [];
-            //           isSearchFocused = false;
-            //         });
-            //         FocusScope.of(context).unfocus();
-            //       },
-            //       behavior: HitTestBehavior.translucent,
-            //       child: Container(
-            //         color: BrowserColors.getOverlayColor(isDarkMode),
-            //       ),
-            //     ),
-            //   ),
             
             // Search suggestions overlay
             if (isTyping && searchSuggestions.isNotEmpty)
               SearchSuggestions(
                 suggestions: searchSuggestions,
-                topPosition: 57,
+                topPosition: SizeConfig.buttonHeight + SizeConfig.widthPercent(2) * 2, //  Responsive top position (button height + padding)
                 onSuggestionTap: _handleSuggestionTap,
                 searchQuery: _textController.text,
+              ),
+            
+            // ZoomBar or Toolbar at bottom based on swap setting
+            if (!isFullScreen)
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: _swapBarPositions
+                    ? // When swapped: Toolbar at bottom with background
+                      Container(
+                        decoration: BoxDecoration(
+                          color: BrowserColors.getScaffoldBackground(isDarkMode),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, -2),
+                            ),
+                          ],
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: SizeConfig.widthPercent(2),
+                          vertical: SizeConfig.widthPercent(2),
+                        ),
+                        child: BrowserToolbar(
+                          webViewController: webViewController,
+                          onHome: () => ToolbarActionsHelper.handleHome(
+                            context: context,
+                            webViewController: webViewController,
+                            onUrlChanged: (url) => setState(() => _textController.text = url),
+                          ),
+                          onBookmarks: () => ToolbarActionsHelper.handleBookmarks(
+                            context: context,
+                            webViewController: webViewController,
+                          ),
+                          onReload: () => ToolbarActionsHelper.handleReload(webViewController),
+                          onBack: () => ToolbarActionsHelper.handleBack(webViewController),
+                          onForward: () => ToolbarActionsHelper.handleForward(webViewController),
+                          onMore: () => ToolbarActionsHelper.handleMore(
+                            context: context,
+                            webViewController: webViewController,
+                            currentDeviceType: currentDeviceType,
+                            onDeviceSwitch: _switchDeviceView,
+                            onUrlSelected: navigateToUrl,
+                            onFullscreenToggle: () => setState(() => isFullScreen = !isFullScreen),
+                          ),
+                          onSettings: () => ToolbarActionsHelper.handleSettings(context),
+                          onTabs: () => ToolbarActionsHelper.handleTabs(
+                            context: context,
+                            webViewController: webViewController,
+                            tabId: tabId,
+                          ),
+                          onDownloads: () => ToolbarActionsHelper.handleDownloads(context),
+                          onHistory: () => ToolbarActionsHelper.handleHistory(context, webViewController),
+                          onDesktopView: () => ToolbarActionsHelper.handleDesktopView(
+                            currentDeviceType: currentDeviceType,
+                            onDeviceSwitch: _switchDeviceView,
+                          ),
+                          onShare: () => ToolbarActionsHelper.handleShare(webViewController),
+                        ),
+                      )
+                    : // Default: ZoomBar at bottom (if enabled)
+                      _showZoomBar
+                        ? ZoomControls(
+                            zoomLevel: zoomLevel,
+                            onZoomChanged: _handleZoomChanged,
+                            onZoomOut: _handleZoomOut,
+                            onZoomIn: _handleZoomIn,
+                          )
+                        : const SizedBox.shrink(),
               ),
           ],
         ),
@@ -977,7 +758,7 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
       searchSuggestions = [];
       isSearchFocused = false;
     });
-    FocusScope.of(context).unfocus();
+    UIHelper.unfocusKeyboard(context);
     return false; // Không thoát
   }
 
@@ -1004,7 +785,7 @@ Future<List<String>> fetchGoogleSuggestions(String query) async {
     );
     return false; // Không thoát
   }
-  await _handleTabSavingOnExit();
+  await LifecycleHelper.handleTabSavingOnExit(_tabCubit);
   // 4️⃣ Nhấn lần 2 trong 2 giây → Ẩn app về màn hình chính
   await SystemChannels.platform.invokeMethod('SystemNavigator.pop');
   return true; // ✅ Cho phép pop

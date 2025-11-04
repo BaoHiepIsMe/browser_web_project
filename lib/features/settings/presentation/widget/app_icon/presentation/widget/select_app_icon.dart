@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubits/app_icon_cubit.dart';
 import '../cubits/app_icon_state.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 
 
 
@@ -25,6 +26,7 @@ class _SelectAppIconPageState extends State<SelectAppIconPage> {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context);
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.appIcon)),
       body: BlocBuilder<AppIconCubit, AppIconState>(
@@ -38,20 +40,20 @@ class _SelectAppIconPageState extends State<SelectAppIconPage> {
           return Stack(
             children: [
               GridView.builder(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(SizeConfig.padding * 0.75), // 12
                 itemCount: state.icons.length,
                 gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                    SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
+                  crossAxisSpacing: SizeConfig.padding * 0.75, // 12
+                  mainAxisSpacing: SizeConfig.padding * 0.75, // 12
                   childAspectRatio: 0.85,
                 ),
                 itemBuilder: (context, index) {
                   final icon = state.icons[index];
                   final isSelected = icon.alias == state.currentAlias;
                   return InkWell(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(SizeConfig.borderRadius), // 12
                     onTap: () =>
                         context.read<AppIconCubit>().selectIcon(icon.alias),
                     child: Container(
@@ -64,9 +66,9 @@ class _SelectAppIconPageState extends State<SelectAppIconPage> {
                                   .outlineVariant,
                           width: isSelected ? 2 : 1,
                         ),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(SizeConfig.borderRadius), // 12
                       ),
-                      padding: const EdgeInsets.all(8),
+                      padding: EdgeInsets.all(SizeConfig.widthPercent(2)), // 8
                       child: Column(
                         children: [
                           Expanded(
@@ -76,13 +78,13 @@ class _SelectAppIconPageState extends State<SelectAppIconPage> {
                                   const Icon(Icons.broken_image),
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: SizeConfig.widthPercent(1.5)), // 6
                           Text(
                             icon.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: SizeConfig.fontSize('caption'), // 12
                               fontWeight: isSelected
                                   ? FontWeight.w600
                                   : FontWeight.normal,

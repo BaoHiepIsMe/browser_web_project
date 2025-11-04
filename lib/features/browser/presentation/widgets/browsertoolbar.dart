@@ -5,6 +5,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:provider/provider.dart';
 import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 
 class BrowserToolbar extends StatefulWidget {
   final InAppWebViewController? webViewController;
@@ -92,8 +93,13 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); // ✅ Initialize responsive
+    
     if (isLoading) {
-      return const SizedBox(height: 40, child: Center(child: CircularProgressIndicator()));
+      return SizedBox(
+        height: SizeConfig.buttonHeight, // ✅ Responsive height
+        child: const Center(child: CircularProgressIndicator()),
+      );
     }
     
 
@@ -149,15 +155,15 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
     );
     
     if (buttonWidth != null || !useExpanded) {
-      return Container(
-        width: buttonWidth ?? 40,
-        height: 40,
+      return SizedBox(
+        width: buttonWidth ?? SizeConfig.buttonHeight, // ✅ Responsive width
+        height: SizeConfig.buttonHeight, // ✅ Responsive height
         child: iconButton,
       );
     } else {
       return Expanded(
         child: SizedBox(
-          height: 40,
+          height: SizeConfig.buttonHeight, // ✅ Responsive height
           child: iconButton,
         ),
       );
@@ -181,16 +187,16 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
 
   // Tính kích thước icon dựa trên số lượng button
   double _calculateIconSize(int buttonCount) {
-    if (buttonCount <= 8) return 22.0;
-    if (buttonCount <= 10) return 20.0;
-    if (buttonCount <= 12) return 20.0;
-    return 16.0;
+    if (buttonCount <= 8) return SizeConfig.scaledIconSize(22);
+    if (buttonCount <= 10) return SizeConfig.scaledIconSize(20);
+    if (buttonCount <= 12) return SizeConfig.scaledIconSize(20);
+    return SizeConfig.scaledIconSize(16);
   }
 
   // Tính chiều rộng button dựa trên số lượng
   double? _calculateButtonWidth(int buttonCount) {
     if (buttonCount > 10) {
-      return 32.0; // Giới hạn chiều rộng khi có quá nhiều button
+      return SizeConfig.widthPercent(8); // ✅ Responsive width (8% of screen width)
     }
     return null; // Sử dụng Expanded để tự động điều chỉnh
   }

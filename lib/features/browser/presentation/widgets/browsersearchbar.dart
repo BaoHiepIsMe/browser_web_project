@@ -1,9 +1,9 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:provider/provider.dart';
 
 class BrowserSearchBar extends StatelessWidget {
@@ -28,6 +28,8 @@ class BrowserSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context); // ✅ Initialize responsive
+    
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
@@ -41,13 +43,12 @@ class BrowserSearchBar extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut,
-            height: 48, // Fixed height cho consistency
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppConstants.spacing12,
-              
+            height: SizeConfig.buttonHeight, // ✅ Responsive height
+            padding: EdgeInsets.symmetric(
+              horizontal: SizeConfig.padding, // ✅ Responsive padding
             ),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 2), // ✅ Responsive border radius (20dp equivalent)
               color: searchBarColor,
               border: Border.all(
                 color: themeProvider.isSolidTheme 
@@ -66,7 +67,7 @@ class BrowserSearchBar extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textColor,
-                      fontSize: 16,
+                      fontSize: SizeConfig.fontSize('body'), // ✅ Responsive font size
                       fontWeight: FontWeight.w500,
                     ),
                     decoration: InputDecoration(
@@ -79,7 +80,7 @@ class BrowserSearchBar extends StatelessWidget {
                       hintText: context.l10n.searchOrUrl,
                       hintStyle: TextStyle(
                         color: BrowserColors.getSecondaryTextColor(isDarkMode),
-                        fontSize: 14,
+                        fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive hint font size
                       ),
                     ),
                     onTap: () {
@@ -98,10 +99,10 @@ class BrowserSearchBar extends StatelessWidget {
                   GestureDetector(
                     onTap: onClear,
                     child: Container(
-                      padding: const EdgeInsets.all(4),
+                      padding: EdgeInsets.all(SizeConfig.widthPercent(1)), // ✅ Responsive padding
                       child: Icon(
                         Icons.close,
-                        size: 18,
+                        size: SizeConfig.scaledIconSize(18), // ✅ Responsive icon size
                         color: iconColor,
                       ),
                     ),
@@ -114,13 +115,16 @@ class BrowserSearchBar extends StatelessWidget {
         AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          width: isSearchFocused ? 80 : 0,
-          constraints: const BoxConstraints(minHeight: 0, maxHeight: 48),
+          width: isSearchFocused ? SizeConfig.widthPercent(20) : 0, // ✅ Responsive width (20% of screen)
+          constraints: BoxConstraints(
+            minHeight: 0, 
+            maxHeight: SizeConfig.buttonHeight, // ✅ Responsive max height
+          ),
           child: AnimatedOpacity(
             duration: const Duration(milliseconds: 200),
             opacity: isSearchFocused ? 1.0 : 0.0,
             child: Container(
-              margin: const EdgeInsets.only(left: 8),
+              margin: EdgeInsets.only(left: SizeConfig.widthPercent(2)), // ✅ Responsive margin
               alignment: Alignment.center,
               child: GestureDetector(
                 onTap: onCancel,
@@ -128,7 +132,7 @@ class BrowserSearchBar extends StatelessWidget {
                   context.l10n.cancel,
                   style: TextStyle(
                     color: iconColor,
-                    fontSize: 16,
+                    fontSize: SizeConfig.fontSize('body'), // ✅ Responsive font size
                     fontWeight: FontWeight.w400,
                   ),
                   overflow: TextOverflow.clip,

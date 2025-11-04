@@ -3,6 +3,7 @@ import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/features/settings/presentation/screens/custom_button_bar_screen.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:provider/provider.dart';
 
 class CustomBarButton extends StatelessWidget {
@@ -10,13 +11,24 @@ class CustomBarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Initialize SizeConfig for responsive sizing
+    SizeConfig.init(context);
+    
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     final iconColor = themeProvider.getIconColor(isDarkMode);
     
+    // Responsive values cho Android & iOS
+    final bottomPadding = SizeConfig.heightPercent(3.5);
+    final horizontalPadding = SizeConfig.padding;
+    final buttonHeight = SizeConfig.buttonHeight;
+    final borderRadius = SizeConfig.borderRadius;
+    final iconSize = SizeConfig.scaledIconSize(23);
+    final fontSize = SizeConfig.fontSize('h3');
+    
     return Padding(
-      padding: EdgeInsets.only(bottom: 30),
+      padding: EdgeInsets.only(bottom: bottomPadding),
       child: GestureDetector(
         onTap: () {
           Navigator.push(
@@ -27,49 +39,56 @@ class CustomBarButton extends StatelessWidget {
           );
         },
         child: Container(
-        height: 50,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: BrowserColors.getCardColor(isDarkMode),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: BrowserColors.getBorderColor(isDarkMode),
-            width: 1,
+          height: buttonHeight,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: BrowserColors.getCardColor(isDarkMode),
+            borderRadius: BorderRadius.circular(borderRadius),
+            border: Border.all(
+              color: BrowserColors.getBorderColor(isDarkMode),
+              width: 1,
+            ),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Container(
-              child: Row(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    child: Icon(
-                      Icons.ballot_rounded,
-                      size: 23,
-                      color: iconColor,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                      child: Icon(
+                        Icons.ballot_rounded,
+                        size: iconSize,
+                        color: iconColor,
+                      ),
                     ),
-                  ),
-                  Text(
-                    context.l10n.customBarButton,
-                    style: TextStyle(
-                      fontSize: 20, 
-                      color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          context.l10n.customBarButton,
+                          style: TextStyle(
+                            fontSize: fontSize,
+                            color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.only(right: 10),
-              child: Icon(
-                Icons.chevron_right, 
-                color: BrowserColors.getSecondaryTextColor(isDarkMode),
+              Padding(
+                padding: EdgeInsets.only(right: horizontalPadding),
+                child: Icon(
+                  Icons.chevron_right,
+                  size: iconSize,
+                  color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );

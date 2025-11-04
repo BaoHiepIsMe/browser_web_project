@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:crypto/crypto.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
@@ -123,17 +124,18 @@ class _OtherSettingsState extends State<OtherSettings> {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.init(context);
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     final iconColor = themeProvider.getIconColor(isDarkMode);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 25),
+      padding: EdgeInsets.only(bottom: SizeConfig.padding * 1.56), // 25
       child: Container(
         decoration: BoxDecoration(
           color: BrowserColors.getCardColor(isDarkMode),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.83), // 10
           border: Border.all(
             color: BrowserColors.getBorderColor(isDarkMode),
             width: 1,
@@ -143,30 +145,30 @@ class _OtherSettingsState extends State<OtherSettings> {
           children: [
             // Version
             SizedBox(
-              height: 50,
+              height: SizeConfig.buttonHeight * 1.04, // 50
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 17),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 1.06), // 17
                         child: Icon(
                           Icons.gavel_rounded,
-                          size: 20,
+                          size: SizeConfig.scaledIconSize(20),
                         ),
                       ),
                       Text(
                         context.l10n.version,
                         style: TextStyle(
-                          fontSize: 20, 
+                          fontSize: SizeConfig.fontSize('h2'), // 20
                           color: iconColor,
                         ),
                       ),
                     ],
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(right: 20),
+                    padding: EdgeInsets.only(right: SizeConfig.padding * 1.25), // 20
                     child: Text(
                       _buildNumber.isNotEmpty
                           ? "$_version ($_buildNumber)"
@@ -174,6 +176,7 @@ class _OtherSettingsState extends State<OtherSettings> {
                       style: TextStyle(
                         color:
                             BrowserColors.getSecondaryTextColor(isDarkMode),
+                        fontSize: SizeConfig.fontSize('caption'),
                       ),
                     ),
                   ),
@@ -182,7 +185,7 @@ class _OtherSettingsState extends State<OtherSettings> {
             ),
             Divider(
               height: 1,
-              indent: 56,
+              indent: SizeConfig.padding * 3.5, // 56
               color: BrowserColors.getBorderColor(isDarkMode),
             ),
 
@@ -191,30 +194,30 @@ class _OtherSettingsState extends State<OtherSettings> {
               onTap: _copySupportCode,
               child: Container(
                 color: Colors.transparent,
-                height: 50,
+                height: SizeConfig.buttonHeight * 1.04, // 50
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 17),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 1.06), // 17
                           child: Icon(
                             Icons.qr_code,
-                            size: 20,
+                            size: SizeConfig.scaledIconSize(20),
                           ),
                         ),
                         Text(
                           context.l10n.supportCode,
                           style: TextStyle(
-                            fontSize: 20, 
+                            fontSize: SizeConfig.fontSize('h2'), // 20
                             color: iconColor,
                           ),
                         ),
                       ],
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(right: 20),
+                      padding: EdgeInsets.only(right: SizeConfig.padding * 1.25), // 20
                       child: Row(
                         children: [
                           Text(
@@ -223,12 +226,13 @@ class _OtherSettingsState extends State<OtherSettings> {
                               color:
                                   BrowserColors.getSecondaryTextColor(isDarkMode),
                               fontFamily: 'monospace',
+                              fontSize: SizeConfig.fontSize('caption'),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: SizeConfig.widthPercent(2)), // 8
                           Icon(
                             Icons.copy,
-                            size: 16,
+                            size: SizeConfig.scaledIconSize(16),
                             color: BrowserColors.getSecondaryTextColor(isDarkMode),
                           ),
                         ],
