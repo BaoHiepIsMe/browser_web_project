@@ -26,12 +26,58 @@ class WebViewDownloadInterceptor {
     controller.evaluateJavascript(source: _getDownloadDetectionScript());
   }
 
+  /// Check if URL should show download option instead of navigating
+  bool shouldInterceptNavigation(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return false;
+    
+    final path = uri.path.toLowerCase();
+    
+    // Intercept direct media file URLs
+    final mediaExtensions = ['.mp4', '.avi', '.mov', '.mkv', '.mp3', '.wav', '.pdf', '.doc', '.docx', '.zip', '.rar'];
+    
+    for (final ext in mediaExtensions) {
+      if (path.endsWith(ext)) {
+        debugPrint('Intercepting media file navigation: $url');
+        return true;
+      }
+    }
+    
+    return false;
+  }
+
+  /// Handle intercepted navigation for media files
+  void handleInterceptedNavigation(String url, BuildContext context) {
+    final fileName = getSuggestedFileName(url) ?? url.split('/').last;
+    
+    // Show download dialog instead of navigating
+    _downloadManager.handleDownloadRequest(
+      context: context,
+      url: url,
+      fileName: fileName,
+    );
+  }
+
   /// Handle download request from web view
   void _handleDownloadRequest(String url, String? fileName) {
+    debugPrint('Download detected: $url, fileName: $fileName');
+    
+    // Always attempt download for detected files
     if (_downloadManager.isDownloadableUrl(url)) {
-      // This will be handled by the browser when the context is available
-      debugPrint('Download detected: $url');
+      // Store for later handling when context is available
+      _pendingDownloads[url] = fileName;
+      debugPrint('Added to pending downloads: $url');
     }
+  }
+  
+  // Store pending downloads
+  final Map<String, String?> _pendingDownloads = {};
+  
+  /// Get and clear pending downloads
+  Map<String, String?> getPendingDownloads() {
+    final downloads = Map<String, String?>.from(_pendingDownloads);
+    _pendingDownloads.clear();
+    return downloads;
   }
 
   /// Get JavaScript code to detect download links
@@ -92,10 +138,7 @@ class WebViewDownloadInterceptor {
     ''';
   }
 
-  /// Handle navigation to download URLs
-  bool shouldInterceptNavigation(String url) {
-    return _downloadManager.isDownloadableUrl(url);
-  }
+
 
   /// Get suggested filename from URL
   String? getSuggestedFileName(String url) {

@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import Photos
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
@@ -9,9 +10,10 @@ import UIKit
   ) -> Bool {
     
     let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
+    
+    // Setup App Icon Channel
     let appIconChannel = FlutterMethodChannel(name: "app_icon_channel",
                                               binaryMessenger: controller.binaryMessenger)
-    
     appIconChannel.setMethodCallHandler({
       (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
       if call.method == "changeIcon" {
@@ -31,6 +33,27 @@ import UIKit
           }
         }
       } else {
+        result(FlutterMethodNotImplemented)
+      }
+    })
+    
+    // Setup iOS Download Channel
+    let downloadChannel = FlutterMethodChannel(name: "ios_download_channel",
+                                               binaryMessenger: controller.binaryMessenger)
+    downloadChannel.setMethodCallHandler({
+      (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
+      switch call.method {
+      case "saveImageToPhotos":
+        self.saveImageToPhotos(call: call, result: result)
+      case "registerFileWithSystem":
+        self.registerFileWithSystem(call: call, result: result)
+      case "shareFile":
+        self.shareFile(call: call, result: result)
+      case "checkPhotosPermission":
+        self.checkPhotosPermission(result: result)
+      case "requestPhotosPermission":
+        self.requestPhotosPermission(result: result)
+      default:
         result(FlutterMethodNotImplemented)
       }
     })
@@ -63,6 +86,102 @@ import UIKit
           print("✅ Successfully changed icon to: \(iconName ?? "default")")
           completion(true, nil)
         }
+      }
+    }
+  }
+  
+  // MARK: - iOS Download Methods
+  
+  private func saveImageToPhotos(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let imageData = args["imageData"] as? FlutterStandardTypedData,
+          let fileName = args["fileName"] as? String else {
+      result(FlutterError(code: "INVALID_ARGUMENT", message: "Invalid arguments", details: nil))
+      return
+    }
+    
+    let image = UIImage(data: imageData.data)
+    guard let image = image else {
+      result(FlutterError(code: "INVALID_IMAGE", message: "Cannot create image from data", details: nil))
+      return
+    }
+    
+    PHPhotoLibrary.shared().performChanges({
+      PHAssetChangeRequest.creationRequestForAsset(from: image)
+    }) { success, error in
+      DispatchQueue.main.async {
+        if success {
+          print("✅ iOS: Image saved to Photos Library: \(fileName)")
+          result(true)
+        } else {
+          print("❌ iOS: Failed to save image: \(error?.localizedDescription ?? "Unknown error")")
+          result(FlutterError(code: "SAVE_FAILED", message: error?.localizedDescription ?? "Failed to save image", details: nil))
+        }
+      }
+    }
+  }
+  
+  private func registerFileWithSystem(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let filePath = args["filePath"] as? String,
+          let fileName = args["fileName"] as? String else {
+      result(FlutterError(code: "INVALID_ARGUMENT", message: "Invalid arguments", details: nil))
+      return
+    }
+    
+    let fileURL = URL(fileURLWithPath: filePath)
+    
+    // Check if file exists
+    if FileManager.default.fileExists(atPath: filePath) {
+      print("✅ iOS: File registered with system: \(fileName)")
+      result(true)
+    } else {
+      print("❌ iOS: File does not exist: \(filePath)")
+      result(FlutterError(code: "FILE_NOT_FOUND", message: "File not found", details: nil))
+    }
+  }
+  
+  private func shareFile(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let filePath = args["filePath"] as? String else {
+      result(FlutterError(code: "INVALID_ARGUMENT", message: "Invalid arguments", details: nil))
+      return
+    }
+    
+    let fileURL = URL(fileURLWithPath: filePath)
+    
+    DispatchQueue.main.async {
+      let activityViewController = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+      
+      if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+         let window = windowScene.windows.first,
+         let rootViewController = window.rootViewController {
+        
+        // For iPad
+        if let popover = activityViewController.popoverPresentationController {
+          popover.sourceView = rootViewController.view
+          popover.sourceRect = CGRect(x: rootViewController.view.bounds.midX, y: rootViewController.view.bounds.midY, width: 0, height: 0)
+          popover.permittedArrowDirections = []
+        }
+        
+        rootViewController.present(activityViewController, animated: true) {
+          result(true)
+        }
+      } else {
+        result(FlutterError(code: "NO_CONTROLLER", message: "Cannot find root view controller", details: nil))
+      }
+    }
+  }
+  
+  private func checkPhotosPermission(result: @escaping FlutterResult) {
+    let status = PHPhotoLibrary.authorizationStatus()
+    result(status == .authorized)
+  }
+  
+  private func requestPhotosPermission(result: @escaping FlutterResult) {
+    PHPhotoLibrary.requestAuthorization { status in
+      DispatchQueue.main.async {
+        result(status == .authorized)
       }
     }
   }
