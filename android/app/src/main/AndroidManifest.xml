@@ -28,6 +28,10 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
         </activity>
 
         <!-- Alias mặc định (enable = true) -->
@@ -37,12 +41,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:label="Browser Personal"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+            android:targetActivity=".MainActivity" />
 
         <!-- Các alias khác (enable=false) với intent-filter -->
         <activity-alias
@@ -51,12 +50,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_blue"
             android:label="Browser Personal"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+            android:targetActivity=".MainActivity" />
 
         <activity-alias
             android:name=".IconGreenBlue"
@@ -64,12 +58,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_green_blue"
             android:label="Browser Personal"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+            android:targetActivity=".MainActivity" />
 
         <activity-alias
             android:name=".IconGreen"
@@ -77,12 +66,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_greenn"
             android:label="Browser Personal"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+            android:targetActivity=".MainActivity" />
 
         <activity-alias
             android:name=".IconGrey"
@@ -90,12 +74,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_grey"
             android:label="Browser Personal"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+            android:targetActivity=".MainActivity" />
 
         <activity-alias
             android:name=".IconPinkPurple"
@@ -103,12 +82,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_pink_purple"
             android:label="Browser Personal"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+            android:targetActivity=".MainActivity" />
 
         <activity-alias
             android:name=".IconRed"
@@ -116,12 +90,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_red"
             android:label="Browser Personal"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+            android:targetActivity=".MainActivity" />
 
         <activity-alias
             android:name=".IconYellowGreen"
@@ -129,12 +98,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_yellow_green"
             android:label="Browser Personal"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+            android:targetActivity=".MainActivity" />
 
         <activity-alias
             android:name=".IconYellowWhite"
@@ -142,12 +106,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_yellow_white"
             android:label="Browser Personal"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+            android:targetActivity=".MainActivity" />
 
         <!-- Flutter embedding -->
         <meta-data

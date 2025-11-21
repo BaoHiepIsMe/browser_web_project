@@ -3,8 +3,6 @@ import 'package:browser_web_project/features/settings/presentation/widget/app_ic
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../cubits/app_icon_cubit.dart';
-import '../cubits/app_icon_state.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/core/responsive/responsive.dart';
 
