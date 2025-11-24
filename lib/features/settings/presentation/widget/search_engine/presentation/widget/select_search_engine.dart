@@ -1,3 +1,4 @@
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/presentation/cubits/search_engine_cubit.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/presentation/cubits/search_engine_state.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +26,7 @@ class _SelectSearchEngineState extends State<SelectSearchEngine> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Select Search Engine'),
+        title: Text(context.l10n.selectSearchEngine),
       ),
       body: BlocBuilder<SearchEngineCubit, SearchEngineState>(
         builder: (context, state) {

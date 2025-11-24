@@ -3,8 +3,6 @@ import 'package:browser_web_project/features/settings/presentation/widget/app_ic
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../cubits/app_icon_cubit.dart';
-import '../cubits/app_icon_state.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/core/responsive/responsive.dart';
 
@@ -22,6 +20,31 @@ class _SelectAppIconPageState extends State<SelectAppIconPage> {
   void initState() {
     super.initState();
     Future.microtask(() => context.read<AppIconCubit>().loadIcons());
+  }
+
+  String _getLocalizedIconTitle(BuildContext context, String englishTitle) {
+    switch (englishTitle) {
+      case 'Default':
+        return context.l10n.iconDefault;
+      case 'Grey':
+        return context.l10n.iconGrey;
+      case 'Blue':
+        return context.l10n.iconBlue;
+      case 'Green':
+        return context.l10n.iconGreen;
+      case 'GreenBlue':
+        return context.l10n.iconGreenBlue;
+      case 'PinkPurple':
+        return context.l10n.iconPinkPurple;
+      case 'Red-Orange':
+        return context.l10n.iconRedOrange;
+      case 'YellowGreen':
+        return context.l10n.iconYellowGreen;
+      case 'YellowWhite':
+        return context.l10n.iconYellowWhite;
+      default:
+        return englishTitle; // fallback to original
+    }
   }
 
   @override
@@ -80,7 +103,7 @@ class _SelectAppIconPageState extends State<SelectAppIconPage> {
                           ),
                           SizedBox(height: SizeConfig.widthPercent(1.5)), // 6
                           Text(
-                            icon.title,
+                            _getLocalizedIconTitle(context, icon.title),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

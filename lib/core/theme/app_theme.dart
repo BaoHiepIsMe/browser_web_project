@@ -46,7 +46,7 @@ class AppThemeManager {
 
   /// Get background color based on current theme
   static Color getBackgroundColor(BuildContext context) {
-    return Theme.of(context).colorScheme.background;
+    return Theme.of(context).colorScheme.surface;
   }
 
   /// Get surface color based on current theme

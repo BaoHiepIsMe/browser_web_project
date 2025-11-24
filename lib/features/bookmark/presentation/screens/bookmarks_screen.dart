@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/bookmark/bookmark.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import '../widgets/widgets.dart';
 
 class BookmarksScreen extends StatefulWidget {
@@ -40,8 +41,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     final args =
         ModalRoute.of(context)?.settings.arguments as Map<String, String>?;
 
-    final title = args?['title'] ?? 'No Title';
-    final url = args?['url'] ?? 'No URL';
+    final title = args?['title'] ?? context.l10n.noTitle;
+    final url = args?['url'] ?? context.l10n.noUrl;
 
     return Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),

@@ -4,8 +4,32 @@ import 'package:browser_web_project/core/providers/language_provider.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
-class LanguageSelectionScreen extends StatelessWidget {
+class LanguageSelectionScreen extends StatefulWidget {
   const LanguageSelectionScreen({super.key});
+
+  @override
+  State<LanguageSelectionScreen> createState() => _LanguageSelectionScreenState();
+}
+
+class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
+  String _searchQuery = '';
+  
+  List<MapEntry<String, Map<String, String>>> get _filteredLanguages {
+    final allLanguages = LanguageProvider.supportedLanguages.entries.toList()
+      ..sort((a, b) => a.value['name']!.compareTo(b.value['name']!));
+    
+    if (_searchQuery.isEmpty) {
+      return allLanguages;
+    }
+    
+    return allLanguages.where((entry) {
+      final languageName = entry.value['name']!.toLowerCase();
+      final nativeName = entry.value['nativeName']!.toLowerCase();
+      final query = _searchQuery.toLowerCase();
+      
+      return languageName.contains(query) || nativeName.contains(query);
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,41 +117,160 @@ class LanguageSelectionScreen extends StatelessWidget {
               
               const SizedBox(height: 10),
               
+              // Search bar
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  child: TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Search languages...',
+                      prefixIcon: Icon(
+                        Icons.search,
+                        color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                      ),
+                      suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: Icon(
+                              Icons.clear,
+                              color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                _searchQuery = '';
+                              });
+                            },
+                          )
+                        : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: BrowserColors.getBorderColor(isDarkMode),
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: BrowserColors.getBorderColor(isDarkMode),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: BrowserColors.getAccentColor(isDarkMode),
+                          width: 2,
+                        ),
+                      ),
+                      filled: true,
+                      fillColor: BrowserColors.getCardColor(isDarkMode),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    ),
+                    style: TextStyle(
+                      color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        _searchQuery = value;
+                      });
+                    },
+                  ),
+                ),
+              ),
+              
               // Language List
               Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: LanguageProvider.supportedLanguages.length,
-                  itemBuilder: (context, index) {
-                    final languageCode = LanguageProvider.supportedLanguages.keys.elementAt(index);
-                    final languageInfo = LanguageProvider.supportedLanguages[languageCode]!;
-                    final isSelected = languageProvider.currentLocale.languageCode == languageCode;
+                child: _filteredLanguages.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.search_off,
+                            size: 64,
+                            color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'No languages found',
+                            style: TextStyle(
+                              color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                              fontSize: 16,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Try a different search term',
+                            style: TextStyle(
+                              color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: _filteredLanguages.length,
+                      itemBuilder: (context, index) {
+                        final entry = _filteredLanguages[index];
+                        final languageCode = entry.key;
+                        final languageInfo = entry.value;
+                        final isSelected = languageProvider.currentLocale.languageCode == languageCode;
                     
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _LanguageTile(
-                        languageCode: languageCode,
-                        languageName: languageInfo['name']!,
-                        nativeName: languageInfo['nativeName']!,
-                        isSelected: isSelected,
-                        isDarkMode: isDarkMode,
-                        onTap: () async {
+                      child: AnimatedContainer(
+                        duration: Duration(milliseconds: 300 + (index * 50)),
+                        curve: Curves.easeOutBack,
+                        child: _LanguageTile(
+                          languageCode: languageCode,
+                          languageName: languageInfo['name']!,
+                          nativeName: languageInfo['nativeName']!,
+                          flag: languageInfo['flag']!,
+                          isSelected: isSelected,
+                          isDarkMode: isDarkMode,
+                          onTap: () async {
                           await languageProvider.setLanguage(languageCode);
                           if (context.mounted) {
                             // Show a snackbar to confirm language change
+                            String message;
+                            switch (languageCode) {
+                              case 'en':
+                                message = 'Language changed to English';
+                                break;
+                              case 'vi':
+                                message = 'Đã chuyển sang Tiếng Việt';
+                                break;
+                              case 'zh':
+                                message = '已切换至简体中文';
+                                break;
+                              case 'zh_TW':
+                                message = '已切換至繁體中文';
+                                break;
+                              case 'ja':
+                                message = '日本語に変更しました';
+                                break;
+                              case 'ko':
+                                message = '한국어로 변경되었습니다';
+                                break;
+                              default:
+                                message = 'Language changed to ${languageInfo['name']}';
+                            }
+                            
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(
-                                  languageCode == 'en' 
-                                    ? 'Language changed to English'
-                                    : 'Đã chuyển sang Tiếng Việt',
-                                ),
+                                content: Text(message),
                                 duration: const Duration(seconds: 2),
                                 backgroundColor: BrowserColors.getAccentColor(isDarkMode),
                               ),
                             );
+                            
+                            // Force rebuild the entire app to apply language changes
+                            // Pop back to settings and let the app rebuild naturally
+                            Navigator.of(context).pop();
                           }
                         },
+                        ),
                       ),
                     );
                   },
@@ -145,6 +288,7 @@ class _LanguageTile extends StatelessWidget {
   final String languageCode;
   final String languageName;
   final String nativeName;
+  final String flag;
   final bool isSelected;
   final bool isDarkMode;
   final VoidCallback onTap;
@@ -153,6 +297,7 @@ class _LanguageTile extends StatelessWidget {
     required this.languageCode,
     required this.languageName,
     required this.nativeName,
+    required this.flag,
     required this.isSelected,
     required this.isDarkMode,
     required this.onTap,
@@ -160,9 +305,13 @@ class _LanguageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return AnimatedScale(
+      scale: 1.0,
+      duration: const Duration(milliseconds: 100),
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
           color: isSelected 
@@ -178,7 +327,7 @@ class _LanguageTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Language icon with letter
+            // Language flag icon
             Container(
               width: 50,
               height: 50,
@@ -196,13 +345,9 @@ class _LanguageTile extends StatelessWidget {
               ),
               child: Center(
                 child: Text(
-                  languageCode.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: isSelected 
-                      ? BrowserColors.getAccentColor(isDarkMode)
-                      : BrowserColors.getPrimaryTextColor(isDarkMode),
+                  flag,
+                  style: const TextStyle(
+                    fontSize: 24,
                   ),
                 ),
               ),
@@ -262,6 +407,7 @@ class _LanguageTile extends StatelessWidget {
                 ),
               ),
           ],
+        ),
         ),
       ),
     );

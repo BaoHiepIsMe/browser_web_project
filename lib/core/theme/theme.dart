@@ -300,8 +300,6 @@ class AppTheme {
     onError: AppColors.textOnPrimary,
     onSurface: AppColors.textPrimary,
     outline: AppColors.border,
-    background: AppColors.background,
-    onBackground: AppColors.textPrimary,
   );
 
   /// Dark color scheme
@@ -318,8 +316,6 @@ class AppTheme {
     onError: AppColors.textOnPrimary,
     onSurface: AppColors.textOnDark,
     outline: AppColors.borderDark,
-    background: AppColors.backgroundDark,
-    onBackground: AppColors.textOnDark,
   );
 
   /// Build text theme with specified color

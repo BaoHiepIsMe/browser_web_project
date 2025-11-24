@@ -84,7 +84,7 @@ class _RestoreTabsTileState extends State<RestoreTabsTile> {
                 ),
                 Switch(
                   value: restoreTabs,
-                  activeColor: BrowserColors.getAccentColor(isDarkMode),
+                  activeThumbColor: BrowserColors.getAccentColor(isDarkMode),
                   onChanged: _togglePinnedMode, //  gọi hàm save state
                 ),
               ],

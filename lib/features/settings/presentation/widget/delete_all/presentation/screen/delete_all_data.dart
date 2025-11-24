@@ -92,28 +92,36 @@ class DeleteAllPage extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Icon(
-                            Icons.delete_outline_rounded,
-                            size: 23,
-                            color: isDarkMode
-                                ? BrowserColors.darkError
-                                : BrowserColors.lightError,
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Icon(
+                              Icons.delete_outline_rounded,
+                              size: 23,
+                              color: isDarkMode
+                                  ? BrowserColors.darkError
+                                  : BrowserColors.lightError,
+                            ),
                           ),
-                        ),
-                        Text(
-                          context.l10n.deleteAllData,
-                          style: TextStyle(
-                            fontSize: 20,
-                            color: isDarkMode
-                                ? BrowserColors.darkError
-                                : BrowserColors.lightError,
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                context.l10n.deleteAllData,
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  color: isDarkMode
+                                      ? BrowserColors.darkError
+                                      : BrowserColors.lightError,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(right: 10),

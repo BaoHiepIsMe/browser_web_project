@@ -8,7 +8,6 @@ import 'package:browser_web_project/features/browser/browser.dart';
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';

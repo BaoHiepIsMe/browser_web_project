@@ -12,6 +12,7 @@
 /// 
 /// Author: Browser Development Team
 /// Date: October 31, 2025
+library;
 
 export 'responsive_constants.dart';
 export 'size_config.dart';

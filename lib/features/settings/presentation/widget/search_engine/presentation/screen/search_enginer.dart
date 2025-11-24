@@ -7,7 +7,6 @@ import 'package:browser_web_project/features/settings/presentation/widget/search
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/presentation/widget/select_search_engine.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 

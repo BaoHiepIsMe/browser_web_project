@@ -1,4 +1,3 @@
-import 'package:browser_web_project/features/settings/presentation/widget/delete_all/presentation/cubits/delete_all_cubit.dart';
 import 'package:browser_web_project/features/settings/settings.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/services/auto_theme_service.dart';
