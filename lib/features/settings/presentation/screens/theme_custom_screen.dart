@@ -6,7 +6,7 @@ import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 
 class ThemeCustomScreen extends StatelessWidget {
-  const ThemeCustomScreen({Key? key}) : super(key: key);
+  const ThemeCustomScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +29,12 @@ class ThemeCustomScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                context.l10n.dynamicThemes,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  context.l10n.dynamicThemes,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
+                ),
               ),
               const SizedBox(height: 16),
               Container(
@@ -61,9 +64,12 @@ class ThemeCustomScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 14, color: subtitleColor),
               ),
               const SizedBox(height: 32),
-              Text(
-                context.l10n.solidThemes,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  context.l10n.solidThemes,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
+                ),
               ),
               const SizedBox(height: 16),
               Container(
@@ -102,30 +108,38 @@ class ThemeCustomScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.brightness_auto,
-                              color: BrowserColors.getAccentColor(isDarkMode),
-                              size: 20,
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              context.l10n.autoDarkMode,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.brightness_auto,
+                                color: BrowserColors.getAccentColor(isDarkMode),
+                                size: 20,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    context.l10n.autoDarkMode,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         Switch(
                           value: autoThemeService.isAutoThemeEnabled,
                           onChanged: (value) {
                             autoThemeService.setAutoThemeEnabled(value);
                           },
-                          activeColor: BrowserColors.getAccentColor(isDarkMode),
+                          activeThumbColor: BrowserColors.getAccentColor(isDarkMode),
                           inactiveThumbColor: BrowserColors.getSecondaryTextColor(isDarkMode),
                           inactiveTrackColor: BrowserColors.getBorderColor(isDarkMode),
                         ),
@@ -162,12 +176,16 @@ class ThemeCustomScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        context.l10n.manualThemeSelection,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          context.l10n.manualThemeSelection,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -245,7 +263,7 @@ class ThemeCustomScreen extends StatelessWidget {
           if (info['sunrise'] != null && info['sunset'] != null) ...[
             const SizedBox(height: 5),
             Text(
-              "🌅 ${context.l10n.sunrise}: ${info['sunrise']} | � ${context.l10n.sunset}: ${info['sunset']}",
+              "🌅 ${context.l10n.sunrise}: ${info['sunrise']} | 🌇 ${context.l10n.sunset}: ${info['sunset']}",
               style: TextStyle(
                 fontSize: 11,
                 color: BrowserColors.getPrimaryTextColor(isDarkMode),
@@ -312,21 +330,29 @@ class ThemeCustomScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: isSelected 
-                          ? BrowserColors.getAccentColor(isDarkMode)
-                          : BrowserColors.getPrimaryTextColor(isDarkMode),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: isSelected 
+                            ? BrowserColors.getAccentColor(isDarkMode)
+                            : BrowserColors.getPrimaryTextColor(isDarkMode),
+                        ),
                       ),
                     ),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                        ),
                       ),
                     ),
                   ],
@@ -379,7 +405,12 @@ class ThemeCustomScreen extends StatelessWidget {
           ],
           
           const SizedBox(width: 8),
-          Text(displayLabel, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(displayLabel, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+            ),
+          ),
            
         ],
       ),
@@ -421,7 +452,12 @@ class ThemeCustomScreen extends StatelessWidget {
         children: [
           Icon(icon, color: color),
           const SizedBox(width: 8),
-          Text(displayLabel, style: TextStyle(color: isDarkMode ? Colors.white : Colors.black, fontWeight: FontWeight.bold)),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(displayLabel, style: TextStyle(color: isDarkMode ? Colors.white : Colors.black, fontWeight: FontWeight.bold)),
+            ),
+          ),
           if (!unlocked) ...[
             const SizedBox(width: 8),
             const Icon(Icons.lock, color: Colors.grey, size: 18),

@@ -81,7 +81,7 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
                       onChanged: (val) {
                         _saveDesktopPreference(val);
                       },
-                      activeColor: iconColor,
+                      activeThumbColor: iconColor,
                       inactiveThumbColor: BrowserColors.getSecondaryTextColor(isDarkMode),
                       inactiveTrackColor: BrowserColors.getBorderColor(isDarkMode),
                     ),

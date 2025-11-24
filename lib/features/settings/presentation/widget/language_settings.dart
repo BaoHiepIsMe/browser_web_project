@@ -63,14 +63,17 @@ class LanguageSettings extends StatelessWidget {
                                 color: BrowserColors.getAccentColor(isDarkMode),
                               ),
                             ),
-                            Flexible(
-                              child: Text(
-                                context.l10n.languageSettings,
-                                style: TextStyle(
-                                  fontSize: titleFontSize,
-                                  color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  context.l10n.languageSettings,
+                                  style: TextStyle(
+                                    fontSize: titleFontSize,
+                                    color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                                  ),
                                 ),
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
@@ -82,7 +85,24 @@ class LanguageSettings extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             // Show current language name
-                            
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: SizeConfig.widthPercent(2),
+                                vertical: SizeConfig.heightPercent(0.5),
+                              ),
+                              decoration: BoxDecoration(
+                                color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.6),
+                              ),
+                              child: Text(
+                                languageProvider.currentLanguageName,
+                                style: TextStyle(
+                                  fontSize: badgeFontSize,
+                                  color: BrowserColors.getAccentColor(isDarkMode),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
                             SizedBox(width: SizeConfig.widthPercent(2)),
                             Icon(
                               Icons.chevron_right,

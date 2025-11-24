@@ -1,6 +1,5 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/core/theme/app_styles.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/responsive/responsive.dart';

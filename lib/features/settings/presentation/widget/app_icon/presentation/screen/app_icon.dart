@@ -1,4 +1,5 @@
 import 'package:browser_web_project/core/theme/browser_colors.dart';
+import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/app_icon/data/datasources/app_icon_data_source.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/app_icon/data/repositories/app_icon_repository_impl.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/app_icon/domain/usecases/change_app_icon.dart';
@@ -62,7 +63,7 @@ class AppIconTile extends StatelessWidget {
                       color: BrowserColors.getPrimaryTextColor(isDarkMode)),
                 ),
                 Text(
-                  "App Icon",
+                  context.l10n.appIcon,
                   style: TextStyle(
                     fontSize: 20,
                     color: BrowserColors.getPrimaryTextColor(isDarkMode),

@@ -343,7 +343,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: iconColor,
+            activeThumbColor: iconColor,
             inactiveThumbColor: BrowserColors.getSecondaryTextColor(isDarkMode),
             inactiveTrackColor: BrowserColors.getBorderColor(isDarkMode),
           ),

@@ -273,6 +273,14 @@ class MyApp extends StatelessWidget {
               supportedLocales: const [
                 Locale('en'), // English
                 Locale('vi'), // Vietnamese
+                Locale('zh'), // Chinese (Simplified)
+                Locale('es'), // Spanish
+                Locale('fr'), // French
+                Locale('de'), // German
+                Locale('ja'), // Japanese
+                Locale('ko'), // Korean
+                Locale('ru'), // Russian
+                Locale('pt'), // Portuguese
               ],
               routes: {
                 '/bookmarks': (context) => const BookmarksScreen(),

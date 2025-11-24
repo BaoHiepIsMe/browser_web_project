@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 

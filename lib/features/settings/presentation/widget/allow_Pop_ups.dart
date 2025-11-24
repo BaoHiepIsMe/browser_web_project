@@ -97,7 +97,7 @@ class _AllowPopUpsState extends State<AllowPopUps> {
                     ),
                     Switch(
                       value: _allowPopups,
-                      activeColor: BrowserColors.getAccentColor(isDarkMode),
+                      activeThumbColor: BrowserColors.getAccentColor(isDarkMode),
                       onChanged: _togglePopups,
                     ),
                   ],

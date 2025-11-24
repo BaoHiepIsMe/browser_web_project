@@ -8,7 +8,7 @@ class LanguageProvider extends ChangeNotifier {
   Locale get currentLocale => _currentLocale;
   String get currentLanguageName => _currentLanguageName;
 
-  // Supported languages
+  // Supported languages - Top 10 most popular languages
   static const Map<String, Map<String, String>> supportedLanguages = {
     'en': {
       'name': 'English',
@@ -20,6 +20,46 @@ class LanguageProvider extends ChangeNotifier {
       'nativeName': 'Tiếng Việt',
       'flag': '🇻🇳',
     },
+    'zh': {
+      'name': 'Chinese (Simplified)',
+      'nativeName': '简体中文',
+      'flag': '🇨🇳',
+    },
+    'es': {
+      'name': 'Spanish',
+      'nativeName': 'Español',
+      'flag': '🇪🇸',
+    },
+    'fr': {
+      'name': 'French',
+      'nativeName': 'Français',
+      'flag': '🇫🇷',
+    },
+    'de': {
+      'name': 'German',
+      'nativeName': 'Deutsch',
+      'flag': '🇩🇪',
+    },
+    'ja': {
+      'name': 'Japanese',
+      'nativeName': '日本語',
+      'flag': '🇯🇵',
+    },
+    'ko': {
+      'name': 'Korean',
+      'nativeName': '한국어',
+      'flag': '🇰🇷',
+    },
+    'ru': {
+      'name': 'Russian',
+      'nativeName': 'Русский',
+      'flag': '🇷🇺',
+    },
+    'pt': {
+      'name': 'Portuguese',
+      'nativeName': 'Português',
+      'flag': '🇵🇹',
+    },
   };
 
   LanguageProvider() {
@@ -27,11 +67,21 @@ class LanguageProvider extends ChangeNotifier {
   }
 
   Future<void> setLanguage(String languageCode) async {
+    debugPrint('🌐 Setting language to: $languageCode');
     if (supportedLanguages.containsKey(languageCode)) {
-      _currentLocale = Locale(languageCode);
+      // Handle special locale codes like zh_TW
+      if (languageCode.contains('_')) {
+        final parts = languageCode.split('_');
+        _currentLocale = Locale(parts[0], parts[1]);
+      } else {
+        _currentLocale = Locale(languageCode);
+      }
       _currentLanguageName = supportedLanguages[languageCode]!['name']!;
       await _saveLanguage(languageCode);
+      debugPrint('🌐 Language changed to: $_currentLanguageName ($_currentLocale)');
       notifyListeners();
+    } else {
+      debugPrint('🌐 Language $languageCode not supported');
     }
   }
 

@@ -191,57 +191,55 @@ class _OtherSettingsState extends State<OtherSettings> {
 
             // Support Code
             GestureDetector(
-              onTap: _copySupportCode,
-              child: Container(
-                color: Colors.transparent,
-                height: SizeConfig.buttonHeight * 1.04, // 50
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 1.06), // 17
-                          child: Icon(
-                            Icons.qr_code,
-                            size: SizeConfig.scaledIconSize(20),
-                          ),
-                        ),
-                        Text(
-                          context.l10n.supportCode,
-                          style: TextStyle(
-                            fontSize: SizeConfig.fontSize('h2'), // 20
-                            color: iconColor,
-                          ),
-                        ),
-                      ],
+  onTap: _copySupportCode,
+  child: Container(
+    color: Colors.transparent,
+    height: SizeConfig.buttonHeight * 1.04, // 50
+    child: Row(
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 1.06), // 17
+          child: Icon(
+            Icons.qr_code,
+            size: SizeConfig.scaledIconSize(20),
+          ),
+        ),
+        Text(
+          context.l10n.supportCode,
+          style: TextStyle(
+            fontSize: SizeConfig.fontSize('h2'), // 20
+            color: iconColor,
+          ),
+        ),
+        // KHÔNG dùng Spacer ở đây!
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _supportCode,
+                    style: TextStyle(
+                      color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                      fontFamily: 'monospace',
+                      fontSize: SizeConfig.fontSize('caption'),
                     ),
-                    Padding(
-                      padding: EdgeInsets.only(right: SizeConfig.padding * 1.25), // 20
-                      child: Row(
-                        children: [
-                          Text(
-                            _supportCode,
-                            style: TextStyle(
-                              color:
-                                  BrowserColors.getSecondaryTextColor(isDarkMode),
-                              fontFamily: 'monospace',
-                              fontSize: SizeConfig.fontSize('caption'),
-                            ),
-                          ),
-                          SizedBox(width: SizeConfig.widthPercent(2)), // 8
-                          Icon(
-                            Icons.copy,
-                            size: SizeConfig.scaledIconSize(16),
-                            color: BrowserColors.getSecondaryTextColor(isDarkMode),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                  ),
+                  SizedBox(width: SizeConfig.widthPercent(2)), // 8
+                ],
               ),
             ),
+          ),
+        ),
+      ],
+    ),
+  ),
+),
           ],
         ),
       ),
