@@ -10,7 +10,7 @@ class WebViewHelper {
     controller?.setSettings(
       settings: InAppWebViewSettings(
         userAgent:
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Mobile/15E148 Safari/604.1",
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1",
       ),
     );
 
@@ -43,10 +43,9 @@ class WebViewHelper {
     controller?.setSettings(
       settings: InAppWebViewSettings(
         userAgent:
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       ),
     );
-
     controller?.evaluateJavascript(
       source: """
         var viewport = document.querySelector('meta[name=viewport]');

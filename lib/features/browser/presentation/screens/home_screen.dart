@@ -98,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
      WidgetsBinding.instance.addObserver(this);
      _tabCubit = context.read<TabCubit>(); 
 
-    // debugPrint("🔄 Restored tab $currentTabId state → url: ${_textController.text}");
+    // debugPrint(" Restored tab $currentTabId state → url: ${_textController.text}");
     _restoreSavedState();
     _loadPortraitSettings();
     
@@ -148,7 +148,7 @@ void dispose() {
  @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
-      // debugPrint("📦 App is going to background — saving tabs...");
+      // debugPrint(" App is going to background — saving tabs...");
       await LifecycleHelper.handleTabSavingOnExit(_tabCubit);
     }
   }
@@ -168,7 +168,7 @@ void dispose() {
     // Reload webViewController to apply new settings
     webViewController?.reload();
     
-    // debugPrint("🔄 Desktop website preference changed: $enabled → currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
+    // debugPrint(" Desktop website preference changed: $enabled → currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
   }
 
   /// Handle language changes and reload page
@@ -247,7 +247,7 @@ void dispose() {
     // Reload webViewController to apply new device settings
     webViewController?.reload();
     
-    // debugPrint("🔄 Tab $currentTabId device switched to: ${deviceType.name} → desktop preference updated → WebView reloaded");
+    // debugPrint(" Tab $currentTabId device switched to: ${deviceType.name} → desktop preference updated → WebView reloaded");
   }
 
   void _applyMobileSettings() {
@@ -309,7 +309,7 @@ void dispose() {
   });
   UIHelper.unfocusKeyboard(context);
 
-  // debugPrint("🔗 Navigating to: $finalUrl");
+  // debugPrint(" Navigating to: $finalUrl");
 }
 
 
@@ -556,7 +556,7 @@ void dispose() {
                     ] else ...[
                       // Default: Toolbar on top (ZoomBar will be at bottom)
                       BrowserToolbar(
-                        webViewController: webViewController,
+                        webViewController: webViewController,                          currentDeviceType: currentDeviceType,                        
                         onHome: () => ToolbarActionsHelper.handleHome(
                           context: context,
                           webViewController: webViewController,
@@ -748,7 +748,7 @@ void dispose() {
     );
   }
    Future<bool> _onWillPop() async {
-  // 1️⃣ Nếu đang mở suggestions → Đóng suggestions
+  // 1️ Nếu đang mở suggestions → Đóng suggestions
   if (isSearchFocused || (isTyping && searchSuggestions.isNotEmpty)) {
     setState(() {
       isTyping = false;
@@ -759,7 +759,7 @@ void dispose() {
     return false; // Không thoát
   }
 
-  // 2️⃣ Nếu WebView có thể back → Back trong WebView
+  // 2️ Nếu WebView có thể back → Back trong WebView
   if (webViewController != null) {
     final canGoBack = await webViewController!.canGoBack();
     if (canGoBack) {
@@ -768,7 +768,7 @@ void dispose() {
     }
   }
 
-  // 3️⃣ Nếu không thể back → Hiển thị "Nhấn lại để thoát"
+  // 3️ Nếu không thể back → Hiển thị "Nhấn lại để thoát"
   final now = DateTime.now();
   if (_lastBackPressed == null || 
       now.difference(_lastBackPressed!) > const Duration(seconds: 2)) {
@@ -783,9 +783,9 @@ void dispose() {
     return false; // Không thoát
   }
   await LifecycleHelper.handleTabSavingOnExit(_tabCubit);
-  // 4️⃣ Nhấn lần 2 trong 2 giây → Ẩn app về màn hình chính
+  // 4️ Nhấn lần 2 trong 2 giây → Ẩn app về màn hình chính
   await SystemChannels.platform.invokeMethod('SystemNavigator.pop');
-  return true; // ✅ Cho phép pop
+  return true; //  Cho phép pop
 }
 
 }
