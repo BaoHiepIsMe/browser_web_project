@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 // Flutter imports
 import 'package:browser_web_project/features/settings/presentation/widget/delete_all/data/repositories/delete_repository_impl.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/delete_all/domain/usecases/delete_all_data_usecase.dart';
@@ -34,6 +36,14 @@ import 'package:browser_web_project/features/settings/presentation/widget/search
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // DEBUG: Log platform info at app startup
+  debugPrint('🚀 ==================== APP STARTUP ====================');
+  debugPrint('🔍 [Main] Platform.isAndroid: ${Platform.isAndroid}');
+  debugPrint('🔍 [Main] Platform.isIOS: ${Platform.isIOS}');
+  debugPrint('🔍 [Main] Platform.operatingSystem: ${Platform.operatingSystem}');
+  debugPrint('🔍 [Main] Platform.operatingSystemVersion: ${Platform.operatingSystemVersion}');
+  debugPrint('🚀 ======================================================');
 
   // Initialize auto theme service first
   final autoThemeService = AutoThemeService();

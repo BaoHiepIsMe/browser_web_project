@@ -22,53 +22,48 @@ class ZoomControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     SizeConfig.init(context); //  Initialize responsive
-    
+
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     final iconColor = themeProvider.getIconColor(isDarkMode);
     final backgroundColor = themeProvider.getZoomControlColor(isDarkMode);
-    
-    return Positioned(
-      left: 1,
-      right: 1,
-      bottom: 0,
-      child: Container(
-        // padding: EdgeInsets.all(SizeConfig.padding), //  Responsive padding
-        decoration: BoxDecoration(
-          color: backgroundColor,
-        ),
-        child: Row(
-          children: [
-            IconButton(
-              icon: Icon(
-                Icons.zoom_out,
-                color: iconColor,
-                size: SizeConfig.scaledIconSize(24), //  Responsive icon size
-              ),
-              onPressed: onZoomOut,
+
+    return Container(
+      // padding: EdgeInsets.all(SizeConfig.padding), //  Responsive padding
+      decoration: BoxDecoration(color: backgroundColor),
+      child: Row(
+        children: [
+          IconButton(
+            icon: Icon(
+              Icons.zoom_out,
+              color: zoomLevel <= 0.50 ? iconColor.withOpacity(0.3) : iconColor,
+              size: SizeConfig.scaledIconSize(24), //  Responsive icon size
             ),
-            Expanded(
-              child: Slider(
-                activeColor: iconColor,
-                inactiveColor: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.3),
-                thumbColor: AppColors.grey100,
-                value: zoomLevel,
-                min: 0.50,
-                max: 1.0,
-                onChanged: onZoomChanged,
-              ),
+            onPressed: zoomLevel <= 0.50 ? null : onZoomOut,
+          ),
+          Expanded(
+            child: Slider(
+              activeColor: iconColor,
+              inactiveColor: BrowserColors.getAccentColor(
+                isDarkMode,
+              ).withOpacity(0.3),
+              thumbColor: AppColors.grey100,
+              value: zoomLevel,
+              min: 0.50,
+              max: 1.0,
+              onChanged: onZoomChanged,
             ),
-            IconButton(
-              icon: Icon(
-                Icons.zoom_in,
-                color: iconColor,
-                size: SizeConfig.scaledIconSize(24), //  Responsive icon size
-              ),
-              onPressed: onZoomIn,
+          ),
+          IconButton(
+            icon: Icon(
+              Icons.zoom_in,
+              color: zoomLevel >= 1.0 ? iconColor.withOpacity(0.3) : iconColor,
+              size: SizeConfig.scaledIconSize(24), //  Responsive icon size
             ),
-          ],
-        ),
+            onPressed: zoomLevel >= 1.0 ? null : onZoomIn,
+          ),
+        ],
       ),
     );
   }

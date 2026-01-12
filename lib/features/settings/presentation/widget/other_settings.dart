@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/responsive/responsive.dart';
@@ -70,17 +71,22 @@ class _OtherSettingsState extends State<OtherSettings> {
       final deviceInfo = DeviceInfoPlugin();
       String deviceId = '';
 
-      final platform = Theme.of(context).platform;
-
-      if (platform == TargetPlatform.android) {
+      // Sử dụng Platform từ dart:io để phát hiện platform chính xác
+      if (Platform.isAndroid) {
         final androidInfo = await deviceInfo.androidInfo;
         deviceId = androidInfo.id;
-      } else if (platform == TargetPlatform.iOS) {
+      } else if (Platform.isIOS) {
         final iosInfo = await deviceInfo.iosInfo;
         deviceId = iosInfo.identifierForVendor ?? '';
-      } else if (platform == TargetPlatform.windows) {
+      } else if (Platform.isWindows) {
         final windowsInfo = await deviceInfo.windowsInfo;
         deviceId = windowsInfo.deviceId;
+      } else if (Platform.isMacOS) {
+        final macInfo = await deviceInfo.macOsInfo;
+        deviceId = macInfo.systemGUID ?? '';
+      } else if (Platform.isLinux) {
+        final linuxInfo = await deviceInfo.linuxInfo;
+        deviceId = linuxInfo.machineId ?? '';
       } else {
         deviceId = DateTime.now().millisecondsSinceEpoch.toString();
       }
