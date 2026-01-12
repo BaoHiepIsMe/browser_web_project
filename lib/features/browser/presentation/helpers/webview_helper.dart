@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 
@@ -7,10 +9,13 @@ class WebViewHelper {
     InAppWebViewController? controller,
     double zoomLevel,
   ) {
+    final mobileUserAgent = Platform.isAndroid
+        ? "Mozilla/5.0 (Linux; Android 14; SM-S918B Build/UP1A.231005.007) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.60 Mobile Safari/537.36"
+        : "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+
     controller?.setSettings(
       settings: InAppWebViewSettings(
-        userAgent:
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Mobile/15E148 Safari/604.1",
+        userAgent: mobileUserAgent,
       ),
     );
 

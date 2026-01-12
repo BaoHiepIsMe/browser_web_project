@@ -29,14 +29,15 @@ class MainActivity: FlutterActivity() {
     private fun changeAppIcon(alias: String) {
         val packageManager = packageManager
         val packageName = packageName
-        
+        val mainComponent = ComponentName(packageName, "$packageName.MainActivity")
+
         // Danh sách tất cả các alias
         val aliases = listOf(
             "IconDefault", "IconBlue", "IconGreenBlue", "IconGreen",
             "IconGrey", "IconPinkPurple", "IconRed", "IconYellowGreen", "IconYellowWhite"
         )
-        
-        // Disable tất cả aliases trước
+
+        // Tắt hết alias trước
         aliases.forEach { aliasName ->
             val componentName = ComponentName(packageName, "$packageName.$aliasName")
             packageManager.setComponentEnabledSetting(
@@ -45,13 +46,28 @@ class MainActivity: FlutterActivity() {
                 PackageManager.DONT_KILL_APP
             )
         }
-        
-        // Enable alias được chọn
-        val targetComponent = ComponentName(packageName, "$packageName.$alias")
-        packageManager.setComponentEnabledSetting(
-            targetComponent,
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-            PackageManager.DONT_KILL_APP
-        )
+
+        if (alias == "IconDefault") {
+            // Dùng MainActivity làm launcher, alias tắt hết
+            packageManager.setComponentEnabledSetting(
+                mainComponent,
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                PackageManager.DONT_KILL_APP
+            )
+        } else {
+            // Tắt MainActivity icon để tránh trùng, bật alias được chọn
+            packageManager.setComponentEnabledSetting(
+                mainComponent,
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            )
+
+            val targetComponent = ComponentName(packageName, "$packageName.$alias")
+            packageManager.setComponentEnabledSetting(
+                targetComponent,
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                PackageManager.DONT_KILL_APP
+            )
+        }
     }
 }

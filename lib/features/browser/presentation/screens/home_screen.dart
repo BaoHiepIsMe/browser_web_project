@@ -383,16 +383,6 @@ void dispose() {
     }
 
     _zoomWeb();
-
-    // Apply settings based on currentDeviceType (which reflects desktop website preference)
-    switch (currentDeviceType) {
-      case DeviceType.mobile:
-        _applyMobileSettings();
-        break;
-      case DeviceType.desktop:
-        _applyDesktopSettings();
-        break;
-    }
   }
 
 
