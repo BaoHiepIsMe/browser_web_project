@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
 import 'package:browser_web_project/core/responsive/responsive.dart';
+import 'package:browser_web_project/features/browser/presentation/widgets/device_selector.dart';
 
 class BrowserToolbar extends StatefulWidget {
   final InAppWebViewController? webViewController;
@@ -20,6 +21,7 @@ class BrowserToolbar extends StatefulWidget {
   final VoidCallback onSettings;
   final VoidCallback onTabs;
   final VoidCallback onDownloads;
+  final DeviceType? currentDeviceType;
 
   const BrowserToolbar({
     super.key,
@@ -36,6 +38,7 @@ class BrowserToolbar extends StatefulWidget {
     required this.onSettings,
     required this.onTabs,
     required this.onDownloads,
+    this.currentDeviceType,
   });
 
   @override
@@ -217,7 +220,10 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
       buttons.add(_buildToolbarButton(context, icon: Icons.refresh, onPressed: widget.onReload, useExpanded: false));
     }
     if (toolbarSettings['showDesktopView'] == true && widget.onDesktopView != null) {
-      buttons.add(_buildToolbarButton(context, icon: Icons.desktop_windows, onPressed: widget.onDesktopView!, useExpanded: false));
+      final icon = widget.currentDeviceType == DeviceType.mobile 
+          ? Icons.phone_android 
+          : Icons.desktop_windows;
+      buttons.add(_buildToolbarButton(context, icon: icon, onPressed: widget.onDesktopView!, useExpanded: false));
     }
     buttons.add(_buildToolbarButton(context, icon: Icons.arrow_back_ios, onPressed: widget.onBack, useExpanded: false));
     buttons.add(_buildToolbarButton(context, icon: Icons.arrow_forward_ios, onPressed: widget.onForward, useExpanded: false));
@@ -253,7 +259,10 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
       buttons.add(_buildToolbarButton(context, icon: Icons.refresh, onPressed: widget.onReload, useExpanded: true));
     }
     if (toolbarSettings['showDesktopView'] == true && widget.onDesktopView != null) {
-      buttons.add(_buildToolbarButton(context, icon: Icons.desktop_windows, onPressed: widget.onDesktopView!, useExpanded: true));
+      final icon = widget.currentDeviceType == DeviceType.mobile 
+          ? Icons.phone_android 
+          : Icons.desktop_windows;
+      buttons.add(_buildToolbarButton(context, icon: icon, onPressed: widget.onDesktopView!, useExpanded: true));
     }
     buttons.add(_buildToolbarButton(context, icon: Icons.arrow_back_ios, onPressed: widget.onBack, useExpanded: true));
     buttons.add(_buildToolbarButton(context, icon: Icons.arrow_forward_ios, onPressed: widget.onForward, useExpanded: true));

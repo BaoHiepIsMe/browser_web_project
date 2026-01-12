@@ -280,6 +280,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
             supportZoom: true,
             disableContextMenu: true,
 
+
             // === URL Loading ===
             useShouldOverrideUrlLoading: true,
             useOnDownloadStart: true,
@@ -335,6 +336,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
             
             // === Geolocation ===
             geolocationEnabled: true,
+
           ),
 
           // === shouldOverrideUrlLoading - Xử lý URL schemes ===
