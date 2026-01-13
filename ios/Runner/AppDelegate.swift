@@ -133,8 +133,6 @@ import Photos
       return
     }
     
-    let fileURL = URL(fileURLWithPath: filePath)
-    
     // Check if file exists
     if FileManager.default.fileExists(atPath: filePath) {
       print("✅ iOS: File registered with system: \(fileName)")
@@ -214,38 +212,16 @@ import Photos
         return
       }
       
-      // Create activity view controller (share sheet)
-      let activityController = UIActivityViewController(
-        activityItems: [fileURL],
-        applicationActivities: nil
-      )
+      // Use UIDocumentPickerViewController to let user choose where to save
+      let documentPicker = UIDocumentPickerViewController(forExporting: [fileURL], asCopy: true)
+      documentPicker.delegate = self
+      documentPicker.modalPresentationStyle = .formSheet
       
-      // Configure for iPad
-      if let popover = activityController.popoverPresentationController {
-        popover.sourceView = controller.view
-        popover.sourceRect = CGRect(
-          x: controller.view.bounds.midX,
-          y: controller.view.bounds.midY,
-          width: 0,
-          height: 0
-        )
-        popover.permittedArrowDirections = []
-      }
+      // Store result callback for delegate
+      self.pendingDocumentPickerResult = result
       
-      // Present share sheet
-      controller.present(activityController, animated: true) {
-        print("✅ iOS: Share sheet presented for file: \(fileName)")
-      }
-      
-      // Handle completion
-      activityController.completionWithItemsHandler = { (activityType, completed, returnedItems, error) in
-        if let error = error {
-          result(FlutterError(code: "SHARE_FAILED", message: error.localizedDescription, details: nil))
-        } else if completed {
-          result("success")
-        } else {
-          result("cancelled")
-        }
+      controller.present(documentPicker, animated: true) {
+        print("✅ iOS: Document picker presented for file: \(fileName)")
       }
     }
   }
@@ -333,28 +309,41 @@ import Photos
   }
   
   private func saveImageToFiles(filePath: String, fileName: String, result: @escaping FlutterResult) {
-    do {
-      let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-      let downloadsDir = documentsPath.appendingPathComponent("Downloads")
-      
-      // Create Downloads directory if it doesn't exist
-      if !FileManager.default.fileExists(atPath: downloadsDir.path) {
-        try FileManager.default.createDirectory(at: downloadsDir, withIntermediateDirectories: true)
+    DispatchQueue.main.async {
+      guard let controller = self.window?.rootViewController else {
+        result(FlutterError(code: "NO_CONTROLLER", message: "No view controller available", details: nil))
+        return
       }
       
-      let destinationURL = downloadsDir.appendingPathComponent(fileName)
+      let sourceURL = URL(fileURLWithPath: filePath)
       
-      // Copy file to Downloads directory
-      if FileManager.default.fileExists(atPath: destinationURL.path) {
-        try FileManager.default.removeItem(at: destinationURL)
-      }
-      try FileManager.default.copyItem(atPath: filePath, toPath: destinationURL.path)
+      // Use UIDocumentPickerViewController to let user choose where to save
+      let documentPicker = UIDocumentPickerViewController(forExporting: [sourceURL], asCopy: true)
+      documentPicker.delegate = self
+      documentPicker.modalPresentationStyle = .formSheet
       
-      print("✅ iOS: Image saved to Files: \(destinationURL.path)")
-      result("success")
-    } catch {
-      print("❌ iOS: Failed to save to Files: \(error.localizedDescription)")
-      result(FlutterError(code: "SAVE_FAILED", message: error.localizedDescription, details: nil))
+      // Store result callback for delegate
+      self.pendingDocumentPickerResult = result
+      
+      controller.present(documentPicker, animated: true)
     }
+  }
+  
+  // Store pending result for document picker
+  private var pendingDocumentPickerResult: FlutterResult?
+}
+
+// MARK: - UIDocumentPickerDelegate
+extension AppDelegate: UIDocumentPickerDelegate {
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    print("✅ iOS: File saved to: \(urls.first?.path ?? "unknown")")
+    pendingDocumentPickerResult?("success")
+    pendingDocumentPickerResult = nil
+  }
+  
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    print("⚠️ iOS: Document picker cancelled")
+    pendingDocumentPickerResult?("cancelled")
+    pendingDocumentPickerResult = nil
   }
 }
