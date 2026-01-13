@@ -2,7 +2,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 class ZoomHelper {
   static const double minZoom = 0.5;
-  static const double maxZoom = 3.0;
+  static const double maxZoom = 1.0;
   static const double defaultZoom = 1.0;
   static const double zoomStep = 0.1;
 

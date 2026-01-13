@@ -2,9 +2,13 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:browser_web_project/features/download/domain/entities/image_download_entity.dart';
+import 'package:browser_web_project/features/download/domain/entities/download_entity.dart';
 import 'package:browser_web_project/features/download/integration/browser_download_integration.dart';
 import 'package:browser_web_project/features/download/data/services/ios_download_service.dart';
+import 'package:browser_web_project/features/download/di/download_dependency_injection.dart';
+import 'package:browser_web_project/features/download/presentation/cubits/download_cubit.dart';
 
 abstract class ImageDownloadDataSource {
   Future<bool> downloadImage(
@@ -58,7 +62,21 @@ class ImageDownloadDataSourceImpl implements ImageDownloadDataSource {
   ) async {
     try {
       if (Platform.isIOS && _iosDownloadService != null) {
-        return await _iosDownloadService.downloadFile(fileUrl, fileName);
+        final result = await _iosDownloadService.downloadFile(fileUrl, fileName);
+        final success = result['success'] == true;
+        
+        if (success) {
+          // Add to download list with context for Cubit access
+          await _addToDownloadListWithContext(
+            context: context,
+            fileName: result['fileName'] ?? fileName,
+            url: fileUrl,
+            filePath: result['filePath'] ?? '',
+            fileSize: result['fileSize'] ?? 0,
+          );
+        }
+        
+        return success;
       } else {
         // Android and other platforms
         return await BrowserDownloadIntegration.handleDownloadWithContext(
@@ -89,15 +107,24 @@ class ImageDownloadDataSourceImpl implements ImageDownloadDataSource {
         return await _showIOSImageDownloadOptions(imageDownload, context);
       } else {
         // For non-image files, save to Documents and show share sheet
-        final success = await _iosDownloadService?.saveFileToDocuments(
+        final result = await _iosDownloadService?.saveFileToDocuments(
           imageDownload.url,
           imageDownload.fileName,
-        ) ?? false;
+        );
+        
+        final success = result?['success'] == true;
         
         if (success && context.mounted) {
           _showSnackBar(context, '✅ File saved to Documents');
-          // Optionally show share sheet
-          // await _iosDownloadService!.shareFile(filePath);
+          
+          // Add to download list
+          await _addToDownloadListWithContext(
+            context: context,
+            fileName: result?['fileName'] ?? imageDownload.fileName,
+            url: imageDownload.url,
+            filePath: result?['filePath'] ?? '',
+            fileSize: result?['fileSize'] ?? 0,
+          );
         }
         
         return success;
@@ -160,14 +187,25 @@ class ImageDownloadDataSourceImpl implements ImageDownloadDataSource {
         }
       }
       
-      final success = await _iosDownloadService?.saveImageToPhotos(
+      final result = await _iosDownloadService?.saveImageToPhotos(
         imageDownload.url,
         imageDownload.fileName,
-      ) ?? false;
+      );
+      
+      final success = result?['success'] == true;
       
       if (context.mounted) {
         if (success) {
           _showSnackBar(context, '✅ Image saved to Photos');
+          
+          // Add to download list with context for Cubit access
+          await _addToDownloadListWithContext(
+            context: context,
+            fileName: result?['fileName'] ?? imageDownload.fileName,
+            url: imageDownload.url,
+            filePath: result?['filePath'] ?? 'Photos Library',
+            fileSize: result?['fileSize'] ?? 0,
+          );
         } else {
           _showSnackBar(context, '❌ Failed to save to Photos');
         }
@@ -183,14 +221,25 @@ class ImageDownloadDataSourceImpl implements ImageDownloadDataSource {
   /// Save image to iOS Documents
   Future<void> _saveToDocuments(ImageDownloadEntity imageDownload, BuildContext context) async {
     try {
-      final success = await _iosDownloadService?.saveFileToDocuments(
+      final result = await _iosDownloadService?.saveFileToDocuments(
         imageDownload.url,
         imageDownload.fileName,
-      ) ?? false;
+      );
+      
+      final success = result?['success'] == true;
       
       if (context.mounted) {
         if (success) {
           _showSnackBar(context, '✅ Image saved to Files');
+          
+          // Add to download list with context for Cubit access
+          await _addToDownloadListWithContext(
+            context: context,
+            fileName: result?['fileName'] ?? imageDownload.fileName,
+            url: imageDownload.url,
+            filePath: result?['filePath'] ?? '',
+            fileSize: result?['fileSize'] ?? 0,
+          );
         } else {
           _showSnackBar(context, '❌ Failed to save to Files');
         }
@@ -215,6 +264,80 @@ class ImageDownloadDataSourceImpl implements ImageDownloadDataSource {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
+  }
+
+  /// Add completed download to the download list (iOS specific)
+  Future<void> _addToDownloadList({
+    required String fileName,
+    required String url,
+    required String filePath,
+    required int fileSize,
+  }) async {
+    try {
+      // Create a completed download entity
+      final download = DownloadEntity(
+        id: 'ios_download_${DateTime.now().millisecondsSinceEpoch}',
+        fileName: fileName,
+        url: url,
+        filePath: filePath,
+        fileSize: fileSize,
+        status: DownloadStatus.completed,
+        createdAt: DateTime.now(),
+        completedAt: DateTime.now(),
+        progress: 100,
+      );
+      
+      // Get the download repository to save to storage
+      final downloadRepository = DownloadDependencyInjection.downloadRepository;
+      
+      // Add to repository (this saves to SharedPreferences)
+      await downloadRepository.addDownload(
+        download,
+        (progress) {},
+        (filesize) {},
+        (downloadedBytes) {},
+      );
+      
+      debugPrint('🍎 iOS: Download added to list: $fileName');
+    } catch (e) {
+      debugPrint('❌ Error adding download to list: $e');
+    }
+  }
+
+  /// Add completed download to list with context for Cubit access
+  Future<void> _addToDownloadListWithContext({
+    required BuildContext context,
+    required String fileName,
+    required String url,
+    required String filePath,
+    required int fileSize,
+  }) async {
+    try {
+      // Try to use Cubit if available in context
+      try {
+        final downloadCubit = context.read<DownloadCubit>();
+        await downloadCubit.addCompletedDownload(
+          fileName,
+          url,
+          filePath,
+          fileSize,
+        );
+        debugPrint('🍎 iOS: Download added via Cubit: $fileName');
+        return;
+      } catch (e) {
+        debugPrint('⚠️ Cubit not available, falling back to repository: $e');
+      }
+      
+      // Fallback to repository
+      await _addToDownloadList(
+        fileName: fileName,
+        url: url,
+        filePath: filePath,
+        fileSize: fileSize,
+      );
+    } catch (e) {
+      debugPrint('❌ Error adding download to list: $e');
+    }
   }
 
   @override

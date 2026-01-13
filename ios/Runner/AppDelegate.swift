@@ -49,6 +49,10 @@ import Photos
         self.registerFileWithSystem(call: call, result: result)
       case "shareFile":
         self.shareFile(call: call, result: result)
+      case "showFileShareSheet":
+        self.showFileShareSheet(call: call, result: result)
+      case "showImageDownloadOptions":
+        self.showImageDownloadOptions(call: call, result: result)
       case "checkPhotosPermission":
         self.checkPhotosPermission(result: result)
       case "requestPhotosPermission":
@@ -183,6 +187,174 @@ import Photos
       DispatchQueue.main.async {
         result(status == .authorized)
       }
+    }
+  }
+  
+  // MARK: - iOS File Share and Download Options
+  
+  private func showFileShareSheet(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let filePath = args["filePath"] as? String,
+          let fileName = args["fileName"] as? String else {
+      result(FlutterError(code: "INVALID_ARGUMENT", message: "Invalid arguments", details: nil))
+      return
+    }
+    
+    DispatchQueue.main.async {
+      guard let controller = self.window?.rootViewController else {
+        result(FlutterError(code: "NO_CONTROLLER", message: "No view controller available", details: nil))
+        return
+      }
+      
+      let fileURL = URL(fileURLWithPath: filePath)
+      
+      // Check if file exists
+      guard FileManager.default.fileExists(atPath: filePath) else {
+        result(FlutterError(code: "FILE_NOT_FOUND", message: "File not found", details: nil))
+        return
+      }
+      
+      // Create activity view controller (share sheet)
+      let activityController = UIActivityViewController(
+        activityItems: [fileURL],
+        applicationActivities: nil
+      )
+      
+      // Configure for iPad
+      if let popover = activityController.popoverPresentationController {
+        popover.sourceView = controller.view
+        popover.sourceRect = CGRect(
+          x: controller.view.bounds.midX,
+          y: controller.view.bounds.midY,
+          width: 0,
+          height: 0
+        )
+        popover.permittedArrowDirections = []
+      }
+      
+      // Present share sheet
+      controller.present(activityController, animated: true) {
+        print("✅ iOS: Share sheet presented for file: \(fileName)")
+      }
+      
+      // Handle completion
+      activityController.completionWithItemsHandler = { (activityType, completed, returnedItems, error) in
+        if let error = error {
+          result(FlutterError(code: "SHARE_FAILED", message: error.localizedDescription, details: nil))
+        } else if completed {
+          result("success")
+        } else {
+          result("cancelled")
+        }
+      }
+    }
+  }
+  
+  private func showImageDownloadOptions(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let filePath = args["filePath"] as? String,
+          let fileName = args["fileName"] as? String else {
+      result(FlutterError(code: "INVALID_ARGUMENT", message: "Invalid arguments", details: nil))
+      return
+    }
+    
+    DispatchQueue.main.async {
+      guard let controller = self.window?.rootViewController else {
+        result(FlutterError(code: "NO_CONTROLLER", message: "No view controller available", details: nil))
+        return
+      }
+      
+      let alertController = UIAlertController(
+        title: "Save Image",
+        message: "Choose where to save the image",
+        preferredStyle: .actionSheet
+      )
+      
+      // Save to Photos option
+      alertController.addAction(UIAlertAction(title: "Save to Photos", style: .default) { _ in
+        // Check Photos permission first
+        let status = PHPhotoLibrary.authorizationStatus()
+        if status == .authorized {
+          self.saveImageFileToPhotos(filePath: filePath, result: result)
+        } else if status == .notDetermined {
+          PHPhotoLibrary.requestAuthorization { newStatus in
+            DispatchQueue.main.async {
+              if newStatus == .authorized {
+                self.saveImageFileToPhotos(filePath: filePath, result: result)
+              } else {
+                result(FlutterError(code: "PHOTOS_DENIED", message: "Photos permission denied", details: nil))
+              }
+            }
+          }
+        } else {
+          result(FlutterError(code: "PHOTOS_DENIED", message: "Photos permission denied", details: nil))
+        }
+      })
+      
+      // Save to Files option
+      alertController.addAction(UIAlertAction(title: "Save to Files", style: .default) { _ in
+        self.saveImageToFiles(filePath: filePath, fileName: fileName, result: result)
+      })
+      
+      // Cancel option
+      alertController.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in
+        result("cancelled")
+      })
+      
+      // For iPad - set source for popover
+      if let popover = alertController.popoverPresentationController {
+        popover.sourceView = controller.view
+        popover.sourceRect = CGRect(x: controller.view.bounds.midX, y: controller.view.bounds.midY, width: 0, height: 0)
+      }
+      
+      controller.present(alertController, animated: true)
+    }
+  }
+  
+  private func saveImageFileToPhotos(filePath: String, result: @escaping FlutterResult) {
+    guard let image = UIImage(contentsOfFile: filePath) else {
+      result(FlutterError(code: "INVALID_IMAGE", message: "Could not load image from file", details: nil))
+      return
+    }
+    
+    PHPhotoLibrary.shared().performChanges({
+      PHAssetChangeRequest.creationRequestForAsset(from: image)
+    }) { success, error in
+      DispatchQueue.main.async {
+        if success {
+          print("✅ iOS: Image saved to Photos Library from file")
+          result("success")
+        } else {
+          print("❌ iOS: Failed to save image: \(error?.localizedDescription ?? "Unknown error")")
+          result(FlutterError(code: "SAVE_FAILED", message: error?.localizedDescription ?? "Failed to save image", details: nil))
+        }
+      }
+    }
+  }
+  
+  private func saveImageToFiles(filePath: String, fileName: String, result: @escaping FlutterResult) {
+    do {
+      let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+      let downloadsDir = documentsPath.appendingPathComponent("Downloads")
+      
+      // Create Downloads directory if it doesn't exist
+      if !FileManager.default.fileExists(atPath: downloadsDir.path) {
+        try FileManager.default.createDirectory(at: downloadsDir, withIntermediateDirectories: true)
+      }
+      
+      let destinationURL = downloadsDir.appendingPathComponent(fileName)
+      
+      // Copy file to Downloads directory
+      if FileManager.default.fileExists(atPath: destinationURL.path) {
+        try FileManager.default.removeItem(at: destinationURL)
+      }
+      try FileManager.default.copyItem(atPath: filePath, toPath: destinationURL.path)
+      
+      print("✅ iOS: Image saved to Files: \(destinationURL.path)")
+      result("success")
+    } catch {
+      print("❌ iOS: Failed to save to Files: \(error.localizedDescription)")
+      result(FlutterError(code: "SAVE_FAILED", message: error.localizedDescription, details: nil))
     }
   }
 }
