@@ -9,7 +9,8 @@ class IOSDownloadService {
   final Dio _dio = Dio();
 
   /// Save image to iOS Photos Library
-  Future<bool> saveImageToPhotos(String imageUrl, String fileName) async {
+  /// Returns a Map with success status and file info
+  Future<Map<String, dynamic>> saveImageToPhotos(String imageUrl, String fileName) async {
     try {
       debugPrint('🍎 iOS: Saving image to Photos Library: $fileName');
       
@@ -20,6 +21,7 @@ class IOSDownloadService {
       );
       
       final Uint8List imageBytes = Uint8List.fromList(response.data);
+      final fileSize = imageBytes.length;
       
       // Save to Photos using iOS native method
       final result = await _channel.invokeMethod('saveImageToPhotos', {
@@ -28,15 +30,25 @@ class IOSDownloadService {
       });
       
       debugPrint('🍎 iOS: Save to Photos result: $result');
-      return result == true;
+      
+      if (result == true) {
+        return {
+          'success': true,
+          'fileName': fileName,
+          'fileSize': fileSize,
+          'filePath': 'Photos Library', // iOS Photos doesn't provide actual path
+        };
+      }
+      return {'success': false};
     } catch (e) {
       debugPrint('❌ iOS: Error saving to Photos: $e');
-      return false;
+      return {'success': false, 'error': e.toString()};
     }
   }
 
   /// Save file to iOS Files app (Downloads directory)
-  Future<bool> saveFileToDocuments(String fileUrl, String fileName) async {
+  /// Returns a Map with success status, file path, and file size
+  Future<Map<String, dynamic>> saveFileToDocuments(String fileUrl, String fileName) async {
     try {
       debugPrint('🍎 iOS: Saving file to Downloads: $fileName');
       
@@ -63,6 +75,10 @@ class IOSDownloadService {
       if (response.statusCode == 200) {
         debugPrint('🍎 iOS: Download completed, registering with Files app...');
         
+        // Get file size
+        final file = File(filePath);
+        final fileSize = await file.length();
+        
         // Show iOS share sheet to let user choose where to save
         final result = await _channel.invokeMethod('showFileShareSheet', {
           'filePath': filePath,
@@ -71,13 +87,18 @@ class IOSDownloadService {
         
         debugPrint('🍎 iOS: Share sheet result: $result');
         
-        return true;
+        return {
+          'success': true,
+          'filePath': filePath,
+          'fileName': fileName,
+          'fileSize': fileSize,
+        };
       }
       
-      return false;
+      return {'success': false};
     } catch (e) {
       debugPrint('❌ iOS: Error saving to Documents: $e');
-      return false;
+      return {'success': false, 'error': e.toString()};
     }
   }
 
@@ -155,7 +176,8 @@ class IOSDownloadService {
   }
 
   /// Download any type of file with iOS-specific options
-  Future<bool> downloadFile(String fileUrl, String fileName) async {
+  /// Returns a Map with success status and file info
+  Future<Map<String, dynamic>> downloadFile(String fileUrl, String fileName) async {
     try {
       // If it's an image, offer both Photos and Files options
       if (_isImageFile(fileName)) {
@@ -166,12 +188,12 @@ class IOSDownloadService {
       }
     } catch (e) {
       print('Error downloading file: $e');
-      return false;
+      return {'success': false, 'error': e.toString()};
     }
   }
 
   /// Download image with user choice (Photos vs Files)
-  Future<bool> _downloadImageWithOptions(String imageUrl, String fileName) async {
+  Future<Map<String, dynamic>> _downloadImageWithOptions(String imageUrl, String fileName) async {
     try {
       // Create temp file path
       final tempDir = Directory.systemTemp;
@@ -181,8 +203,12 @@ class IOSDownloadService {
       final response = await _dio.download(imageUrl, filePath);
       
       if (response.statusCode != 200) {
-        return false;
+        return {'success': false, 'error': 'Download failed'};
       }
+      
+      // Get file size
+      final file = File(filePath);
+      final fileSize = await file.length();
 
       // Show iOS native action sheet to choose Photos or Files
       final result = await _channel.invokeMethod<String>('showImageDownloadOptions', {
@@ -191,15 +217,22 @@ class IOSDownloadService {
       });
       
       // Clean up temp file
-      final file = File(filePath);
       if (await file.exists()) {
         await file.delete();
       }
       
-      return result == 'success';
+      if (result == 'success') {
+        return {
+          'success': true,
+          'fileName': fileName,
+          'fileSize': fileSize,
+          'filePath': 'iOS Files/Photos',
+        };
+      }
+      return {'success': false};
     } catch (e) {
       print('Error downloading image with options: $e');
-      return false;
+      return {'success': false, 'error': e.toString()};
     }
   }
 }

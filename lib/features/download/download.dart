@@ -5,6 +5,7 @@ export 'data/repositories/image_download_repository_impl.dart';
 export 'data/services/download_manager.dart';
 export 'data/services/download_service.dart';
 export 'data/services/image_download_service.dart';
+export 'data/services/ios_download_service.dart';
 export 'data/services/webview_interceptor.dart';
 export 'di/download_dependency_injection.dart';
 export 'domain/entities/download_entity.dart';

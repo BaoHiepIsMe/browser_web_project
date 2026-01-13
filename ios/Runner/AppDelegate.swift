@@ -49,6 +49,10 @@ import Photos
         self.registerFileWithSystem(call: call, result: result)
       case "shareFile":
         self.shareFile(call: call, result: result)
+      case "showFileShareSheet":
+        self.showFileShareSheet(call: call, result: result)
+      case "showImageDownloadOptions":
+        self.showImageDownloadOptions(call: call, result: result)
       case "checkPhotosPermission":
         self.checkPhotosPermission(result: result)
       case "requestPhotosPermission":
@@ -129,8 +133,6 @@ import Photos
       return
     }
     
-    let fileURL = URL(fileURLWithPath: filePath)
-    
     // Check if file exists
     if FileManager.default.fileExists(atPath: filePath) {
       print("✅ iOS: File registered with system: \(fileName)")
@@ -184,5 +186,164 @@ import Photos
         result(status == .authorized)
       }
     }
+  }
+  
+  // MARK: - iOS File Share and Download Options
+  
+  private func showFileShareSheet(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let filePath = args["filePath"] as? String,
+          let fileName = args["fileName"] as? String else {
+      result(FlutterError(code: "INVALID_ARGUMENT", message: "Invalid arguments", details: nil))
+      return
+    }
+    
+    DispatchQueue.main.async {
+      guard let controller = self.window?.rootViewController else {
+        result(FlutterError(code: "NO_CONTROLLER", message: "No view controller available", details: nil))
+        return
+      }
+      
+      let fileURL = URL(fileURLWithPath: filePath)
+      
+      // Check if file exists
+      guard FileManager.default.fileExists(atPath: filePath) else {
+        result(FlutterError(code: "FILE_NOT_FOUND", message: "File not found", details: nil))
+        return
+      }
+      
+      // Use UIDocumentPickerViewController to let user choose where to save
+      let documentPicker = UIDocumentPickerViewController(forExporting: [fileURL], asCopy: true)
+      documentPicker.delegate = self
+      documentPicker.modalPresentationStyle = .formSheet
+      
+      // Store result callback for delegate
+      self.pendingDocumentPickerResult = result
+      
+      controller.present(documentPicker, animated: true) {
+        print("✅ iOS: Document picker presented for file: \(fileName)")
+      }
+    }
+  }
+  
+  private func showImageDownloadOptions(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let filePath = args["filePath"] as? String,
+          let fileName = args["fileName"] as? String else {
+      result(FlutterError(code: "INVALID_ARGUMENT", message: "Invalid arguments", details: nil))
+      return
+    }
+    
+    DispatchQueue.main.async {
+      guard let controller = self.window?.rootViewController else {
+        result(FlutterError(code: "NO_CONTROLLER", message: "No view controller available", details: nil))
+        return
+      }
+      
+      let alertController = UIAlertController(
+        title: "Save Image",
+        message: "Choose where to save the image",
+        preferredStyle: .actionSheet
+      )
+      
+      // Save to Photos option
+      alertController.addAction(UIAlertAction(title: "Save to Photos", style: .default) { _ in
+        // Check Photos permission first
+        let status = PHPhotoLibrary.authorizationStatus()
+        if status == .authorized {
+          self.saveImageFileToPhotos(filePath: filePath, result: result)
+        } else if status == .notDetermined {
+          PHPhotoLibrary.requestAuthorization { newStatus in
+            DispatchQueue.main.async {
+              if newStatus == .authorized {
+                self.saveImageFileToPhotos(filePath: filePath, result: result)
+              } else {
+                result(FlutterError(code: "PHOTOS_DENIED", message: "Photos permission denied", details: nil))
+              }
+            }
+          }
+        } else {
+          result(FlutterError(code: "PHOTOS_DENIED", message: "Photos permission denied", details: nil))
+        }
+      })
+      
+      // Save to Files option
+      alertController.addAction(UIAlertAction(title: "Save to Files", style: .default) { _ in
+        self.saveImageToFiles(filePath: filePath, fileName: fileName, result: result)
+      })
+      
+      // Cancel option
+      alertController.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in
+        result("cancelled")
+      })
+      
+      // For iPad - set source for popover
+      if let popover = alertController.popoverPresentationController {
+        popover.sourceView = controller.view
+        popover.sourceRect = CGRect(x: controller.view.bounds.midX, y: controller.view.bounds.midY, width: 0, height: 0)
+      }
+      
+      controller.present(alertController, animated: true)
+    }
+  }
+  
+  private func saveImageFileToPhotos(filePath: String, result: @escaping FlutterResult) {
+    guard let image = UIImage(contentsOfFile: filePath) else {
+      result(FlutterError(code: "INVALID_IMAGE", message: "Could not load image from file", details: nil))
+      return
+    }
+    
+    PHPhotoLibrary.shared().performChanges({
+      PHAssetChangeRequest.creationRequestForAsset(from: image)
+    }) { success, error in
+      DispatchQueue.main.async {
+        if success {
+          print("✅ iOS: Image saved to Photos Library from file")
+          result("success")
+        } else {
+          print("❌ iOS: Failed to save image: \(error?.localizedDescription ?? "Unknown error")")
+          result(FlutterError(code: "SAVE_FAILED", message: error?.localizedDescription ?? "Failed to save image", details: nil))
+        }
+      }
+    }
+  }
+  
+  private func saveImageToFiles(filePath: String, fileName: String, result: @escaping FlutterResult) {
+    DispatchQueue.main.async {
+      guard let controller = self.window?.rootViewController else {
+        result(FlutterError(code: "NO_CONTROLLER", message: "No view controller available", details: nil))
+        return
+      }
+      
+      let sourceURL = URL(fileURLWithPath: filePath)
+      
+      // Use UIDocumentPickerViewController to let user choose where to save
+      let documentPicker = UIDocumentPickerViewController(forExporting: [sourceURL], asCopy: true)
+      documentPicker.delegate = self
+      documentPicker.modalPresentationStyle = .formSheet
+      
+      // Store result callback for delegate
+      self.pendingDocumentPickerResult = result
+      
+      controller.present(documentPicker, animated: true)
+    }
+  }
+  
+  // Store pending result for document picker
+  private var pendingDocumentPickerResult: FlutterResult?
+}
+
+// MARK: - UIDocumentPickerDelegate
+extension AppDelegate: UIDocumentPickerDelegate {
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    print("✅ iOS: File saved to: \(urls.first?.path ?? "unknown")")
+    pendingDocumentPickerResult?("success")
+    pendingDocumentPickerResult = nil
+  }
+  
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    print("⚠️ iOS: Document picker cancelled")
+    pendingDocumentPickerResult?("cancelled")
+    pendingDocumentPickerResult = nil
   }
 }

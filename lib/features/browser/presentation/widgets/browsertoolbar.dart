@@ -260,7 +260,7 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
     }
     if (toolbarSettings['showDesktopView'] == true && widget.onDesktopView != null) {
       final icon = widget.currentDeviceType == DeviceType.mobile 
-          ? Icons.phone_android 
+          ? Icons.phone_android
           : Icons.desktop_windows;
       buttons.add(_buildToolbarButton(context, icon: icon, onPressed: widget.onDesktopView!, useExpanded: true));
     }
