@@ -1,5 +1,6 @@
 // Dart
 import 'dart:async';
+import 'dart:typed_data';
 
 // Flutter
 import 'package:flutter/material.dart';
@@ -386,7 +387,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         orElse: () {},
       );
     }
-
+    await _saveCurrentTabSnapshot(controller, urlString, title);
     _zoomWeb();
   }
 
@@ -420,6 +421,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final imageDownloadService =
         DownloadDependencyInjection.imageDownloadService;
     imageDownloadService.showImageDownloadDialog(imageSrc, context: context);
+  }
+
+  Future<void> _saveCurrentTabSnapshot(
+    InAppWebViewController controller,
+    String urlString,
+    String? title,
+  ) async {
+    // Ensure we always have a valid tab id to persist
+    final currentId = tabId ?? 1;
+
+    try {
+      final screenshot = await controller.takeScreenshot();
+
+      await _tabCubit.addOrUpdateTab(
+        currentId,
+        thumbnail: screenshot ?? Uint8List(0),
+        url: urlString,
+        title: title ?? '',
+      );
+    } catch (e) {
+      debugPrint('⚠️ Unable to save current tab: $e');
+    }
   }
 
   @override

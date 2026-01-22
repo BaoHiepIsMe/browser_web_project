@@ -5,9 +5,11 @@ import 'package:browser_web_project/core/core.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/core/responsive/responsive.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TabContainer extends StatefulWidget {
   const TabContainer({super.key});
@@ -19,12 +21,15 @@ class TabContainer extends StatefulWidget {
 class _TabContainerState extends State<TabContainer> {
   int selectedGrid = 2; // 2 = 2x2, 3 = 3x3, 4 = 4x4
 
+  static const String _gridPrefKey = 'tab_grid_size';
+
   @override
   void initState() {
     super.initState();
     // Khởi tạo tabs và load tab đang chọn từ bộ nhớ để giữ nguyên khi quay lại
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final tabCubit = context.read<TabCubit>();
+      await _loadSavedGrid();
       await tabCubit.initTabs(selectedGrid);
       await tabCubit.loadSavedTabId();
       if (mounted) setState(() {});
@@ -420,6 +425,7 @@ class _TabContainerState extends State<TabContainer> {
     return GestureDetector(
       onTap: () async {
         setState(() => selectedGrid = grid);
+        await _persistGrid(grid);
         await context.read<TabCubit>().initTabs(grid);
       },
       child: Container(
@@ -482,5 +488,26 @@ class _TabContainerState extends State<TabContainer> {
         ),
       ),
     );
+  }
+
+  Future<void> _persistGrid(int grid) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_gridPrefKey, grid);
+    } catch (e) {
+      debugPrint('⚠️ Failed to save grid size: $e');
+    }
+  }
+
+  Future<void> _loadSavedGrid() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getInt(_gridPrefKey);
+      if (saved != null && mounted) {
+        setState(() => selectedGrid = saved);
+      }
+    } catch (e) {
+      debugPrint('⚠️ Failed to load grid size: $e');
+    }
   }
 }
