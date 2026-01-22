@@ -29,7 +29,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
     final isDarkMode = theme.brightness == Brightness.dark;
     
     return Scaffold(
-      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -48,7 +48,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
     return BlocBuilder<DownloadCubit, DownloadState>(
       builder: (context, state) {
         if (state is DownloadInitial) {
-          return _buildEmptyState(context.l10n.noDownloads);
+          return _buildEmptyState('Chưa có dữ liệu đã tải');
         } else if (state is DownloadLoading) {
           return _buildLoadingState();
         } else if (state is DownloadLoaded) {
@@ -56,13 +56,17 @@ class _DownloadScreenState extends State<DownloadScreen> {
         } else if (state is DownloadError) {
           return _buildErrorState(state.message);
         }
-        return _buildEmptyState(context.l10n.noDownloads);
+        return _buildEmptyState('Chưa có dữ liệu đã tải');
       },
     );
   }
 
   Widget _buildDownloadsListView(List downloads) {
     final downloadEntities = downloads.cast<DownloadEntity>();
+
+    if (downloadEntities.isEmpty) {
+      return _buildEmptyState('Chưa có dữ liệu đã tải');
+    }
 
     return ListView.builder(
       padding: EdgeInsets.symmetric(vertical: SizeConfig.widthPercent(2)), // ✅ Responsive padding
