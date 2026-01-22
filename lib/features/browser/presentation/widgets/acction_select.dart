@@ -22,7 +22,6 @@ class BrowserActionSheet {
   final InAppWebViewController? webViewController;
   final Function(String)? onUrlSelected;
   final VoidCallback? onFullscreenToggle;
-  
 
   const BrowserActionSheet({
     required this.context,
@@ -34,7 +33,7 @@ class BrowserActionSheet {
     this.onUrlSelected,
     this.onFullscreenToggle,
   });
-  
+
   /// Get external browser name based on platform
   String _getExternalBrowserName() {
     try {
@@ -62,16 +61,18 @@ class BrowserActionSheet {
       return 'Browser';
     }
   }
-  
+
   /// Get localized text for "Open in [Browser]"
   String _getOpenInBrowserText() {
     final browserName = _getExternalBrowserName();
-    
+
     // Log platform info on app start
     debugPrint('📱 [BrowserActionSheet] Platform: ${Platform.operatingSystem}');
-    debugPrint('📱 [BrowserActionSheet] Version: ${Platform.operatingSystemVersion}');
+    debugPrint(
+      '📱 [BrowserActionSheet] Version: ${Platform.operatingSystemVersion}',
+    );
     debugPrint('🌐 [BrowserActionSheet] External browser: $browserName');
-    
+
     if (Platform.isAndroid) {
       return context.l10n.openInChrome;
     } else if (Platform.isIOS) {
@@ -84,26 +85,28 @@ class BrowserActionSheet {
       return context.l10n.openInBrowser;
     }
   }
-  
 
   Future<void> show() async {
     final String urlUse = url ?? "";
-    
+
     // Lấy theme provider để thay đổi màu theo chủ đề
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
-    
+    final iconColor = themeProvider.selectedColor;
+
     // Lấy cài đặt toolbar để biết nút nào đã hiển thị
-    final toolbarSettings = await ToolbarSettingsService.instance.getAllSettings();
+    final toolbarSettings =
+        await ToolbarSettingsService.instance.getAllSettings();
 
     void setBookMarks(BuildContext context, String title, String url) {
       if (title.isNotEmpty && url.isNotEmpty) {
-        context.read<BookmarkCubit>().add(BookmarkEntity(title: title, url: url));
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text("${context.l10n.bookmarkedTitle}: $title")));
+        context.read<BookmarkCubit>().add(
+          BookmarkEntity(title: title, url: url),
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("${context.l10n.bookmarkedTitle}: $title")),
+        );
       } else {
         ScaffoldMessenger.of(
           context,
@@ -137,64 +140,62 @@ class BrowserActionSheet {
     List<CupertinoActionSheetAction> actions = [];
 
     if (toolbarSettings['showHome'] != true) {
-    actions.add(
-      CupertinoActionSheetAction(
-        onPressed: () async {
-          Navigator.pop(context);
-          // Navigate to home page
-          final homepageState = context.read<HomepageCubit>().state;
-          homepageState.maybeWhen(
-            loaded: (url) {
-              if (url.isNotEmpty && onUrlSelected != null) {
-                onUrlSelected!(url);
-              }
-            },
-            orElse: () {
-              // Nếu không có homepage được set, navigate về trang mặc định
-              if (onUrlSelected != null) {
-                onUrlSelected!("https://www.google.com");
-              }
-            },
-          );
-        },
-        child: Text(
-          context.l10n.goToHomepage,
-          style: TextStyle(color: iconColor),
+      actions.add(
+        CupertinoActionSheetAction(
+          onPressed: () async {
+            Navigator.pop(context);
+            // Navigate to home page
+            final homepageState = context.read<HomepageCubit>().state;
+            homepageState.maybeWhen(
+              loaded: (url) {
+                if (url.isNotEmpty && onUrlSelected != null) {
+                  onUrlSelected!(url);
+                }
+              },
+              orElse: () {
+                // Nếu không có homepage được set, navigate về trang mặc định
+                if (onUrlSelected != null) {
+                  onUrlSelected!("https://www.google.com");
+                }
+              },
+            );
+          },
+          child: Text(
+            context.l10n.goToHomepage,
+            style: TextStyle(color: iconColor),
+          ),
         ),
-      ),
-    );
+      );
     }
-    
+
     if (toolbarSettings['showDownloads'] != true) {
-    actions.add(
-      CupertinoActionSheetAction(
-        onPressed: () {
-          Navigator.pop(context);
-          Navigator.pushNamed(context, '/downloads');
-        },
-        child: Text(
-          context.l10n.downloads,
-          style: TextStyle(color: iconColor),
+      actions.add(
+        CupertinoActionSheetAction(
+          onPressed: () {
+            Navigator.pop(context);
+            Navigator.pushNamed(context, '/downloads');
+          },
+          child: Text(
+            context.l10n.downloads,
+            style: TextStyle(color: iconColor),
+          ),
         ),
-      ),
-    );
+      );
 
-    // View Bookmarks - luôn hiển thị
-    actions.add(
-      CupertinoActionSheetAction(
-        onPressed: () {
-          Navigator.pop(context);
-          Navigator.pushNamed(context, '/bookmarks');
-        },
-        child: Text(
-          context.l10n.viewBookmarks,
-          style: TextStyle(color: iconColor),
+      // View Bookmarks - luôn hiển thị
+      actions.add(
+        CupertinoActionSheetAction(
+          onPressed: () {
+            Navigator.pop(context);
+            Navigator.pushNamed(context, '/bookmarks');
+          },
+          child: Text(
+            context.l10n.viewBookmarks,
+            style: TextStyle(color: iconColor),
+          ),
         ),
-      ),
-    );
+      );
     }
-
-    
 
     // Chỉ hiển thị History nếu không có trên toolbar
     if (toolbarSettings['showHistory'] != true) {
@@ -204,10 +205,7 @@ class BrowserActionSheet {
             Navigator.pop(context);
 
             // Navigate to history and wait for result
-            final selectedUrl = await Navigator.pushNamed(
-              context,
-              '/history',
-            );
+            final selectedUrl = await Navigator.pushNamed(context, '/history');
 
             // If URL was selected from history, navigate to it
             if (selectedUrl != null &&
@@ -225,23 +223,24 @@ class BrowserActionSheet {
     }
 
     if (toolbarSettings['showReload'] != true) {
-    // Reload Page - chỉ hiển thị nếu không có trên toolbar
-    actions.add(
-      CupertinoActionSheetAction(
-        onPressed: () async {
-          Navigator.pop(context);
-          await webViewController?.reload();
-        },
-        child: Text(
-          context.l10n.reloadPage,
-          style: TextStyle(color: iconColor),
+      // Reload Page - chỉ hiển thị nếu không có trên toolbar
+      actions.add(
+        CupertinoActionSheetAction(
+          onPressed: () async {
+            Navigator.pop(context);
+            await webViewController?.reload();
+          },
+          child: Text(
+            context.l10n.reloadPage,
+            style: TextStyle(color: iconColor),
+          ),
         ),
-      ),
-    );
+      );
     }
 
     // Toggle Fullscreen - chỉ hiển thị nếu fullscreen button bị ẩn
-    if (toolbarSettings['hideFullScreenButton'] == true && onFullscreenToggle != null) {
+    if (toolbarSettings['hideFullScreenButton'] == true &&
+        onFullscreenToggle != null) {
       actions.add(
         CupertinoActionSheetAction(
           onPressed: () {
@@ -313,7 +312,9 @@ class BrowserActionSheet {
             );
           } catch (e) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text("${context.l10n.errorSavingHomepage}: $e")),
+              SnackBar(
+                content: Text("${context.l10n.errorSavingHomepage}: $e"),
+              ),
             );
           }
         },
@@ -338,9 +339,7 @@ class BrowserActionSheet {
       ),
     );
 
-
     // Home - luôn hiển thị
-    
 
     // Open in External Browser (Chrome/Safari/Edge based on platform)
     actions.add(
@@ -348,14 +347,16 @@ class BrowserActionSheet {
         onPressed: () async {
           Navigator.pop(context);
           final Uri uri = Uri.parse(urlUse);
-          
+
           debugPrint('🌐 [OpenExternal] Opening URL: $urlUse');
           debugPrint('🌐 [OpenExternal] Platform: ${Platform.operatingSystem}');
           debugPrint('🌐 [OpenExternal] Browser: ${_getExternalBrowserName()}');
-          
+
           if (await canLaunchUrl(uri)) {
             await launchUrl(uri, mode: LaunchMode.externalApplication);
-            debugPrint('✅ [OpenExternal] URL opened successfully in ${_getExternalBrowserName()}');
+            debugPrint(
+              '✅ [OpenExternal] URL opened successfully in ${_getExternalBrowserName()}',
+            );
           } else {
             debugPrint('❌ [OpenExternal] Cannot launch URL: $urlUse');
             throw '${context.l10n.cannotOpenUrl} $url';
@@ -369,53 +370,53 @@ class BrowserActionSheet {
     );
 
     showGeneralDialog(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: "Options",
-    barrierColor: Colors.black54, // nền mờ
-    transitionDuration: const Duration(milliseconds: 280), // tốc độ animation
-    pageBuilder: (context, anim1, anim2) {
-      return Align(
-        alignment: Alignment.bottomCenter,
-        child: Material(
-          color: Colors.transparent,
-          child: CupertinoActionSheet(
-            actions: actions,
-            cancelButton: CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              isDestructiveAction: false,
-              child: Text(
-                context.l10n.cancel,
-                style: TextStyle(
-                  color: iconColor,
-                  fontWeight: FontWeight.bold,
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: "Options",
+      barrierColor: Colors.black54, // nền mờ
+      transitionDuration: const Duration(milliseconds: 280), // tốc độ animation
+      pageBuilder: (context, anim1, anim2) {
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: Material(
+            color: Colors.transparent,
+            child: CupertinoActionSheet(
+              actions: actions,
+              cancelButton: CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                isDestructiveAction: false,
+                child: Text(
+                  context.l10n.cancel,
+                  style: TextStyle(
+                    color: iconColor,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-    },
-    transitionBuilder: (context, anim1, anim2, child) {
-      return SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 1), // từ dưới lên
-          end: Offset.zero,
-        ).animate(
-          CurvedAnimation(
-            parent: anim1,
-            curve: Curves.easeOutCubic, // mượt hơn
+        );
+      },
+      transitionBuilder: (context, anim1, anim2, child) {
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 1), // từ dưới lên
+            end: Offset.zero,
+          ).animate(
+            CurvedAnimation(
+              parent: anim1,
+              curve: Curves.easeOutCubic, // mượt hơn
+            ),
           ),
-        ),
-        child: FadeTransition(
-          opacity: CurvedAnimation(parent: anim1, curve: Curves.easeIn),
-          child: child,
-        ),
-      );
-    },
-  );
+          child: FadeTransition(
+            opacity: CurvedAnimation(parent: anim1, curve: Curves.easeIn),
+            child: child,
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -440,6 +441,6 @@ void showOptions(
     onUrlSelected: onUrlSelected,
     onFullscreenToggle: onFullscreenToggle,
   );
-  
+
   await actionSheet.show();
 }

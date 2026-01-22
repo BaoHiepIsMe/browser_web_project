@@ -13,12 +13,12 @@ class CustomBarButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // Initialize SizeConfig for responsive sizing
     SizeConfig.init(context);
-    
+
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
-    
+    final iconColor = themeProvider.selectedColor;
+
     // Responsive values cho Android & iOS
     final bottomPadding = SizeConfig.heightPercent(3.5);
     final horizontalPadding = SizeConfig.padding;
@@ -26,7 +26,7 @@ class CustomBarButton extends StatelessWidget {
     final borderRadius = SizeConfig.borderRadius;
     final iconSize = SizeConfig.scaledIconSize(23);
     final fontSize = SizeConfig.fontSize('h3');
-    
+
     return Padding(
       padding: EdgeInsets.only(bottom: bottomPadding),
       child: GestureDetector(
@@ -56,7 +56,9 @@ class CustomBarButton extends StatelessWidget {
                 child: Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPadding,
+                      ),
                       child: Icon(
                         Icons.ballot_rounded,
                         size: iconSize,
@@ -71,7 +73,9 @@ class CustomBarButton extends StatelessWidget {
                           context.l10n.customBarButton,
                           style: TextStyle(
                             fontSize: fontSize,
-                            color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                            color: BrowserColors.getPrimaryTextColor(
+                              isDarkMode,
+                            ),
                           ),
                         ),
                       ),

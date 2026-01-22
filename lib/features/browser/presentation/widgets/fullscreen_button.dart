@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
-import 'package:browser_web_project/core/theme/browser_colors.dart';
+
 import 'package:browser_web_project/features/browser/services/toolbar_settings_service.dart';
 import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:provider/provider.dart';
@@ -31,18 +31,17 @@ class _FullscreenButtonState extends State<FullscreenButton> {
   void initState() {
     super.initState();
     _loadSettings();
-    _settingsSubscription = ToolbarSettingsService.instance.settingsStream.listen(
-      (settings) {
-        if (mounted) {
-          setState(() {
-            hideButton = settings['hideFullScreenButton'] ?? false;
-            smallerButton = settings['smallerFullScreenButton'] ?? true;
-            placeAtTop = settings['placeAtTheTop'] ?? false;
-            placeOnLeft = settings['placeOnTheLeft'] ?? false;
-          });
-        }
-      },
-    );
+    _settingsSubscription = ToolbarSettingsService.instance.settingsStream
+        .listen((settings) {
+          if (mounted) {
+            setState(() {
+              hideButton = settings['hideFullScreenButton'] ?? false;
+              smallerButton = settings['smallerFullScreenButton'] ?? true;
+              placeAtTop = settings['placeAtTheTop'] ?? false;
+              placeOnLeft = settings['placeOnTheLeft'] ?? false;
+            });
+          }
+        });
   }
 
   @override
@@ -66,7 +65,7 @@ class _FullscreenButtonState extends State<FullscreenButton> {
   @override
   Widget build(BuildContext context) {
     SizeConfig.init(context); // ✅ Initialize responsive
-    
+
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
@@ -79,15 +78,17 @@ class _FullscreenButtonState extends State<FullscreenButton> {
 
     // Calculate position based on settings
     double? top, bottom, left, right;
-    
+
     if (placeAtTop) {
       top = SizeConfig.padding; // ✅ Responsive top position
       bottom = null;
     } else {
-      bottom = SizeConfig.heightPercent(12); // ✅ Responsive bottom position (12% from bottom)
+      bottom = SizeConfig.heightPercent(
+        12,
+      ); // ✅ Responsive bottom position (12% from bottom)
       top = null;
     }
-    
+
     if (placeOnLeft) {
       left = SizeConfig.padding;
       right = null;
@@ -97,9 +98,10 @@ class _FullscreenButtonState extends State<FullscreenButton> {
     }
 
     // Button size based on settings
-    double iconSize = smallerButton 
-      ? SizeConfig.scaledIconSize(20) 
-      : SizeConfig.scaledIconSize(24); // ✅ Responsive icon size
+    double iconSize =
+        smallerButton
+            ? SizeConfig.scaledIconSize(20)
+            : SizeConfig.scaledIconSize(24); // ✅ Responsive icon size
 
     return Positioned(
       top: top,
@@ -107,11 +109,11 @@ class _FullscreenButtonState extends State<FullscreenButton> {
       left: left,
       right: right,
       child: FloatingActionButton(
-        backgroundColor: BrowserColors.getFloatingActionButtonColor(isDarkMode),
+        backgroundColor: themeProvider.getFloatingActionButtonColor(isDarkMode),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(100),
           side: BorderSide(
-            color: BrowserColors.getBorderColor(isDarkMode),
+            color: themeProvider.getFloatingActionButtonColor(isDarkMode),
             width: 0.8,
           ),
         ),

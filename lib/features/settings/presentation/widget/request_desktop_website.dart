@@ -39,39 +39,52 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
   @override
   Widget build(BuildContext context) {
     SizeConfig.init(context); // ✅ Initialize responsive
-    
+
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
-    
+    final iconColor = themeProvider.selectedColor;
+
     return Padding(
-      padding: EdgeInsets.fromLTRB(0, 0, 0, SizeConfig.padding * 1.56), // ✅ Responsive padding (25dp equivalent)
+      padding: EdgeInsets.fromLTRB(
+        0,
+        0,
+        0,
+        SizeConfig.padding * 1.56,
+      ), // ✅ Responsive padding (25dp equivalent)
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             decoration: BoxDecoration(
               color: BrowserColors.getCardColor(isDarkMode),
-              borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.83), // ✅ Responsive border radius (10dp equivalent)
+              borderRadius: BorderRadius.circular(
+                SizeConfig.borderRadius * 0.83,
+              ), // ✅ Responsive border radius (10dp equivalent)
             ),
             child: Column(
               children: [
                 Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 0.625), // ✅ Responsive padding (10dp equivalent)
+                      padding: EdgeInsets.symmetric(
+                        horizontal: SizeConfig.padding * 0.625,
+                      ), // ✅ Responsive padding (10dp equivalent)
                       child: Icon(
                         Icons.desktop_mac_outlined,
                         color: iconColor,
-                        size: SizeConfig.scaledIconSize(20), // ✅ Responsive icon size
+                        size: SizeConfig.scaledIconSize(
+                          20,
+                        ), // ✅ Responsive icon size
                       ),
                     ),
                     Expanded(
                       child: Text(
                         context.l10n.requestDesktopWebsite,
                         style: TextStyle(
-                          fontSize: SizeConfig.fontSize('h2'), // ✅ Responsive font size
+                          fontSize: SizeConfig.fontSize(
+                            'h2',
+                          ), // ✅ Responsive font size
                           color: BrowserColors.getPrimaryTextColor(isDarkMode),
                         ),
                       ),
@@ -82,8 +95,12 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
                         _saveDesktopPreference(val);
                       },
                       activeThumbColor: iconColor,
-                      inactiveThumbColor: BrowserColors.getSecondaryTextColor(isDarkMode),
-                      inactiveTrackColor: BrowserColors.getBorderColor(isDarkMode),
+                      inactiveThumbColor: BrowserColors.getSecondaryTextColor(
+                        isDarkMode,
+                      ),
+                      inactiveTrackColor: BrowserColors.getBorderColor(
+                        isDarkMode,
+                      ),
                     ),
                   ],
                 ),
@@ -91,12 +108,16 @@ class _RequestDesktopWebsiteState extends State<RequestDesktopWebsite> {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 0.625), // ✅ Responsive padding
+            padding: EdgeInsets.symmetric(
+              horizontal: SizeConfig.padding * 0.625,
+            ), // ✅ Responsive padding
             child: Text(
               context.l10n.requestDesktopDescription,
               style: TextStyle(
                 color: BrowserColors.getSecondaryTextColor(isDarkMode),
-                fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
+                fontSize: SizeConfig.fontSize(
+                  'caption',
+                ), // ✅ Responsive font size
               ),
             ),
           ),

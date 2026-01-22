@@ -18,23 +18,25 @@ class SearchEnginer extends StatelessWidget {
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
+    final iconColor = themeProvider.selectedColor;
 
     return BlocBuilder<SearchEngineCubit, SearchEngineState>(
       builder: (context, state) {
-        final currentName = state.isLoading
-            ? context.l10n.loading
-            : state.currentEngine?.name ?? context.l10n.google;
+        final currentName =
+            state.isLoading
+                ? context.l10n.loading
+                : state.currentEngine?.name ?? context.l10n.google;
 
         return GestureDetector(
           onTap: () {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => BlocProvider.value(
-                  value: context.read<SearchEngineCubit>(),
-                  child: const SelectSearchEngine(),
-                ),
+                builder:
+                    (_) => BlocProvider.value(
+                      value: context.read<SearchEngineCubit>(),
+                      child: const SelectSearchEngine(),
+                    ),
               ),
             );
           },
@@ -67,7 +69,9 @@ class SearchEnginer extends StatelessWidget {
                             context.l10n.searchEngine,
                             style: TextStyle(
                               fontSize: 20,
-                              color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                              color: BrowserColors.getPrimaryTextColor(
+                                isDarkMode,
+                              ),
                             ),
                           ),
                         ],
@@ -77,14 +81,18 @@ class SearchEnginer extends StatelessWidget {
                           Text(
                             currentName,
                             style: TextStyle(
-                              color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                              color: BrowserColors.getPrimaryTextColor(
+                                isDarkMode,
+                              ),
                             ),
                           ),
                           Padding(
                             padding: const EdgeInsets.only(right: 10),
                             child: Icon(
                               Icons.chevron_right,
-                              color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                              color: BrowserColors.getSecondaryTextColor(
+                                isDarkMode,
+                              ),
                             ),
                           ),
                         ],

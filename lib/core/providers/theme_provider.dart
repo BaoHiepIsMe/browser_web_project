@@ -6,11 +6,11 @@ class AppThemeProvider extends ChangeNotifier {
   Color _selectedColor = Colors.blue; // Default theme color
   String _selectedThemeName = 'Blue';
   bool _isSolidTheme = false; // Tracks if current theme is solid
-  
+
   Color get selectedColor => _selectedColor;
   String get selectedThemeName => _selectedThemeName;
   bool get isSolidTheme => _isSolidTheme;
-  
+
   // Predefined theme colors
   static const Map<String, Color> themeColors = {
     'Blue': CupertinoColors.activeBlue,
@@ -24,11 +24,11 @@ class AppThemeProvider extends ChangeNotifier {
     'Pink': CupertinoColors.systemPink,
     'Spring': Colors.lightGreen,
   };
-  
+
   AppThemeProvider() {
     _loadSavedTheme();
   }
-  
+
   void setTheme(String themeName, Color color, {bool isSolid = false}) {
     _selectedColor = color;
     _selectedThemeName = themeName;
@@ -36,13 +36,13 @@ class AppThemeProvider extends ChangeNotifier {
     _saveTheme();
     notifyListeners();
   }
-  
+
   Future<void> _loadSavedTheme() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final savedThemeName = prefs.getString('selected_theme') ?? 'Blue';
       final savedIsSolid = prefs.getBool('is_solid_theme') ?? false;
-      
+
       if (themeColors.containsKey(savedThemeName)) {
         _selectedThemeName = savedThemeName;
         _selectedColor = themeColors[savedThemeName]!;
@@ -53,7 +53,7 @@ class AppThemeProvider extends ChangeNotifier {
       // Handle error silently, use default theme
     }
   }
-  
+
   Future<void> _saveTheme() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -63,7 +63,7 @@ class AppThemeProvider extends ChangeNotifier {
       // Handle error silently
     }
   }
-  
+
   // Get theme data for MaterialApp
   ThemeData getThemeData(Brightness brightness) {
     return ThemeData(
@@ -75,16 +75,16 @@ class AppThemeProvider extends ChangeNotifier {
         brightness: brightness,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: brightness == Brightness.dark 
-          ? const Color(0xFF181A20) 
-          : Colors.white,
-        foregroundColor: brightness == Brightness.dark 
-          ? Colors.white 
-          : Colors.black,
+        backgroundColor:
+            brightness == Brightness.dark
+                ? const Color(0xFF181A20)
+                : Colors.white,
+        foregroundColor:
+            brightness == Brightness.dark ? Colors.white : Colors.black,
       ),
     );
   }
-  
+
   MaterialColor _createMaterialColor(Color color) {
     List strengths = <double>[.05];
     Map<int, Color> swatch = {};
@@ -104,54 +104,68 @@ class AppThemeProvider extends ChangeNotifier {
     }
     return MaterialColor(color.value, swatch);
   }
-  
+
   // Helper methods for solid theme colors
   Color getSearchBarColor(bool isDarkMode) {
     if (_isSolidTheme) {
       // Return a darker shade of the selected color for solid themes
       return _getDarkerColor(_selectedColor, 0.9);
     }
-    return isDarkMode ? const Color.fromRGBO(49, 49, 50, 1) : Color.fromRGBO(232, 232, 233, 1);
+    return isDarkMode
+        ? const Color.fromRGBO(49, 49, 50, 1)
+        : Color.fromRGBO(232, 232, 233, 1);
   }
 
-  
-  
   Color getToolbarColor(bool isDarkMode) {
     if (_isSolidTheme) {
       return _selectedColor;
     }
     return isDarkMode ? const Color(0xFF23262F) : Colors.white;
   }
-  
+
   Color getZoomControlColor(bool isDarkMode) {
     if (_isSolidTheme) {
       return _selectedColor;
     }
-    return isDarkMode ? const Color.fromRGBO(28, 27, 29, 1) : Color.fromRGBO(246, 245, 248, 1);
+    return isDarkMode
+        ? const Color.fromRGBO(28, 27, 29, 1)
+        : Color.fromRGBO(246, 245, 248, 1);
   }
 
   Color getOptionColor(bool isDarkMode) {
     if (_isSolidTheme) {
       return _selectedColor;
     }
-    return isDarkMode ? const Color.fromRGBO(49, 49, 50, 1) : Color.fromRGBO(232, 232, 233, 1);
+    return isDarkMode
+        ? const Color.fromRGBO(49, 49, 50, 1)
+        : Color.fromRGBO(232, 232, 233, 1);
   }
 
+  Color getFloatingActionButtonColor(bool isDarkMode) {
+    if (_isSolidTheme) {
+      return _selectedColor;
+    }
+    // Fallback to what BrowserColors.getAccentColor would usually return or just _selectedColor
+    // Since we don't import BrowserColors here, we can use _selectedColor or a default accent
+    return _selectedColor;
+  }
 
-  
   Color getIconColor(bool isDarkMode) {
     if (_isSolidTheme) {
       return Colors.white;
     }
     return _selectedColor;
   }
+
   Color getTextColor(bool isDarkMode) {
     if (_isSolidTheme) {
       return Colors.white;
     }
-    return isDarkMode ? Color.fromRGBO(246, 245, 248, 1):const Color.fromRGBO(28, 27, 29, 1)  ;
+    return isDarkMode
+        ? Color.fromRGBO(246, 245, 248, 1)
+        : const Color.fromRGBO(28, 27, 29, 1);
   }
-  
+
   // Helper method to create a darker shade of a color
   Color _getDarkerColor(Color color, double factor) {
     return Color.fromRGBO(
@@ -161,7 +175,7 @@ class AppThemeProvider extends ChangeNotifier {
       color.opacity,
     );
   }
-  
+
   // Alternative method for lighter shade if needed
   Color _getLighterColor(Color color, double factor) {
     return Color.fromRGBO(

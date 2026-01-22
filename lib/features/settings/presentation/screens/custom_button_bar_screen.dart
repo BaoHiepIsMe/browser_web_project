@@ -64,14 +64,12 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
     }
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
+    final iconColor = themeProvider.selectedColor;
 
     return Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
@@ -79,10 +77,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
         backgroundColor: BrowserColors.getSurfaceColor(isDarkMode),
         elevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: iconColor,
-          ),
+          icon: Icon(Icons.arrow_back_ios, color: iconColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -95,196 +90,227 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
         ),
         centerTitle: false,
       ),
-      body: isLoading 
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Navigation Bar Buttons Section
-            _buildSectionHeader(context.l10n.navigationBarButtons, isDarkMode),
-            const SizedBox(height: 16),
+      body:
+          isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Navigation Bar Buttons Section
+                    _buildSectionHeader(
+                      context.l10n.navigationBarButtons,
+                      isDarkMode,
+                    ),
+                    const SizedBox(height: 16),
 
-            _buildToggleItem(
-              icon: Icons.home,
-              title: context.l10n.showHomeButton,
-              value: showHomeButton,
-              onChanged: (value) async {
-                setState(() => showHomeButton = value);
-                await ToolbarSettingsService.instance.setShowHome(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
+                    _buildToggleItem(
+                      icon: Icons.home,
+                      title: context.l10n.showHomeButton,
+                      value: showHomeButton,
+                      onChanged: (value) async {
+                        setState(() => showHomeButton = value);
+                        await ToolbarSettingsService.instance.setShowHome(
+                          value,
+                        );
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
 
-            _buildToggleItem(
-              icon: Icons.bookmark,
-              title: context.l10n.showBookmarksButton,
-              value: showBookmarksButton,
-              onChanged: (value) async {
-                setState(() => showBookmarksButton = value);
-                await ToolbarSettingsService.instance.setShowBookmarks(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
+                    _buildToggleItem(
+                      icon: Icons.bookmark,
+                      title: context.l10n.showBookmarksButton,
+                      value: showBookmarksButton,
+                      onChanged: (value) async {
+                        setState(() => showBookmarksButton = value);
+                        await ToolbarSettingsService.instance.setShowBookmarks(
+                          value,
+                        );
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
 
-            _buildToggleItem(
-              icon: Icons.history,
-              title: context.l10n.showHistoryButton,
-              value: showHistoryButton,
-              onChanged: (value) async {
-                setState(() => showHistoryButton = value);
-                await ToolbarSettingsService.instance.setShowHistory(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
+                    _buildToggleItem(
+                      icon: Icons.history,
+                      title: context.l10n.showHistoryButton,
+                      value: showHistoryButton,
+                      onChanged: (value) async {
+                        setState(() => showHistoryButton = value);
+                        await ToolbarSettingsService.instance.setShowHistory(
+                          value,
+                        );
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
 
-            _buildToggleItem(
-              icon: Icons.refresh,
-              title: context.l10n.showReloadButton,
-              value: showReloadButton,
-              onChanged: (value) async {
-                setState(() => showReloadButton = value);
-                await ToolbarSettingsService.instance.setShowReload(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
+                    _buildToggleItem(
+                      icon: Icons.refresh,
+                      title: context.l10n.showReloadButton,
+                      value: showReloadButton,
+                      onChanged: (value) async {
+                        setState(() => showReloadButton = value);
+                        await ToolbarSettingsService.instance.setShowReload(
+                          value,
+                        );
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
 
-            _buildToggleItem(
-              icon: Icons.computer,
-              title: context.l10n.showDesktopWebsiteButton,
-              value: showDesktopWebsiteButton,
-              onChanged: (value) async {
-                setState(() => showDesktopWebsiteButton = value);
-                await ToolbarSettingsService.instance.setShowDesktopView(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
+                    _buildToggleItem(
+                      icon: Icons.computer,
+                      title: context.l10n.showDesktopWebsiteButton,
+                      value: showDesktopWebsiteButton,
+                      onChanged: (value) async {
+                        setState(() => showDesktopWebsiteButton = value);
+                        await ToolbarSettingsService.instance
+                            .setShowDesktopView(value);
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
 
-            _buildToggleItem(
-              icon: Icons.share,
-              title: context.l10n.showShareButton,
-              value: showShareButton,
-              onChanged: (value) async {
-                setState(() => showShareButton = value);
-                await ToolbarSettingsService.instance.setShowShare(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
+                    _buildToggleItem(
+                      icon: Icons.share,
+                      title: context.l10n.showShareButton,
+                      value: showShareButton,
+                      onChanged: (value) async {
+                        setState(() => showShareButton = value);
+                        await ToolbarSettingsService.instance.setShowShare(
+                          value,
+                        );
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
 
-            _buildToggleItem(
-              icon: Icons.download,
-              title: context.l10n.showDownloadsButton,
-              value: showDownloadsButton,
-              onChanged: (value) async {
-                setState(() => showDownloadsButton = value);
-                await ToolbarSettingsService.instance.setShowDownloads(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
+                    _buildToggleItem(
+                      icon: Icons.download,
+                      title: context.l10n.showDownloadsButton,
+                      value: showDownloadsButton,
+                      onChanged: (value) async {
+                        setState(() => showDownloadsButton = value);
+                        await ToolbarSettingsService.instance.setShowDownloads(
+                          value,
+                        );
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
 
-            const SizedBox(height: 24),
+                    const SizedBox(height: 24),
 
-            // Description text
-            Text(
-              context.l10n.buttonsInOptionsMenu,
-              style: TextStyle(
-                color: BrowserColors.getSecondaryTextColor(isDarkMode),
-                fontSize: 14,
+                    // Description text
+                    Text(
+                      context.l10n.buttonsInOptionsMenu,
+                      style: TextStyle(
+                        color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                        fontSize: 14,
+                      ),
+                    ),
+
+                    const SizedBox(height: 32),
+
+                    // Full Screen Button Section
+                    _buildSectionHeader(
+                      context.l10n.fullScreenButton,
+                      isDarkMode,
+                    ),
+                    const SizedBox(height: 16),
+
+                    _buildToggleItem(
+                      icon: Icons.fullscreen_exit,
+                      title: context.l10n.hideFullScreenButton,
+                      value: hideFullScreenButton,
+                      onChanged: (value) async {
+                        setState(() => hideFullScreenButton = value);
+                        await ToolbarSettingsService.instance
+                            .setHideFullScreenButton(value);
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
+
+                    _buildToggleItem(
+                      icon: Icons.crop_free,
+                      title: context.l10n.smallerFullScreenButton,
+                      value: smallerFullScreenButton,
+                      onChanged: (value) async {
+                        setState(() => smallerFullScreenButton = value);
+                        await ToolbarSettingsService.instance
+                            .setSmallerFullScreenButton(value);
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
+
+                    _buildToggleItem(
+                      icon: Icons.vertical_align_top,
+                      title: context.l10n.placeAtTheTop,
+                      value: placeAtTheTop,
+                      onChanged: (value) async {
+                        setState(() => placeAtTheTop = value);
+                        await ToolbarSettingsService.instance.setPlaceAtTheTop(
+                          value,
+                        );
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
+
+                    _buildToggleItem(
+                      icon: Icons.keyboard_arrow_left,
+                      title: context.l10n.placeOnTheLeft,
+                      value: placeOnTheLeft,
+                      onChanged: (value) async {
+                        setState(() => placeOnTheLeft = value);
+                        await ToolbarSettingsService.instance.setPlaceOnTheLeft(
+                          value,
+                        );
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
+
+                    const SizedBox(height: 32),
+
+                    // Portrait Mode Section
+                    _buildSectionHeader(context.l10n.portraitMode, isDarkMode),
+                    const SizedBox(height: 16),
+
+                    _buildToggleItem(
+                      icon: Icons.swap_vert,
+                      title: context.l10n.swapBarPositions,
+                      value: swapBarPositions,
+                      onChanged: (value) async {
+                        setState(() => swapBarPositions = value);
+                        await ToolbarSettingsService.instance
+                            .setSwapBarPositions(value);
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
+
+                    _buildToggleItem(
+                      icon: Icons.web,
+                      title: context.l10n.showAddressBar,
+                      value: showAddressBar,
+                      onChanged: (value) async {
+                        setState(() => showAddressBar = value);
+                        await ToolbarSettingsService.instance.setShowAddressBar(
+                          value,
+                        );
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
+
+                    _buildToggleItem(
+                      icon: Icons.zoom_in,
+                      title: context.l10n.showZoomBar,
+                      value: showZoomBar,
+                      onChanged: (value) async {
+                        setState(() => showZoomBar = value);
+                        await ToolbarSettingsService.instance.setShowZoomBar(
+                          value,
+                        );
+                      },
+                      isDarkMode: isDarkMode,
+                    ),
+                  ],
+                ),
               ),
-            ),
-
-            const SizedBox(height: 32),
-
-            // Full Screen Button Section
-            _buildSectionHeader(context.l10n.fullScreenButton, isDarkMode),
-            const SizedBox(height: 16),
-
-            _buildToggleItem(
-              icon: Icons.fullscreen_exit,
-              title: context.l10n.hideFullScreenButton,
-              value: hideFullScreenButton,
-              onChanged: (value) async {
-                setState(() => hideFullScreenButton = value);
-                await ToolbarSettingsService.instance.setHideFullScreenButton(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
-
-            _buildToggleItem(
-              icon: Icons.crop_free,
-              title: context.l10n.smallerFullScreenButton,
-              value: smallerFullScreenButton,
-              onChanged: (value) async {
-                setState(() => smallerFullScreenButton = value);
-                await ToolbarSettingsService.instance.setSmallerFullScreenButton(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
-
-            _buildToggleItem(
-              icon: Icons.vertical_align_top,
-              title: context.l10n.placeAtTheTop,
-              value: placeAtTheTop,
-              onChanged: (value) async {
-                setState(() => placeAtTheTop = value);
-                await ToolbarSettingsService.instance.setPlaceAtTheTop(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
-
-            _buildToggleItem(
-              icon: Icons.keyboard_arrow_left,
-              title: context.l10n.placeOnTheLeft,
-              value: placeOnTheLeft,
-              onChanged: (value) async {
-                setState(() => placeOnTheLeft = value);
-                await ToolbarSettingsService.instance.setPlaceOnTheLeft(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
-
-            const SizedBox(height: 32),
-
-            // Portrait Mode Section
-            _buildSectionHeader(context.l10n.portraitMode, isDarkMode),
-            const SizedBox(height: 16),
-
-            _buildToggleItem(
-              icon: Icons.swap_vert,
-              title: context.l10n.swapBarPositions,
-              value: swapBarPositions,
-              onChanged: (value) async {
-                setState(() => swapBarPositions = value);
-                await ToolbarSettingsService.instance.setSwapBarPositions(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
-
-            _buildToggleItem(
-              icon: Icons.web,
-              title: context.l10n.showAddressBar,
-              value: showAddressBar,
-              onChanged: (value) async {
-                setState(() => showAddressBar = value);
-                await ToolbarSettingsService.instance.setShowAddressBar(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
-
-            _buildToggleItem(
-              icon: Icons.zoom_in,
-              title: context.l10n.showZoomBar,
-              value: showZoomBar,
-              onChanged: (value) async {
-                setState(() => showZoomBar = value);
-                await ToolbarSettingsService.instance.setShowZoomBar(value);
-              },
-              isDarkMode: isDarkMode,
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -310,7 +336,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
+    final iconColor = themeProvider.selectedColor;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -324,11 +350,7 @@ class _CustomButtonBarScreenState extends State<CustomButtonBarScreen> {
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: iconColor,
-            size: 24,
-          ),
+          Icon(icon, color: iconColor, size: 24),
           const SizedBox(width: 16),
           Expanded(
             child: Text(

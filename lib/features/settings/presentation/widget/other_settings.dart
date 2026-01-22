@@ -6,7 +6,8 @@ import 'package:browser_web_project/core/responsive/responsive.dart';
 import 'package:crypto/crypto.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show Clipboard, ClipboardData, rootBundle;
+import 'package:flutter/services.dart'
+    show Clipboard, ClipboardData, rootBundle;
 import 'package:provider/provider.dart';
 import 'package:yaml/yaml.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
@@ -118,7 +119,6 @@ class _OtherSettingsState extends State<OtherSettings> {
     Clipboard.setData(ClipboardData(text: _supportCode));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-
       SnackBar(
         content: Text(context.l10n.supportCodeCopied),
         duration: const Duration(seconds: 2),
@@ -134,14 +134,16 @@ class _OtherSettingsState extends State<OtherSettings> {
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
+    final iconColor = themeProvider.selectedColor;
 
     return Padding(
       padding: EdgeInsets.only(bottom: SizeConfig.padding * 1.56), // 25
       child: Container(
         decoration: BoxDecoration(
           color: BrowserColors.getCardColor(isDarkMode),
-          borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.83), // 10
+          borderRadius: BorderRadius.circular(
+            SizeConfig.borderRadius * 0.83,
+          ), // 10
           border: Border.all(
             color: BrowserColors.getBorderColor(isDarkMode),
             width: 1,
@@ -158,7 +160,9 @@ class _OtherSettingsState extends State<OtherSettings> {
                   Row(
                     children: [
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 1.06), // 17
+                        padding: EdgeInsets.symmetric(
+                          horizontal: SizeConfig.padding * 1.06,
+                        ), // 17
                         child: Icon(
                           Icons.gavel_rounded,
                           size: SizeConfig.scaledIconSize(20),
@@ -174,14 +178,15 @@ class _OtherSettingsState extends State<OtherSettings> {
                     ],
                   ),
                   Padding(
-                    padding: EdgeInsets.only(right: SizeConfig.padding * 1.25), // 20
+                    padding: EdgeInsets.only(
+                      right: SizeConfig.padding * 1.25,
+                    ), // 20
                     child: Text(
                       _buildNumber.isNotEmpty
                           ? "$_version ($_buildNumber)"
                           : _version,
                       style: TextStyle(
-                        color:
-                            BrowserColors.getSecondaryTextColor(isDarkMode),
+                        color: BrowserColors.getSecondaryTextColor(isDarkMode),
                         fontSize: SizeConfig.fontSize('caption'),
                       ),
                     ),
@@ -197,55 +202,59 @@ class _OtherSettingsState extends State<OtherSettings> {
 
             // Support Code
             GestureDetector(
-  onTap: _copySupportCode,
-  child: Container(
-    color: Colors.transparent,
-    height: SizeConfig.buttonHeight * 1.04, // 50
-    child: Row(
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 1.06), // 17
-          child: Icon(
-            Icons.qr_code,
-            size: SizeConfig.scaledIconSize(20),
-          ),
-        ),
-        Text(
-          context.l10n.supportCode,
-          style: TextStyle(
-            fontSize: SizeConfig.fontSize('h2'), // 20
-            color: iconColor,
-          ),
-        ),
-        // KHÔNG dùng Spacer ở đây!
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _supportCode,
-                    style: TextStyle(
-                      color: BrowserColors.getSecondaryTextColor(isDarkMode),
-                      fontFamily: 'monospace',
-                      fontSize: SizeConfig.fontSize('caption'),
+              onTap: _copySupportCode,
+              child: Container(
+                color: Colors.transparent,
+                height: SizeConfig.buttonHeight * 1.04, // 50
+                child: Row(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: SizeConfig.padding * 1.06,
+                      ), // 17
+                      child: Icon(
+                        Icons.qr_code,
+                        size: SizeConfig.scaledIconSize(20),
+                      ),
                     ),
-                    softWrap: false,
-                    overflow: TextOverflow.visible,
-                  ),
-                  SizedBox(width: SizeConfig.widthPercent(2)), // 8
-                ],
+                    Text(
+                      context.l10n.supportCode,
+                      style: TextStyle(
+                        fontSize: SizeConfig.fontSize('h2'), // 20
+                        color: iconColor,
+                      ),
+                    ),
+                    // KHÔNG dùng Spacer ở đây!
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _supportCode,
+                                style: TextStyle(
+                                  color: BrowserColors.getSecondaryTextColor(
+                                    isDarkMode,
+                                  ),
+                                  fontFamily: 'monospace',
+                                  fontSize: SizeConfig.fontSize('caption'),
+                                ),
+                                softWrap: false,
+                                overflow: TextOverflow.visible,
+                              ),
+                              SizedBox(width: SizeConfig.widthPercent(2)), // 8
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ),
-      ],
-    ),
-  ),
-),
           ],
         ),
       ),

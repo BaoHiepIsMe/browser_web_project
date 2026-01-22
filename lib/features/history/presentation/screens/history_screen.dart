@@ -14,10 +14,10 @@ class HistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     SizeConfig.init(context); //  Initialize responsive
-    
+
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    
+
     return Scaffold(
       backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
       body: SafeArea(
@@ -33,31 +33,47 @@ class HistoryScreen extends StatelessWidget {
                         children: [
                           _buildEnableSwitch(context, enabled),
                           Padding(
-                            padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding * 1.88), // ✅ Responsive padding (30dp equivalent)
+                            padding: EdgeInsets.symmetric(
+                              horizontal: SizeConfig.padding * 1.88,
+                            ), // ✅ Responsive padding (30dp equivalent)
                             child: Text(
                               context.l10n.historyTip,
                               style: TextStyle(
-                                color: BrowserColors.getSecondaryTextColor(isDarkMode),
-                                fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
+                                color: BrowserColors.getSecondaryTextColor(
+                                  isDarkMode,
+                                ),
+                                fontSize: SizeConfig.fontSize(
+                                  'caption',
+                                ), // ✅ Responsive font size
                               ),
                             ),
                           ),
-                          SizedBox(height: SizeConfig.padding), // ✅ Responsive spacing
+                          SizedBox(
+                            height: SizeConfig.padding,
+                          ), // ✅ Responsive spacing
                           ...items.map(
                             (item) => _buildHistoryItem(item, context),
                           ),
 
                           Padding(
-                            padding: EdgeInsets.symmetric(horizontal: SizeConfig.padding), // ✅ Responsive padding
+                            padding: EdgeInsets.symmetric(
+                              horizontal: SizeConfig.padding,
+                            ), // ✅ Responsive padding
                             child: Text(
                               context.l10n.historyMaxTip,
                               style: TextStyle(
-                                color: BrowserColors.getSecondaryTextColor(isDarkMode),
-                                fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
+                                color: BrowserColors.getSecondaryTextColor(
+                                  isDarkMode,
+                                ),
+                                fontSize: SizeConfig.fontSize(
+                                  'caption',
+                                ), // ✅ Responsive font size
                               ),
                             ),
                           ),
-                          SizedBox(height: SizeConfig.padding * 1.5), // ✅ Responsive spacing (24dp equivalent)
+                          SizedBox(
+                            height: SizeConfig.padding * 1.5,
+                          ), // ✅ Responsive spacing (24dp equivalent)
                         ],
                       );
                     },
@@ -76,17 +92,19 @@ class HistoryScreen extends StatelessWidget {
   Widget _buildAppBar(BuildContext context) {
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    
+
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: SizeConfig.padding, // ✅ Responsive horizontal padding
-        vertical: SizeConfig.padding * 0.75, // ✅ Responsive vertical padding (12dp equivalent)
+        vertical:
+            SizeConfig.padding *
+            0.75, // ✅ Responsive vertical padding (12dp equivalent)
       ),
       child: Row(
         children: [
           IconButton(
             icon: Icon(
-              Icons.close, 
+              Icons.close,
               color: BrowserColors.getPrimaryTextColor(isDarkMode),
               size: SizeConfig.scaledIconSize(24), // ✅ Responsive icon size
             ),
@@ -113,7 +131,7 @@ class HistoryScreen extends StatelessWidget {
             child: Text(
               context.l10n.clear,
               style: TextStyle(
-                color: BrowserColors.darkError, 
+                color: BrowserColors.darkError,
                 fontWeight: FontWeight.bold,
                 fontSize: SizeConfig.fontSize('body'), // ✅ Responsive font size
               ),
@@ -128,20 +146,28 @@ class HistoryScreen extends StatelessWidget {
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
-    
+    final iconColor = themeProvider.selectedColor;
+
     return Container(
       margin: EdgeInsets.symmetric(
         horizontal: SizeConfig.padding, // ✅ Responsive horizontal margin
-        vertical: SizeConfig.widthPercent(1.5), // ✅ Responsive vertical margin (6dp equivalent)
+        vertical: SizeConfig.widthPercent(
+          1.5,
+        ), // ✅ Responsive vertical margin (6dp equivalent)
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: SizeConfig.padding * 0.75, // ✅ Responsive horizontal padding (12dp equivalent)
-        vertical: SizeConfig.padding * 0.625, // ✅ Responsive vertical padding (10dp equivalent)
+        horizontal:
+            SizeConfig.padding *
+            0.75, // ✅ Responsive horizontal padding (12dp equivalent)
+        vertical:
+            SizeConfig.padding *
+            0.625, // ✅ Responsive vertical padding (10dp equivalent)
       ),
       decoration: BoxDecoration(
         color: BrowserColors.getCardColor(isDarkMode),
-        borderRadius: BorderRadius.circular(SizeConfig.borderRadius), // ✅ Responsive border radius
+        borderRadius: BorderRadius.circular(
+          SizeConfig.borderRadius,
+        ), // ✅ Responsive border radius
         border: Border.all(
           color: BrowserColors.getBorderColor(isDarkMode),
           width: 0.5,
@@ -150,11 +176,13 @@ class HistoryScreen extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.history, 
+            Icons.history,
             color: iconColor,
             size: SizeConfig.scaledIconSize(24), // ✅ Responsive icon size
           ),
-          SizedBox(width: SizeConfig.widthPercent(2.5)), // ✅ Responsive spacing (10dp equivalent)
+          SizedBox(
+            width: SizeConfig.widthPercent(2.5),
+          ), // ✅ Responsive spacing (10dp equivalent)
           Expanded(
             child: Text(
               context.l10n.enableHistory,
@@ -180,12 +208,14 @@ class HistoryScreen extends StatelessWidget {
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
+    final iconColor = themeProvider.selectedColor;
 
     return Container(
       margin: EdgeInsets.symmetric(
         horizontal: SizeConfig.padding, // ✅ Responsive horizontal margin
-        vertical: SizeConfig.widthPercent(1), // ✅ Responsive vertical margin (4dp equivalent)
+        vertical: SizeConfig.widthPercent(
+          1,
+        ), // ✅ Responsive vertical margin (4dp equivalent)
       ),
       child: Dismissible(
         key: Key(item.url),
@@ -196,17 +226,20 @@ class HistoryScreen extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: BrowserColors.getCardColor(isDarkMode),
-            borderRadius: BorderRadius.circular(SizeConfig.borderRadius), // ✅ Responsive border radius
+            borderRadius: BorderRadius.circular(
+              SizeConfig.borderRadius,
+            ), // ✅ Responsive border radius
             border: Border.all(
               color: BrowserColors.getBorderColor(isDarkMode),
               width: 0.5,
             ),
-            
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: SizeConfig.padding, // ✅ Responsive horizontal padding
-              vertical: SizeConfig.padding * 0.75, // ✅ Responsive vertical padding (12dp equivalent)
+              vertical:
+                  SizeConfig.padding *
+                  0.75, // ✅ Responsive vertical padding (12dp equivalent)
             ),
             child: GestureDetector(
               onTap: () {
@@ -220,19 +253,29 @@ class HistoryScreen extends StatelessWidget {
                 children: [
                   // History icon
                   Container(
-                    width: SizeConfig.buttonHeight * 0.83, // ✅ Responsive width (40dp equivalent)
-                    height: SizeConfig.buttonHeight * 0.83, // ✅ Responsive height (40dp equivalent)
+                    width:
+                        SizeConfig.buttonHeight *
+                        0.83, // ✅ Responsive width (40dp equivalent)
+                    height:
+                        SizeConfig.buttonHeight *
+                        0.83, // ✅ Responsive height (40dp equivalent)
                     decoration: BoxDecoration(
                       color: iconColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(SizeConfig.buttonHeight * 0.42), // ✅ Responsive border radius (20dp equivalent)
+                      borderRadius: BorderRadius.circular(
+                        SizeConfig.buttonHeight * 0.42,
+                      ), // ✅ Responsive border radius (20dp equivalent)
                     ),
                     child: Icon(
                       Icons.history,
                       color: iconColor,
-                      size: SizeConfig.scaledIconSize(20), // ✅ Responsive icon size
+                      size: SizeConfig.scaledIconSize(
+                        20,
+                      ), // ✅ Responsive icon size
                     ),
                   ),
-                  SizedBox(width: SizeConfig.widthPercent(2)), // ✅ Responsive spacing (8dp equivalent)
+                  SizedBox(
+                    width: SizeConfig.widthPercent(2),
+                  ), // ✅ Responsive spacing (8dp equivalent)
                   // History content
                   Expanded(
                     child: Column(
@@ -241,22 +284,32 @@ class HistoryScreen extends StatelessWidget {
                         Text(
                           item.title,
                           style: TextStyle(
-                            fontSize: SizeConfig.fontSize('body'), // ✅ Responsive font size
+                            fontSize: SizeConfig.fontSize(
+                              'body',
+                            ), // ✅ Responsive font size
                             fontWeight: FontWeight.w500,
-                            color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                            color: BrowserColors.getPrimaryTextColor(
+                              isDarkMode,
+                            ),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        SizedBox(height: SizeConfig.widthPercent(0.5)), // ✅ Responsive spacing (2dp equivalent)
+                        SizedBox(
+                          height: SizeConfig.widthPercent(0.5),
+                        ), // ✅ Responsive spacing (2dp equivalent)
                         Row(
                           children: [
                             Flexible(
                               child: Text(
                                 item.url,
                                 style: TextStyle(
-                                  fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
-                                  color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                                  fontSize: SizeConfig.fontSize(
+                                    'caption',
+                                  ), // ✅ Responsive font size
+                                  color: BrowserColors.getSecondaryTextColor(
+                                    isDarkMode,
+                                  ),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -264,8 +317,12 @@ class HistoryScreen extends StatelessWidget {
                             Text(
                               ' • ${_formatTimestamp(context, item.timestamp)}',
                               style: TextStyle(
-                                fontSize: SizeConfig.fontSize('caption'), // ✅ Responsive font size
-                                color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                                fontSize: SizeConfig.fontSize(
+                                  'caption',
+                                ), // ✅ Responsive font size
+                                color: BrowserColors.getSecondaryTextColor(
+                                  isDarkMode,
+                                ),
                               ),
                             ),
                           ],
@@ -273,9 +330,10 @@ class HistoryScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(width: SizeConfig.padding * 0.75), // ✅ Responsive spacing (12dp equivalent)
+                  SizedBox(
+                    width: SizeConfig.padding * 0.75,
+                  ), // ✅ Responsive spacing (12dp equivalent)
                   // Delete button
-                  
                 ],
               ),
             ),
@@ -289,10 +347,14 @@ class HistoryScreen extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: BrowserColors.darkError,
-        borderRadius: BorderRadius.circular(SizeConfig.borderRadius), // ✅ Responsive border radius
+        borderRadius: BorderRadius.circular(
+          SizeConfig.borderRadius,
+        ), // ✅ Responsive border radius
       ),
       alignment: Alignment.centerRight,
-      padding: EdgeInsets.only(right: SizeConfig.padding * 1.25), // ✅ Responsive padding (20dp equivalent)
+      padding: EdgeInsets.only(
+        right: SizeConfig.padding * 1.25,
+      ), // ✅ Responsive padding (20dp equivalent)
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -309,7 +371,10 @@ class HistoryScreen extends StatelessWidget {
     );
   }
 
-  Future<bool?> _showDeleteConfirmation(BuildContext context, HistoryEntity item) async {
+  Future<bool?> _showDeleteConfirmation(
+    BuildContext context,
+    HistoryEntity item,
+  ) async {
     return await CommonDialog.showConfirmation(
       context: context,
       title: context.l10n.deleteHistory,
