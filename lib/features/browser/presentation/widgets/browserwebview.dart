@@ -60,7 +60,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
 
   /// Lấy User-Agent dựa trên platform thực sự (Android/iOS)
   /// Nếu isForYouTube = true, dùng Desktop UA để fix video playback
-  String _getUserAgent({bool isForYouTube = false}) {
+  String? _getUserAgent({bool isForYouTube = false}) {
     // DEBUG: Log platform detection cho User-Agent
     debugPrint('🔍 [UserAgent] Platform.isAndroid: ${Platform.isAndroid}');
     debugPrint('🔍 [UserAgent] Platform.isIOS: ${Platform.isIOS}');
@@ -69,7 +69,12 @@ class _BrowserWebViewState extends State<BrowserWebView> {
     debugPrint('🔍 [UserAgent] isForYouTube: $isForYouTube');
 
     if (widget.deviceType == DeviceType.desktop) {
-      // Desktop mode - dùng Desktop UA
+      if (Platform.isIOS) {
+        // iOS: để hệ thống tự chọn UA (theo preferredContentMode) để tránh YouTube block UA tùy biến
+        debugPrint('🖥️🍎 [UserAgent] Use default UA (WKWebView decides)');
+        return null;
+      }
+
       debugPrint('🖥️ [UserAgent] Using Desktop UA');
       return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.60 Safari/537.36";
     }
@@ -80,9 +85,9 @@ class _BrowserWebViewState extends State<BrowserWebView> {
       debugPrint('🤖 [UserAgent] Using Android Mobile UA');
       return "Mozilla/5.0 (Linux; Android 14; SM-S918B Build/UP1A.231005.007) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.60 Mobile Safari/537.36";
     } else if (Platform.isIOS) {
-      // iOS: dùng iOS UA
-      debugPrint('🍎 [UserAgent] Using iOS UA');
-      return "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+      // iOS: dùng UA mặc định để tránh YouTube chặn UA custom
+      debugPrint('🍎 [UserAgent] Using default iOS UA');
+      return null;
     }
 
     // Fallback: Android UA
@@ -289,13 +294,16 @@ class _BrowserWebViewState extends State<BrowserWebView> {
             javaScriptCanOpenWindowsAutomatically: _allowPopups,
             supportMultipleWindows: _allowPopups,
 
-            // === User-Agent - CRITICAL cho DRM ===
-            // Set ngay từ đầu để tránh initial request gửi sai UA
+            // === User-Agent ===
+            // Android: dùng UA tùy chỉnh; iOS: để null để WKWebView tự quyết (tránh YouTube chặn UA custom)
             userAgent: userAgent,
 
             // === Media Playback - CRITICAL cho video ===
             mediaPlaybackRequiresUserGesture: false, // Cho phép autoplay
             allowsInlineMediaPlayback: true, // Video phát inline (không force fullscreen)
+            allowsPictureInPictureMediaPlayback: true, // Cho phép PIP trên iOS
+            allowsAirPlayForMediaPlayback: true, // Cho phép AirPlay khi có hỗ trợ
+            sharedCookiesEnabled: true, // Chia sẻ cookie Safari cho YouTube đăng nhập trên iOS
             
             // === CRITICAL: Hybrid Composition cho Android Video ===
             // Bắt buộc để video YouTube hoạt động trên Android
@@ -349,38 +357,41 @@ class _BrowserWebViewState extends State<BrowserWebView> {
 
             // Inject JavaScript để đảm bảo navigator properties đúng với platform
             // CRITICAL: Android dùng Desktop UA để YouTube video hoạt động
-            await controller.evaluateJavascript(
-              source: """
-              (function() {
-                // Override navigator.language
-                Object.defineProperty(navigator, 'language', {
-                  get: function() { return '$currentLanguageCode'; }
-                });
-                Object.defineProperty(navigator, 'languages', {
-                  get: function() { return ['$currentLanguageCode', 'en']; }
-                });
-                
-                // Override navigator.userAgent để đảm bảo website nhận đúng platform
-                Object.defineProperty(navigator, 'userAgent', {
-                  get: function() { return '$userAgent'; }
-                });
-                
-                // Override navigator.platform - Dùng đúng platform của thiết bị
-                ${Platform.isAndroid ? """
-                Object.defineProperty(navigator, 'platform', {
-                  get: function() { return 'Linux armv8l'; }
-                });
-                """ : Platform.isIOS ? """
-                Object.defineProperty(navigator, 'platform', {
-                  get: function() { return 'iPhone'; }
-                });
-                """ : ""}
-                
-                console.log('🔍 [JS] navigator.userAgent:', navigator.userAgent);
-                console.log('🔍 [JS] navigator.platform:', navigator.platform);
-              })();
-            """,
-            );
+            // Chỉ override navigator trên Android; iOS giữ UA/Platform mặc định để tránh bị YouTube chặn
+            if (Platform.isAndroid) {
+              await controller.evaluateJavascript(
+                source: """
+                (function() {
+                  Object.defineProperty(navigator, 'language', {
+                    get: function() { return '$currentLanguageCode'; }
+                  });
+                  Object.defineProperty(navigator, 'languages', {
+                    get: function() { return ['$currentLanguageCode', 'en']; }
+                  });
+
+                  Object.defineProperty(navigator, 'userAgent', {
+                    get: function() { return '$userAgent'; }
+                  });
+                  Object.defineProperty(navigator, 'platform', {
+                    get: function() { return 'Linux armv8l'; }
+                  });
+                })();
+              """,
+              );
+            } else {
+              await controller.evaluateJavascript(
+                source: """
+                (function() {
+                  Object.defineProperty(navigator, 'language', {
+                    get: function() { return '$currentLanguageCode'; }
+                  });
+                  Object.defineProperty(navigator, 'languages', {
+                    get: function() { return ['$currentLanguageCode', 'en']; }
+                  });
+                })();
+              """,
+              );
+            }
 
             // Inject Advanced Popup Blocker
             await AdvancedPopupBlockerService.injectAdvancedBlocker(controller);
@@ -399,27 +410,37 @@ class _BrowserWebViewState extends State<BrowserWebView> {
             await AdvancedPopupBlockerService.reinjectOnNavigation(controller);
             
             // Re-inject navigator overrides sau mỗi lần navigate
-            await controller.evaluateJavascript(
-              source: """
-              (function() {
-                Object.defineProperty(navigator, 'userAgent', {
-                  get: function() { return '$userAgent'; },
-                  configurable: true
-                });
-                ${Platform.isAndroid ? """
-                Object.defineProperty(navigator, 'platform', {
-                  get: function() { return 'Linux armv8l'; },
-                  configurable: true
-                });
-                """ : Platform.isIOS ? """
-                Object.defineProperty(navigator, 'platform', {
-                  get: function() { return 'iPhone'; },
-                  configurable: true
-                });
-                """ : ""}
-              })();
-            """,
-            );
+            if (Platform.isAndroid) {
+              await controller.evaluateJavascript(
+                source: """
+                (function() {
+                  Object.defineProperty(navigator, 'userAgent', {
+                    get: function() { return '$userAgent'; },
+                    configurable: true
+                  });
+                  Object.defineProperty(navigator, 'platform', {
+                    get: function() { return 'Linux armv8l'; },
+                    configurable: true
+                  });
+                })();
+              """,
+              );
+            } else {
+              await controller.evaluateJavascript(
+                source: """
+                (function() {
+                  Object.defineProperty(navigator, 'language', {
+                    get: function() { return '$currentLanguageCode'; },
+                    configurable: true
+                  });
+                  Object.defineProperty(navigator, 'languages', {
+                    get: function() { return ['$currentLanguageCode', 'en']; },
+                    configurable: true
+                  });
+                })();
+              """,
+              );
+            }
             
             // Fix YouTube video playback - inject sau khi page load
             final urlStr = url?.toString() ?? '';

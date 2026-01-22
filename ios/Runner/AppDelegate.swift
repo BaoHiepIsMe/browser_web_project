@@ -212,8 +212,8 @@ import Photos
         return
       }
       
-      // Use UIDocumentPickerViewController to let user choose where to save
-      let documentPicker = UIDocumentPickerViewController(forExporting: [fileURL], asCopy: true)
+      // Use UIDocumentPickerViewController to let user choose where to save (fallback for < iOS 14)
+      let documentPicker = self.makeDocumentPicker(forExporting: fileURL)
       documentPicker.delegate = self
       documentPicker.modalPresentationStyle = .formSheet
       
@@ -317,8 +317,8 @@ import Photos
       
       let sourceURL = URL(fileURLWithPath: filePath)
       
-      // Use UIDocumentPickerViewController to let user choose where to save
-      let documentPicker = UIDocumentPickerViewController(forExporting: [sourceURL], asCopy: true)
+      // Use UIDocumentPickerViewController to let user choose where to save (fallback for < iOS 14)
+      let documentPicker = self.makeDocumentPicker(forExporting: sourceURL)
       documentPicker.delegate = self
       documentPicker.modalPresentationStyle = .formSheet
       
@@ -331,6 +331,16 @@ import Photos
   
   // Store pending result for document picker
   private var pendingDocumentPickerResult: FlutterResult?
+
+  // Helper to create a document picker compatible with iOS < 14
+  private func makeDocumentPicker(forExporting url: URL) -> UIDocumentPickerViewController {
+    if #available(iOS 14.0, *) {
+      return UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+    } else {
+      // Legacy initializer for iOS 11-13
+      return UIDocumentPickerViewController(url: url, in: .exportToService)
+    }
+  }
 }
 
 // MARK: - UIDocumentPickerDelegate
