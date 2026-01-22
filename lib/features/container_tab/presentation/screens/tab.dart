@@ -22,7 +22,13 @@ class _TabContainerState extends State<TabContainer> {
   @override
   void initState() {
     super.initState();
-    context.read<TabCubit>().initTabs(selectedGrid);
+    // Khởi tạo tabs và load tab đang chọn từ bộ nhớ để giữ nguyên khi quay lại
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final tabCubit = context.read<TabCubit>();
+      await tabCubit.initTabs(selectedGrid);
+      await tabCubit.loadSavedTabId();
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -135,7 +141,8 @@ class _TabContainerState extends State<TabContainer> {
                                             isDarkMode
                                                 ? BrowserColors.darkSurface
                                                 : AppColors.white,
-                                        isSelected: isEmptyTab,
+                                        // Đánh dấu tab đang chọn để border/đổ bóng
+                                        isSelected: isSelected,
                                       ).copyWith(
                                         border: Border.all(
                                           color:

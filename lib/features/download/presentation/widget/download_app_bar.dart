@@ -20,7 +20,7 @@ class DownloadAppBar extends StatelessWidget {
         vertical: SizeConfig.padding * 0.75, // ✅ Responsive vertical padding
       ),
       decoration: BoxDecoration(
-        color: BrowserColors.getScaffoldBackground(isDarkMode),
+        color: Colors.white,
       ),
       child: Row(
         children: [
@@ -49,8 +49,9 @@ class DownloadAppBar extends StatelessWidget {
           IconButton(
             onPressed: onDelete,
             icon: Icon(
-              Icons.delete_sweep, 
-              color: isDarkMode ? BrowserColors.darkError : BrowserColors.lightError,
+              Icons.delete_sweep,
+              // Dùng màu chủ đề để đồng bộ icon
+              color: theme.colorScheme.primary,
               size: SizeConfig.scaledIconSize(24), // ✅ Responsive icon size
             ),
             tooltip: context.l10n.clearAllDownloadsTooltip,
