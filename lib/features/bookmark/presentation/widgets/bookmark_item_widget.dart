@@ -24,22 +24,24 @@ class BookmarkItemWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     // Initialize SizeConfig for responsive sizing
     SizeConfig.init(context);
-    
+
     return Container(
       margin: EdgeInsets.symmetric(
         horizontal: SizeConfig.padding,
         vertical: SizeConfig.heightPercent(0.5),
       ),
-      child: isEditMode ? 
-        _buildEditModeItem(context) :
-        _buildNormalModeItem(context),
+      child:
+          isEditMode
+              ? _buildEditModeItem(context)
+              : _buildNormalModeItem(context),
     );
   }
 
   Widget _buildEditModeItem(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    
+
     // Responsive values
     final borderRadius = SizeConfig.borderRadius;
     final padding = SizeConfig.padding;
@@ -51,7 +53,7 @@ class BookmarkItemWidget extends StatelessWidget {
     final urlFontSize = SizeConfig.fontSize('caption');
     final actionIconSize = SizeConfig.scaledIconSize(18);
     final actionButtonSize = SizeConfig.scaledIconSize(28);
-    
+
     return Container(
       decoration: BoxDecoration(
         color: BrowserColors.getCardColor(isDarkMode),
@@ -69,13 +71,12 @@ class BookmarkItemWidget extends StatelessWidget {
               width: iconContainerSize,
               height: iconContainerSize,
               decoration: BoxDecoration(
-                color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.1),
+                color: themeProvider.selectedColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(iconContainerSize / 2),
-                
               ),
               child: Icon(
                 Icons.bookmark,
-                color: BrowserColors.getAccentColor(isDarkMode),
+                color: themeProvider.selectedColor,
                 size: iconSize,
               ),
             ),
@@ -118,32 +119,41 @@ class BookmarkItemWidget extends StatelessWidget {
               children: [
                 IconButton(
                   icon: Icon(
-                    Icons.info_outline, 
+                    Icons.info_outline,
                     size: actionIconSize,
                     color: BrowserColors.getSecondaryTextColor(isDarkMode),
                   ),
                   onPressed: onEdit,
                   tooltip: context.l10n.edit,
                   padding: EdgeInsets.all(SizeConfig.widthPercent(1)),
-                  constraints: BoxConstraints(minWidth: actionButtonSize, minHeight: actionButtonSize),
+                  constraints: BoxConstraints(
+                    minWidth: actionButtonSize,
+                    minHeight: actionButtonSize,
+                  ),
                 ),
                 IconButton(
                   icon: Icon(
-                    Icons.remove, 
+                    Icons.remove,
                     size: actionIconSize,
                     color: BrowserColors.getSecondaryTextColor(isDarkMode),
                   ),
                   onPressed: () => _showDeleteDialog(context),
                   tooltip: context.l10n.delete,
                   padding: EdgeInsets.all(SizeConfig.widthPercent(1)),
-                  constraints: BoxConstraints(minWidth: actionButtonSize, minHeight: actionButtonSize),
+                  constraints: BoxConstraints(
+                    minWidth: actionButtonSize,
+                    minHeight: actionButtonSize,
+                  ),
                 ),
                 IconButton(
                   icon: Icon(Icons.drag_handle, size: actionIconSize),
                   onPressed: null,
                   tooltip: context.l10n.dragToReorder,
                   padding: EdgeInsets.all(SizeConfig.widthPercent(1)),
-                  constraints: BoxConstraints(minWidth: actionButtonSize, minHeight: actionButtonSize),
+                  constraints: BoxConstraints(
+                    minWidth: actionButtonSize,
+                    minHeight: actionButtonSize,
+                  ),
                 ),
               ],
             ),
@@ -157,8 +167,8 @@ class BookmarkItemWidget extends StatelessWidget {
     final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
-    final iconColor = themeProvider.getIconColor(isDarkMode);
-    
+    final iconColor = themeProvider.selectedColor;
+
     // Responsive values
     final borderRadius = SizeConfig.borderRadius;
     final padding = SizeConfig.padding;
@@ -170,7 +180,7 @@ class BookmarkItemWidget extends StatelessWidget {
     final urlFontSize = SizeConfig.fontSize('caption');
     final actionIconSize = SizeConfig.scaledIconSize(18);
     final actionButtonSize = SizeConfig.scaledIconSize(28);
-    
+
     return Dismissible(
       key: Key(bookmark.url),
       direction: DismissDirection.endToStart,
@@ -199,11 +209,7 @@ class BookmarkItemWidget extends StatelessWidget {
                     color: iconColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(iconContainerSize / 2),
                   ),
-                  child: Icon(
-                    Icons.bookmark,
-                    color: iconColor,
-                    size: iconSize,
-                  ),
+                  child: Icon(Icons.bookmark, color: iconColor, size: iconSize),
                 ),
                 SizedBox(width: spacing),
                 // Bookmark content
@@ -226,7 +232,9 @@ class BookmarkItemWidget extends StatelessWidget {
                         bookmark.url,
                         style: TextStyle(
                           fontSize: urlFontSize,
-                          color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                          color: BrowserColors.getSecondaryTextColor(
+                            isDarkMode,
+                          ),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -245,7 +253,10 @@ class BookmarkItemWidget extends StatelessWidget {
                   onPressed: onEdit,
                   tooltip: context.l10n.edit,
                   padding: EdgeInsets.all(SizeConfig.widthPercent(1)),
-                  constraints: BoxConstraints(minWidth: actionButtonSize, minHeight: actionButtonSize),
+                  constraints: BoxConstraints(
+                    minWidth: actionButtonSize,
+                    minHeight: actionButtonSize,
+                  ),
                 ),
               ],
             ),
@@ -258,7 +269,7 @@ class BookmarkItemWidget extends StatelessWidget {
   Widget _buildDismissBackground(BuildContext context) {
     final borderRadius = SizeConfig.borderRadius;
     final deleteFontSize = SizeConfig.fontSize('h3');
-    
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.red,

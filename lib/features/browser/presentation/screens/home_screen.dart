@@ -51,13 +51,12 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // Core state
   DeviceType currentDeviceType = DeviceType.mobile;
   InAppWebViewController? webViewController;
   final TextEditingController _textController = TextEditingController();
   final GlobalKey _searchBarKey = GlobalKey();
-
 
   DateTime? _lastBackPressed;
 
@@ -73,35 +72,35 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
   String currentUrl = '';
   String? _savedUrlToLoad;
   bool _isStateRestored = false;
-  
+
   // Portrait mode settings
   bool _showAddressBar = true;
   bool _showZoomBar = true;
   bool _swapBarPositions = false;
-  
+
   // Language settings
   String? _currentLanguageCode;
-  
+
   StreamSubscription? _homepageSub;
   StreamSubscription<Map<String, bool>>? _settingsSubscription;
 
   // Getters
-  String get currentTabId => context.read<TabCubit>().currentTabId?.toString() ?? 'default';
+  String get currentTabId =>
+      context.read<TabCubit>().currentTabId?.toString() ?? 'default';
   int? get tabId => context.read<TabCubit>().currentTabId;
 
   late TabCubit _tabCubit;
 
-
   @override
   void initState() {
     super.initState();
-     WidgetsBinding.instance.addObserver(this);
-     _tabCubit = context.read<TabCubit>(); 
+    WidgetsBinding.instance.addObserver(this);
+    _tabCubit = context.read<TabCubit>();
 
     // debugPrint(" Restored tab $currentTabId state → url: ${_textController.text}");
     _restoreSavedState();
     _loadPortraitSettings();
-    
+
     // Initialize current language
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -109,65 +108,65 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver{
         _currentLanguageCode = languageProvider.currentLocale.languageCode;
       }
     });
-    
+
     // Listen for desktop website preference changes
     DesktopWebsiteService.addListener(_onDesktopWebsitePreferenceChanged);
-    
-    // Listen for portrait mode settings changes
-    _settingsSubscription = ToolbarSettingsService.instance.settingsStream.listen(
-      (settings) {
-        if (mounted) {
-          setState(() {
-            _showAddressBar = settings['showAddressBar'] ?? true;
-            _showZoomBar = settings['showZoomBar'] ?? true;
-            _swapBarPositions = settings['swapBarPositions'] ?? false;
-          });
-        }
-      },
-    );
 
+    // Listen for portrait mode settings changes
+    _settingsSubscription = ToolbarSettingsService.instance.settingsStream
+        .listen((settings) {
+          if (mounted) {
+            setState(() {
+              _showAddressBar = settings['showAddressBar'] ?? true;
+              _showZoomBar = settings['showZoomBar'] ?? true;
+              _swapBarPositions = settings['swapBarPositions'] ?? false;
+            });
+          }
+        });
   }
 
- @override
-void dispose() {
-  _homepageSub?.cancel();
-  _settingsSubscription?.cancel();
-  _textController.dispose();
-  _tabCubit.clearCurrentTab();
-  
-  // Fire-and-forget async call
-  LifecycleHelper.handleTabSavingOnExit(_tabCubit).catchError((error) {
-    debugPrint('Error during tab saving on exit: $error');
-  });
+  @override
+  void dispose() {
+    _homepageSub?.cancel();
+    _settingsSubscription?.cancel();
+    _textController.dispose();
+    _tabCubit.clearCurrentTab();
 
-  DesktopWebsiteService.removeListener(_onDesktopWebsitePreferenceChanged);
-  WidgetsBinding.instance.removeObserver(this);
-  super.dispose();
-}
+    // Fire-and-forget async call
+    LifecycleHelper.handleTabSavingOnExit(_tabCubit).catchError((error) {
+      debugPrint('Error during tab saving on exit: $error');
+    });
 
- @override
+    DesktopWebsiteService.removeListener(_onDesktopWebsitePreferenceChanged);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
       // debugPrint(" App is going to background — saving tabs...");
       await LifecycleHelper.handleTabSavingOnExit(_tabCubit);
     }
   }
+
   /// Handle desktop website preference changes
   void _onDesktopWebsitePreferenceChanged(bool enabled) {
     // Update currentDeviceType based on desktop website preference
     setState(() {
       currentDeviceType = enabled ? DeviceType.desktop : DeviceType.mobile;
     });
-    
+
     // Save the device type state
     AppStateService.saveTabState(currentTabId, deviceType: currentDeviceType);
-    
+
     // Apply the preference and reload webview
     applyDesktopWebsitePreference();
-    
+
     // Reload webViewController to apply new settings
     webViewController?.reload();
-    
+
     // debugPrint(" Desktop website preference changed: $enabled → currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
   }
 
@@ -195,34 +194,34 @@ void dispose() {
     }
   }
 
- Future<void> _restoreSavedState() async {
-  try {
-    final tabCubit = context.read<TabCubit>();
-    final result = await LifecycleHelper.restoreSavedState(
-      tabCubit: tabCubit,
-      defaultUrl: widget.url,
-    );
-    
-    setState(() {
-      _textController.text = result['url'];
-      _savedUrlToLoad = result['url'];
-      _isStateRestored = result['isRestored'];
-    });
-
-    if (webViewController != null && result['url'] != widget.url) {
-      webViewController!.loadUrl(
-        urlRequest: URLRequest(url: WebUri(result['url'])),
+  Future<void> _restoreSavedState() async {
+    try {
+      final tabCubit = context.read<TabCubit>();
+      final result = await LifecycleHelper.restoreSavedState(
+        tabCubit: tabCubit,
+        defaultUrl: widget.url,
       );
+
+      setState(() {
+        _textController.text = result['url'];
+        _savedUrlToLoad = result['url'];
+        _isStateRestored = result['isRestored'];
+      });
+
+      if (webViewController != null && result['url'] != widget.url) {
+        webViewController!.loadUrl(
+          urlRequest: URLRequest(url: WebUri(result['url'])),
+        );
+      }
+    } catch (e) {
+      debugPrint("⚠ Error restoring tabs: $e");
+      setState(() {
+        _isStateRestored = true;
+        _textController.text = widget.url;
+        _savedUrlToLoad = widget.url;
+      });
     }
-  } catch (e) {
-    debugPrint("⚠ Error restoring tabs: $e");
-    setState(() {
-      _isStateRestored = true;
-      _textController.text = widget.url;
-      _savedUrlToLoad = widget.url;
-    });
   }
-}
 
   // Device management
   void _switchDeviceView(DeviceType deviceType) {
@@ -231,7 +230,7 @@ void dispose() {
     });
 
     StateHelper.saveTabState(tabId: currentTabId, deviceType: deviceType);
-    
+
     // Update desktop website preference to match device type
     StateHelper.updateDesktopWebsitePreference(deviceType);
 
@@ -243,10 +242,10 @@ void dispose() {
         _applyDesktopSettings();
         break;
     }
-    
+
     // Reload webViewController to apply new device settings
     webViewController?.reload();
-    
+
     // debugPrint(" Tab $currentTabId device switched to: ${deviceType.name} → desktop preference updated → WebView reloaded");
   }
 
@@ -270,48 +269,49 @@ void dispose() {
           _applyDesktopSettings();
           break;
       }
-      
+
       // Reload webViewController to ensure settings take effect
       await webViewController!.reload();
-      
-      debugPrint(" Applied settings for currentDeviceType: ${currentDeviceType.name} → WebView reloaded");
+
+      debugPrint(
+        " Applied settings for currentDeviceType: ${currentDeviceType.name} → WebView reloaded",
+      );
     }
   }
 
   // Search and navigation
-
 
   void _goToUrl() {
     String input = _textController.text.trim();
     _navigateToUrl(input);
   }
 
- void _navigateToUrl(String input) {
-  // Lấy engine hiện tại từ SearchEngineCubit
-  final searchEngineCubit = context.read<SearchEngineCubit>();
-  final currentEngine = searchEngineCubit.state.currentEngine;
+  void _navigateToUrl(String input) {
+    // Lấy engine hiện tại từ SearchEngineCubit
+    final searchEngineCubit = context.read<SearchEngineCubit>();
+    final currentEngine = searchEngineCubit.state.currentEngine;
 
-  // Nếu chưa có engine thì dùng Google mặc định
-  final engineName = (currentEngine?.name.isNotEmpty ?? false)
-      ? currentEngine!.name
-      : "google";
+    // Nếu chưa có engine thì dùng Google mặc định
+    final engineName =
+        (currentEngine?.name.isNotEmpty ?? false)
+            ? currentEngine!.name
+            : "google";
 
-  final finalUrl = SearchHelper.getNavigationUrl(input, engineName);
+    final finalUrl = SearchHelper.getNavigationUrl(input, engineName);
 
-  _textController.text = input;
-  NavigationHelper.navigateToUrl(webViewController, finalUrl);
-  StateHelper.saveTabState(tabId: currentTabId, url: finalUrl);
+    _textController.text = input;
+    NavigationHelper.navigateToUrl(webViewController, finalUrl);
+    StateHelper.saveTabState(tabId: currentTabId, url: finalUrl);
 
-  setState(() {
-    isTyping = false;
-    searchSuggestions = [];
-    isSearchFocused = false;
-  });
-  UIHelper.unfocusKeyboard(context);
+    setState(() {
+      isTyping = false;
+      searchSuggestions = [];
+      isSearchFocused = false;
+    });
+    UIHelper.unfocusKeyboard(context);
 
-  // debugPrint(" Navigating to: $finalUrl");
-}
-
+    // debugPrint(" Navigating to: $finalUrl");
+  }
 
   void navigateToUrl(String url) {
     _navigateToUrl(url);
@@ -336,7 +336,9 @@ void dispose() {
   }
 
   void _handleZoomChanged(double value) {
-    debugPrint(" Zoom slider moved from ${zoomLevel.toStringAsFixed(2)}x to ${value.toStringAsFixed(2)}x");
+    debugPrint(
+      " Zoom slider moved from ${zoomLevel.toStringAsFixed(2)}x to ${value.toStringAsFixed(2)}x",
+    );
     setState(() => zoomLevel = value);
     _zoomWeb();
   }
@@ -349,7 +351,10 @@ void dispose() {
     await BrowserDownloadIntegration.setupDownloadHandling(controller);
   }
 
-  Future<void> _onLoadStop(InAppWebViewController controller, WebUri? url) async {
+  Future<void> _onLoadStop(
+    InAppWebViewController controller,
+    WebUri? url,
+  ) async {
     final title = await controller.getTitle();
     final urlString = url.toString();
 
@@ -385,8 +390,6 @@ void dispose() {
     _zoomWeb();
   }
 
-
-
   void _handleSuggestionTap(String suggestion) {
     _textController.text = suggestion;
     setState(() {
@@ -414,38 +417,40 @@ void dispose() {
 
   // Download and image handling methods
   void _showImageDownloadDialog(String imageSrc) {
-    final imageDownloadService = DownloadDependencyInjection.imageDownloadService;
+    final imageDownloadService =
+        DownloadDependencyInjection.imageDownloadService;
     imageDownloadService.showImageDownloadDialog(imageSrc, context: context);
   }
 
   @override
   Widget build(BuildContext context) {
     SizeConfig.init(context); //  Initialize responsive
-    
+
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final iconColor = themeProvider.getIconColor(isDarkMode);
-    
+    final toolbarColor = themeProvider.getToolbarColor(isDarkMode);
 
     // Check for language changes
     final languageProvider = Provider.of<LanguageProvider>(context);
     final currentLanguage = languageProvider.currentLocale.languageCode;
     final currentLanguageName = languageProvider.currentLanguageName;
-    
+
     // debugPrint("🔍 Build - Checking language: Current=$_currentLanguageCode, Provider=$currentLanguage ($currentLanguageName)");
-    
-    if (_currentLanguageCode != null && _currentLanguageCode != currentLanguage) {
+
+    if (_currentLanguageCode != null &&
+        _currentLanguageCode != currentLanguage) {
       // Language has changed, reload the page
       // debugPrint("🎯 BUILD DETECTED LANGUAGE CHANGE! Scheduling reload...");
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _onLanguageChanged(currentLanguage);
       });
     }
-    
+
     return PopScope(
       canPop: false, // Không cho pop tự động
-        onPopInvoked: (didPop) async {
+      onPopInvoked: (didPop) async {
         if (didPop) return;
         final shouldPop = await _onWillPop();
         if (shouldPop && context.mounted) {
@@ -454,328 +459,435 @@ void dispose() {
       },
 
       child: Scaffold(
-      backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Column(
-              children: [
-            if (!isFullScreen)
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: SizeConfig.widthPercent(2), //  Responsive horizontal padding (2% of screen width)
-                  vertical: SizeConfig.widthPercent(2), //  Responsive vertical padding
-                ),
-                child: Column(
-                  children: [
-                    // Search bar always first
-                    if (_showAddressBar) ...[
-                      Container(
-                        key: _searchBarKey,
-                        child: BrowserSearchBar(
-                          controller: _textController,
-                          isSearchFocused: isSearchFocused,
-                          onTap: () {
-                            setState(() {
-                              isSearchFocused = true;
-                              isTyping = true;
-                            });
-                            // Calculate position for suggestions after the widget is built
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              _calculateSuggestionsPosition();
-                            });
-                          },
-                        onChanged: (value) async {
-                          setState(() {
-                            isTyping = true;
-                          });
-                          
-                          // Ensure suggestions position is calculated
-                          if (_suggestionsTop == 0) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              _calculateSuggestionsPosition();
-                            });
-                          }
-                          
-                          if (value.isNotEmpty) {
-                            final suggestions = await SearchHelper.fetchGoogleSuggestions(value);
-                            if (mounted) {
-                              setState(() {
-                                searchSuggestions = suggestions;
-                              });
-                            }
-                          } else {
-                            if (mounted) {
-                              setState(() {
-                                searchSuggestions = [];
-                              });
-                            }
-                          }
-                        },
-                        onSubmitted: _goToUrl,
-                        onClear: () {
-                          setState(() {
-                            _textController.clear();
-                            isTyping = false;
-                            searchSuggestions = [];
-                            isSearchFocused = true; // Keep focused when clearing
-                          });
-                        },
-                        onCancel: () {
-                          setState(() {
-                            isSearchFocused = false;
-                            isTyping = false;
-                            searchSuggestions = [];
-                          });
-                          UIHelper.unfocusKeyboard(context);
-                        },
-                        ),
-                      ),
-                    ],
-                    
-                    // Swap position between Toolbar and ZoomBar based on setting
-                    if (_swapBarPositions) ...[
-                      // When swapped: ZoomBar on top (Toolbar will be at bottom)
-                      if (_showZoomBar)
-                        ZoomControls(
-                          zoomLevel: zoomLevel,
-                          onZoomChanged: _handleZoomChanged,
-                          onZoomOut: _handleZoomOut,
-                          onZoomIn: _handleZoomIn,
-                        ),
-                    ] else ...[
-                      // Default: Toolbar on top (ZoomBar will be at bottom)
-                      BrowserToolbar(
-                        webViewController: webViewController,                          currentDeviceType: currentDeviceType,                        
-                        onHome: () => ToolbarActionsHelper.handleHome(
-                          context: context,
-                          webViewController: webViewController,
-                          onUrlChanged: (url) => setState(() => _textController.text = url),
-                        ),
-                        onBookmarks: () => ToolbarActionsHelper.handleBookmarks(
-                          context: context,
-                          webViewController: webViewController,
-                        ),
-                        onReload: () => ToolbarActionsHelper.handleReload(webViewController),
-                        onBack: () => ToolbarActionsHelper.handleBack(webViewController),
-                        onForward: () => ToolbarActionsHelper.handleForward(webViewController),
-                        onMore: () => ToolbarActionsHelper.handleMore(
-                          context: context,
-                          webViewController: webViewController,
-                          currentDeviceType: currentDeviceType,
-                          onDeviceSwitch: _switchDeviceView,
-                          onUrlSelected: navigateToUrl,
-                          onFullscreenToggle: () => setState(() => isFullScreen = !isFullScreen),
-                        ),
-                        onSettings: () => ToolbarActionsHelper.handleSettings(context),
-                        onTabs: () => ToolbarActionsHelper.handleTabs(
-                          context: context,
-                          webViewController: webViewController,
-                          tabId: tabId,
-                        ),
-                        onDownloads: () => ToolbarActionsHelper.handleDownloads(context),
-                        onHistory: () => ToolbarActionsHelper.handleHistory(context, webViewController),
-                        onDesktopView: () => ToolbarActionsHelper.handleDesktopView(
-                          currentDeviceType: currentDeviceType,
-                          onDeviceSwitch: _switchDeviceView,
-                        ),
-                        onShare: () => ToolbarActionsHelper.handleShare(webViewController),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-
-              
-
-            // WebView with overlays
-            Expanded(
-              child: Stack(
+        backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
+        body: SafeArea(
+          child: Stack(
+            children: [
+              Column(
                 children: [
-                  if (_isStateRestored)
-                    BrowserWebView(
-                      savedUrlToLoad: _savedUrlToLoad,
-                      initialUrl: widget.url,
-                      deviceType: currentDeviceType,
-                      onWebViewCreated: _onWebViewCreated,
-                      onLoadStop: _onLoadStop,
-                      onProgressChanged: (controller, p) {
-                        setState(() => progress = p);
-                      },
-                    onCreateWindow: (controller, createWindowRequest) => 
-                      WebViewEventsHelper.handleCreateWindow(
-                        controller: controller,
-                        createWindowRequest: createWindowRequest,
-                        context: context,
-                      ),
-                    onDownloadStart: (controller, request) => 
-                      WebViewEventsHelper.handleDownloadStart(
-                        request: request,
-                        context: context,
-                      ),
-                    onCreateContextMenu: (hitTestResult) => 
-                      WebViewEventsHelper.handleCreateContextMenu(
-                        hitTestResult: hitTestResult,
-                        onImageDownload: _showImageDownloadDialog,
-                      ),
-                  ),
-
-                  // Loading indicator while restoring state
-                  if (!_isStateRestored)
+                  if (!isFullScreen)
                     Container(
-                      color: BrowserColors.getScaffoldBackground(isDarkMode),
-                      child: const Center(
-                        child: CircularProgressIndicator(),
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: themeProvider.isSolidTheme ? toolbarColor : null,
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: SizeConfig.widthPercent(
+                          2,
+                        ), //  Responsive horizontal padding (2% of screen width)
+                        vertical: SizeConfig.widthPercent(
+                          2,
+                        ), //  Responsive vertical padding
+                      ),
+                      child: Column(
+                        children: [
+                          // Search bar always first
+                          if (_showAddressBar) ...[
+                            Container(
+                              key: _searchBarKey,
+                              child: BrowserSearchBar(
+                                controller: _textController,
+                                isSearchFocused: isSearchFocused,
+                                onTap: () {
+                                  setState(() {
+                                    isSearchFocused = true;
+                                    isTyping = true;
+                                  });
+                                  // Calculate position for suggestions after the widget is built
+                                  WidgetsBinding.instance.addPostFrameCallback((
+                                    _,
+                                  ) {
+                                    _calculateSuggestionsPosition();
+                                  });
+                                },
+                                onChanged: (value) async {
+                                  setState(() {
+                                    isTyping = true;
+                                  });
+
+                                  // Ensure suggestions position is calculated
+                                  if (_suggestionsTop == 0) {
+                                    WidgetsBinding.instance
+                                        .addPostFrameCallback((_) {
+                                          _calculateSuggestionsPosition();
+                                        });
+                                  }
+
+                                  if (value.isNotEmpty) {
+                                    final suggestions =
+                                        await SearchHelper.fetchGoogleSuggestions(
+                                          value,
+                                        );
+                                    if (mounted) {
+                                      setState(() {
+                                        searchSuggestions = suggestions;
+                                      });
+                                    }
+                                  } else {
+                                    if (mounted) {
+                                      setState(() {
+                                        searchSuggestions = [];
+                                      });
+                                    }
+                                  }
+                                },
+                                onSubmitted: _goToUrl,
+                                onClear: () {
+                                  setState(() {
+                                    _textController.clear();
+                                    isTyping = false;
+                                    searchSuggestions = [];
+                                    isSearchFocused =
+                                        true; // Keep focused when clearing
+                                  });
+                                },
+                                onCancel: () {
+                                  setState(() {
+                                    isSearchFocused = false;
+                                    isTyping = false;
+                                    searchSuggestions = [];
+                                  });
+                                  UIHelper.unfocusKeyboard(context);
+                                },
+                              ),
+                            ),
+                          ],
+
+                          // Swap position between Toolbar and ZoomBar based on setting
+                          if (_swapBarPositions) ...[
+                            // When swapped: ZoomBar on top (Toolbar will be at bottom)
+                            if (_showZoomBar)
+                              ZoomControls(
+                                zoomLevel: zoomLevel,
+                                onZoomChanged: _handleZoomChanged,
+                                onZoomOut: _handleZoomOut,
+                                onZoomIn: _handleZoomIn,
+                              ),
+                          ] else ...[
+                            // Default: Toolbar on top (ZoomBar will be at bottom)
+                            Container(
+                              margin: EdgeInsets.only(
+                                top: SizeConfig.widthPercent(2),
+                              ),
+                              decoration: BoxDecoration(
+                                color: toolbarColor,
+                                borderRadius: BorderRadius.circular(
+                                  SizeConfig.borderRadius * 2,
+                                ),
+                              ),
+                              child: BrowserToolbar(
+                                webViewController: webViewController,
+                                currentDeviceType: currentDeviceType,
+                                onHome:
+                                    () => ToolbarActionsHelper.handleHome(
+                                      context: context,
+                                      webViewController: webViewController,
+                                      onUrlChanged:
+                                          (url) => setState(
+                                            () => _textController.text = url,
+                                          ),
+                                    ),
+                                onBookmarks:
+                                    () => ToolbarActionsHelper.handleBookmarks(
+                                      context: context,
+                                      webViewController: webViewController,
+                                    ),
+                                onReload:
+                                    () => ToolbarActionsHelper.handleReload(
+                                      webViewController,
+                                    ),
+                                onBack:
+                                    () => ToolbarActionsHelper.handleBack(
+                                      webViewController,
+                                    ),
+                                onForward:
+                                    () => ToolbarActionsHelper.handleForward(
+                                      webViewController,
+                                    ),
+                                onMore:
+                                    () => ToolbarActionsHelper.handleMore(
+                                      context: context,
+                                      webViewController: webViewController,
+                                      currentDeviceType: currentDeviceType,
+                                      onDeviceSwitch: _switchDeviceView,
+                                      onUrlSelected: navigateToUrl,
+                                      onFullscreenToggle:
+                                          () => setState(
+                                            () => isFullScreen = !isFullScreen,
+                                          ),
+                                    ),
+                                onSettings:
+                                    () => ToolbarActionsHelper.handleSettings(
+                                      context,
+                                    ),
+                                onTabs:
+                                    () => ToolbarActionsHelper.handleTabs(
+                                      context: context,
+                                      webViewController: webViewController,
+                                      tabId: tabId,
+                                    ),
+                                onDownloads:
+                                    () => ToolbarActionsHelper.handleDownloads(
+                                      context,
+                                    ),
+                                onHistory:
+                                    () => ToolbarActionsHelper.handleHistory(
+                                      context,
+                                      webViewController,
+                                    ),
+                                onDesktopView:
+                                    () =>
+                                        ToolbarActionsHelper.handleDesktopView(
+                                          currentDeviceType: currentDeviceType,
+                                          onDeviceSwitch: _switchDeviceView,
+                                        ),
+                                onShare:
+                                    () => ToolbarActionsHelper.handleShare(
+                                      webViewController,
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
 
-                  // Progress bar
-                  if (progress < 100) 
-                    LinearProgressIndicator(
-                      value: progress / 100,
-                      backgroundColor: BrowserColors.getBorderColor(isDarkMode),
-                      valueColor: AlwaysStoppedAnimation<Color>(iconColor),
-                    ),
+                  // WebView with overlays
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        if (_isStateRestored)
+                          BrowserWebView(
+                            savedUrlToLoad: _savedUrlToLoad,
+                            initialUrl: widget.url,
+                            deviceType: currentDeviceType,
+                            onWebViewCreated: _onWebViewCreated,
+                            onLoadStop: _onLoadStop,
+                            onProgressChanged: (controller, p) {
+                              setState(() => progress = p);
+                            },
+                            onCreateWindow:
+                                (controller, createWindowRequest) =>
+                                    WebViewEventsHelper.handleCreateWindow(
+                                      controller: controller,
+                                      createWindowRequest: createWindowRequest,
+                                      context: context,
+                                    ),
+                            onDownloadStart:
+                                (controller, request) =>
+                                    WebViewEventsHelper.handleDownloadStart(
+                                      request: request,
+                                      context: context,
+                                    ),
+                            onCreateContextMenu:
+                                (hitTestResult) =>
+                                    WebViewEventsHelper.handleCreateContextMenu(
+                                      hitTestResult: hitTestResult,
+                                      onImageDownload: _showImageDownloadDialog,
+                                    ),
+                          ),
 
-                  // Fullscreen toggle
-                  FullscreenButton(
-                    isFullScreen: isFullScreen,
-                    onPressed: () => ToolbarActionsHelper.handleFullscreenToggle(
-                      isFullScreen: isFullScreen,
-                      onFullscreenChanged: (value) => setState(() => isFullScreen = value),
+                        // Loading indicator while restoring state
+                        if (!_isStateRestored)
+                          Container(
+                            color: BrowserColors.getScaffoldBackground(
+                              isDarkMode,
+                            ),
+                            child: const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          ),
+
+                        // Progress bar
+                        if (progress < 100)
+                          LinearProgressIndicator(
+                            value: progress / 100,
+                            backgroundColor: BrowserColors.getBorderColor(
+                              isDarkMode,
+                            ),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              iconColor,
+                            ),
+                          ),
+
+                        // Fullscreen toggle
+                        FullscreenButton(
+                          isFullScreen: isFullScreen,
+                          onPressed:
+                              () => ToolbarActionsHelper.handleFullscreenToggle(
+                                isFullScreen: isFullScreen,
+                                onFullscreenChanged:
+                                    (value) =>
+                                        setState(() => isFullScreen = value),
+                              ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-              ],
-            ),
-            
-            
-            // Search suggestions overlay
-            if (isTyping && searchSuggestions.isNotEmpty)
-              SearchSuggestions(
-                suggestions: searchSuggestions,
-                topPosition: SizeConfig.buttonHeight + SizeConfig.widthPercent(2) * 2, //  Responsive top position (button height + padding)
-                onSuggestionTap: _handleSuggestionTap,
-                searchQuery: _textController.text,
-              ),
-            
-            // ZoomBar or Toolbar at bottom based on swap setting
-            if (!isFullScreen)
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: _swapBarPositions
-                    ? // When swapped: Toolbar at bottom with background
-                      Container(
-                        decoration: BoxDecoration(
-                          color: BrowserColors.getScaffoldBackground(isDarkMode),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 8,
-                              offset: const Offset(0, -2),
+
+              // Search suggestions overlay
+              if (isTyping && searchSuggestions.isNotEmpty)
+                SearchSuggestions(
+                  suggestions: searchSuggestions,
+                  topPosition:
+                      SizeConfig.buttonHeight +
+                      SizeConfig.widthPercent(2) *
+                          2, //  Responsive top position (button height + padding)
+                  onSuggestionTap: _handleSuggestionTap,
+                  searchQuery: _textController.text,
+                ),
+
+              // ZoomBar or Toolbar at bottom based on swap setting
+              if (!isFullScreen)
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child:
+                      _swapBarPositions
+                          ? // When swapped: Toolbar at bottom with background
+                          Container(
+                            decoration: BoxDecoration(
+                              color: toolbarColor,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, -2),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: SizeConfig.widthPercent(2),
-                          vertical: SizeConfig.widthPercent(2),
-                        ),
-                        child: BrowserToolbar(
-                          webViewController: webViewController,
-                          onHome: () => ToolbarActionsHelper.handleHome(
-                            context: context,
-                            webViewController: webViewController,
-                            onUrlChanged: (url) => setState(() => _textController.text = url),
-                          ),
-                          onBookmarks: () => ToolbarActionsHelper.handleBookmarks(
-                            context: context,
-                            webViewController: webViewController,
-                          ),
-                          onReload: () => ToolbarActionsHelper.handleReload(webViewController),
-                          onBack: () => ToolbarActionsHelper.handleBack(webViewController),
-                          onForward: () => ToolbarActionsHelper.handleForward(webViewController),
-                          onMore: () => ToolbarActionsHelper.handleMore(
-                            context: context,
-                            webViewController: webViewController,
-                            currentDeviceType: currentDeviceType,
-                            onDeviceSwitch: _switchDeviceView,
-                            onUrlSelected: navigateToUrl,
-                            onFullscreenToggle: () => setState(() => isFullScreen = !isFullScreen),
-                          ),
-                          onSettings: () => ToolbarActionsHelper.handleSettings(context),
-                          onTabs: () => ToolbarActionsHelper.handleTabs(
-                            context: context,
-                            webViewController: webViewController,
-                            tabId: tabId,
-                          ),
-                          onDownloads: () => ToolbarActionsHelper.handleDownloads(context),
-                          onHistory: () => ToolbarActionsHelper.handleHistory(context, webViewController),
-                          onDesktopView: () => ToolbarActionsHelper.handleDesktopView(
-                            currentDeviceType: currentDeviceType,
-                            onDeviceSwitch: _switchDeviceView,
-                          ),
-                          onShare: () => ToolbarActionsHelper.handleShare(webViewController),
-                        ),
-                      )
-                    : // Default: ZoomBar at bottom (if enabled)
-                      _showZoomBar
-                        ? ZoomControls(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: SizeConfig.widthPercent(2),
+                              vertical: SizeConfig.widthPercent(2),
+                            ),
+                            child: BrowserToolbar(
+                              webViewController: webViewController,
+                              onHome:
+                                  () => ToolbarActionsHelper.handleHome(
+                                    context: context,
+                                    webViewController: webViewController,
+                                    onUrlChanged:
+                                        (url) => setState(
+                                          () => _textController.text = url,
+                                        ),
+                                  ),
+                              onBookmarks:
+                                  () => ToolbarActionsHelper.handleBookmarks(
+                                    context: context,
+                                    webViewController: webViewController,
+                                  ),
+                              onReload:
+                                  () => ToolbarActionsHelper.handleReload(
+                                    webViewController,
+                                  ),
+                              onBack:
+                                  () => ToolbarActionsHelper.handleBack(
+                                    webViewController,
+                                  ),
+                              onForward:
+                                  () => ToolbarActionsHelper.handleForward(
+                                    webViewController,
+                                  ),
+                              onMore:
+                                  () => ToolbarActionsHelper.handleMore(
+                                    context: context,
+                                    webViewController: webViewController,
+                                    currentDeviceType: currentDeviceType,
+                                    onDeviceSwitch: _switchDeviceView,
+                                    onUrlSelected: navigateToUrl,
+                                    onFullscreenToggle:
+                                        () => setState(
+                                          () => isFullScreen = !isFullScreen,
+                                        ),
+                                  ),
+                              onSettings:
+                                  () => ToolbarActionsHelper.handleSettings(
+                                    context,
+                                  ),
+                              onTabs:
+                                  () => ToolbarActionsHelper.handleTabs(
+                                    context: context,
+                                    webViewController: webViewController,
+                                    tabId: tabId,
+                                  ),
+                              onDownloads:
+                                  () => ToolbarActionsHelper.handleDownloads(
+                                    context,
+                                  ),
+                              onHistory:
+                                  () => ToolbarActionsHelper.handleHistory(
+                                    context,
+                                    webViewController,
+                                  ),
+                              onDesktopView:
+                                  () => ToolbarActionsHelper.handleDesktopView(
+                                    currentDeviceType: currentDeviceType,
+                                    onDeviceSwitch: _switchDeviceView,
+                                  ),
+                              onShare:
+                                  () => ToolbarActionsHelper.handleShare(
+                                    webViewController,
+                                  ),
+                            ),
+                          )
+                          : // Default: ZoomBar at bottom (if enabled)
+                          _showZoomBar
+                          ? ZoomControls(
                             zoomLevel: zoomLevel,
                             onZoomChanged: _handleZoomChanged,
                             onZoomOut: _handleZoomOut,
                             onZoomIn: _handleZoomIn,
                           )
-                        : const SizedBox.shrink(),
-              ),
-          ],
+                          : const SizedBox.shrink(),
+                ),
+            ],
+          ),
         ),
       ),
-    ), 
     );
   }
-   Future<bool> _onWillPop() async {
-  // 1️ Nếu đang mở suggestions → Đóng suggestions
-  if (isSearchFocused || (isTyping && searchSuggestions.isNotEmpty)) {
-    setState(() {
-      isTyping = false;
-      searchSuggestions = [];
-      isSearchFocused = false;
-    });
-    UIHelper.unfocusKeyboard(context);
-    return false; // Không thoát
-  }
 
-  // 2️ Nếu WebView có thể back → Back trong WebView
-  if (webViewController != null) {
-    final canGoBack = await webViewController!.canGoBack();
-    if (canGoBack) {
-      await webViewController!.goBack();
+  Future<bool> _onWillPop() async {
+    // 1️ Nếu đang mở suggestions → Đóng suggestions
+    if (isSearchFocused || (isTyping && searchSuggestions.isNotEmpty)) {
+      setState(() {
+        isTyping = false;
+        searchSuggestions = [];
+        isSearchFocused = false;
+      });
+      UIHelper.unfocusKeyboard(context);
       return false; // Không thoát
     }
+
+    // 2️ Nếu WebView có thể back → Back trong WebView
+    if (webViewController != null) {
+      final canGoBack = await webViewController!.canGoBack();
+      if (canGoBack) {
+        await webViewController!.goBack();
+        return false; // Không thoát
+      }
+    }
+
+    // 3️ Nếu không thể back → Hiển thị "Nhấn lại để thoát"
+    final now = DateTime.now();
+    if (_lastBackPressed == null ||
+        now.difference(_lastBackPressed!) > const Duration(seconds: 2)) {
+      _lastBackPressed = now;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Nhấn Back lần nữa để thoát'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return false; // Không thoát
+    }
+    await LifecycleHelper.handleTabSavingOnExit(_tabCubit);
+    // 4️ Nhấn lần 2 trong 2 giây → Ẩn app về màn hình chính
+    await SystemChannels.platform.invokeMethod('SystemNavigator.pop');
+    return true; //  Cho phép pop
   }
-
-  // 3️ Nếu không thể back → Hiển thị "Nhấn lại để thoát"
-  final now = DateTime.now();
-  if (_lastBackPressed == null || 
-      now.difference(_lastBackPressed!) > const Duration(seconds: 2)) {
-    _lastBackPressed = now;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Nhấn Back lần nữa để thoát'),
-        duration: Duration(seconds: 2),
-      ),
-    );
-    return false; // Không thoát
-  }
-  await LifecycleHelper.handleTabSavingOnExit(_tabCubit);
-  // 4️ Nhấn lần 2 trong 2 giây → Ẩn app về màn hình chính
-  await SystemChannels.platform.invokeMethod('SystemNavigator.pop');
-  return true; //  Cho phép pop
-}
-
 }

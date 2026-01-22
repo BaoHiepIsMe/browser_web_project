@@ -1,3 +1,4 @@
+import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/theme/browser_colors.dart';
@@ -11,11 +12,12 @@ class LanguageSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<AppThemeProvider>(context, listen: false);
     // Initialize SizeConfig for responsive sizing
     SizeConfig.init(context);
-    
+
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    
+
     // Responsive values cho iPhone 13 và mọi devices
     final bottomPadding = SizeConfig.heightPercent(3);
     final horizontalPadding = SizeConfig.padding;
@@ -25,7 +27,7 @@ class LanguageSettings extends StatelessWidget {
     final titleFontSize = SizeConfig.fontSize('h3');
     final badgeFontSize = SizeConfig.fontSize('caption');
     final descriptionFontSize = SizeConfig.fontSize('caption');
-    
+
     return Consumer<LanguageProvider>(
       builder: (context, languageProvider, child) {
         return Padding(
@@ -56,11 +58,13 @@ class LanguageSettings extends StatelessWidget {
                         child: Row(
                           children: [
                             Padding(
-                              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: horizontalPadding,
+                              ),
                               child: Icon(
                                 Icons.language,
                                 size: iconSize,
-                                color: BrowserColors.getAccentColor(isDarkMode),
+                                color: themeProvider.selectedColor,
                               ),
                             ),
                             Expanded(
@@ -71,7 +75,9 @@ class LanguageSettings extends StatelessWidget {
                                   context.l10n.languageSettings,
                                   style: TextStyle(
                                     fontSize: titleFontSize,
-                                    color: BrowserColors.getPrimaryTextColor(isDarkMode),
+                                    color: BrowserColors.getPrimaryTextColor(
+                                      isDarkMode,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -91,14 +97,18 @@ class LanguageSettings extends StatelessWidget {
                                 vertical: SizeConfig.heightPercent(0.5),
                               ),
                               decoration: BoxDecoration(
-                                color: BrowserColors.getAccentColor(isDarkMode).withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.6),
+                                color: themeProvider.selectedColor.withOpacity(
+                                  0.1,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  SizeConfig.borderRadius * 0.6,
+                                ),
                               ),
                               child: Text(
                                 languageProvider.currentLanguageName,
                                 style: TextStyle(
                                   fontSize: badgeFontSize,
-                                  color: BrowserColors.getAccentColor(isDarkMode),
+                                  color: themeProvider.selectedColor,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -107,7 +117,9 @@ class LanguageSettings extends StatelessWidget {
                             Icon(
                               Icons.chevron_right,
                               size: iconSize,
-                              color: BrowserColors.getSecondaryTextColor(isDarkMode),
+                              color: BrowserColors.getSecondaryTextColor(
+                                isDarkMode,
+                              ),
                             ),
                           ],
                         ),
@@ -116,7 +128,7 @@ class LanguageSettings extends StatelessWidget {
                   ),
                 ),
               ),
-              
+
               // Description
               Padding(
                 padding: EdgeInsets.symmetric(
