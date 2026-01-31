@@ -10,15 +10,19 @@ class AppIconRepositoryImpl implements AppIconRepository {
   @override
   Future<List<AppIcon>> getAvailableIcons() async {
     return const [
-      AppIcon(title: "Default",     image: "images/app_icon_default.png",      alias: "IconDefault"),
-      AppIcon(title: "Grey",        image: "images/app_icon_grey.png",         alias: "IconGrey"),
-      AppIcon(title: "Blue",        image: "images/app_icon_blue.png",         alias: "IconBlue"),
-      AppIcon(title: "Green",       image: "images/app_icon_green.png",        alias: "IconGreen"),
-      AppIcon(title: "GreenBlue",   image: "images/app_icon_green_blue.png",   alias: "IconGreenBlue"),
-      AppIcon(title: "PinkPurple",  image: "images/app_icon_pink.png",         alias: "IconPinkPurple"),
-      AppIcon(title: "Red-Orange",  image: "images/app_icon_orange_red.png",   alias: "IconRed"),
-      AppIcon(title: "YellowGreen", image: "images/app_icon_green_yellow.png", alias: "IconYellowGreen"),
-      AppIcon(title: "YellowWhite", image: "images/app_icon_yellow_white.png", alias: "IconYellowWhite"),
+      AppIcon(title: "Default",       image: "images/ic_launcher.png",              alias: "IconDefault"),
+      AppIcon(title: "Dark Purple",   image: "images/ic_launcher_dark_purple.png",  alias: "IconDarkPurple"),
+      AppIcon(title: "Emerald Green", image: "images/ic_launcher_emerald_green.png",alias: "IconEmeraldGreen"),
+      AppIcon(title: "Emerald Pink",  image: "images/ic_launcher_emerald_pink.png", alias: "IconEmeraldPink"),
+      AppIcon(title: "Green",         image: "images/ic_launcher_green.png",        alias: "IconGreen"),
+      AppIcon(title: "Light Blue",    image: "images/ic_launcher_light_blue.png",   alias: "IconLightBlue"),
+      AppIcon(title: "Light Green",   image: "images/ic_launcher_light_green.png",  alias: "IconLightGreen"),
+      AppIcon(title: "Orange",        image: "images/ic_laucher_orange.png",        alias: "IconOrange"),
+      AppIcon(title: "Pink",          image: "images/ic_launcher_pink.png",         alias: "IconPink"),
+      AppIcon(title: "Purple",        image: "images/ic_launcher_purple.png",       alias: "IconPurple"),
+      AppIcon(title: "Purple Pink",   image: "images/ic_launcher_purple_pink.png",  alias: "IconPurplePink"),
+      AppIcon(title: "Red",           image: "images/ic_laucher_red.png",           alias: "IconRed"),
+      AppIcon(title: "Yellow",        image: "images/ic_launcher_yellow.png",       alias: "IconYellow"),
     ];
   }
 

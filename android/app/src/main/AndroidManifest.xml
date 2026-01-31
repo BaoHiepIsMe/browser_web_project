@@ -53,10 +53,10 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconBlue"
+            android:name=".IconDarkPurple"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_blue"
+            android:icon="@mipmap/ic_launcher_dark_purple"
             android:label="Desktop Browser"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -66,10 +66,23 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconGreenBlue"
+            android:name=".IconEmeraldGreen"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_green_blue"
+            android:icon="@mipmap/ic_launcher_emerald_green"
+            android:label="Desktop Browser"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconEmeraldPink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_emerald_pink"
             android:label="Desktop Browser"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -82,7 +95,7 @@
             android:name=".IconGreen"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_greenn"
+            android:icon="@mipmap/ic_launcher_green"
             android:label="Desktop Browser"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -92,10 +105,10 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconGrey"
+            android:name=".IconLightBlue"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_grey"
+            android:icon="@mipmap/ic_launcher_light_blue"
             android:label="Desktop Browser"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -105,10 +118,62 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconPinkPurple"
+            android:name=".IconLightGreen"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_pink_purple"
+            android:icon="@mipmap/ic_launcher_light_green"
+            android:label="Desktop Browser"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconOrange"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_orange"
+            android:label="Desktop Browser"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconPink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pink"
+            android:label="Desktop Browser"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconPurple"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_purple"
+            android:label="Desktop Browser"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconPurplePink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_purple_pink"
             android:label="Desktop Browser"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -131,23 +196,10 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconYellowGreen"
+            android:name=".IconYellow"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_yellow_green"
-            android:label="Desktop Browser"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".IconYellowWhite"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_yellow_white"
+            android:icon="@mipmap/ic_launcher_yellow"
             android:label="Desktop Browser"
             android:targetActivity=".MainActivity">
             <intent-filter>

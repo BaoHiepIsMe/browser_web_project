@@ -22,31 +22,6 @@ class _SelectAppIconPageState extends State<SelectAppIconPage> {
     Future.microtask(() => context.read<AppIconCubit>().loadIcons());
   }
 
-  String _getLocalizedIconTitle(BuildContext context, String englishTitle) {
-    switch (englishTitle) {
-      case 'Default':
-        return context.l10n.iconDefault;
-      case 'Grey':
-        return context.l10n.iconGrey;
-      case 'Blue':
-        return context.l10n.iconBlue;
-      case 'Green':
-        return context.l10n.iconGreen;
-      case 'GreenBlue':
-        return context.l10n.iconGreenBlue;
-      case 'PinkPurple':
-        return context.l10n.iconPinkPurple;
-      case 'Red-Orange':
-        return context.l10n.iconRedOrange;
-      case 'YellowGreen':
-        return context.l10n.iconYellowGreen;
-      case 'YellowWhite':
-        return context.l10n.iconYellowWhite;
-      default:
-        return englishTitle; // fallback to original
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     SizeConfig.init(context);
@@ -63,56 +38,68 @@ class _SelectAppIconPageState extends State<SelectAppIconPage> {
           return Stack(
             children: [
               GridView.builder(
-                padding: EdgeInsets.all(SizeConfig.padding * 0.75), // 12
+                padding: EdgeInsets.all(SizeConfig.padding),
                 itemCount: state.icons.length,
-                gridDelegate:
-                    SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
-                  crossAxisSpacing: SizeConfig.padding * 0.75, // 12
-                  mainAxisSpacing: SizeConfig.padding * 0.75, // 12
-                  childAspectRatio: 0.85,
+                  crossAxisSpacing: SizeConfig.padding,
+                  mainAxisSpacing: SizeConfig.padding,
+                  childAspectRatio: 1,
                 ),
                 itemBuilder: (context, index) {
                   final icon = state.icons[index];
                   final isSelected = icon.alias == state.currentAlias;
                   return InkWell(
-                    borderRadius: BorderRadius.circular(SizeConfig.borderRadius), // 12
-                    onTap: () =>
-                        context.read<AppIconCubit>().selectIcon(icon.alias),
-                    child: Container(
+                    borderRadius: BorderRadius.circular(SizeConfig.borderRadius),
+                    onTap: () => context.read<AppIconCubit>().selectIcon(icon.alias),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
                       decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
                         border: Border.all(
                           color: isSelected
                               ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context)
-                                  .colorScheme
-                                  .outlineVariant,
+                              : Theme.of(context).colorScheme.outlineVariant,
                           width: isSelected ? 2 : 1,
                         ),
-                        borderRadius: BorderRadius.circular(SizeConfig.borderRadius), // 12
+                        borderRadius: BorderRadius.circular(SizeConfig.borderRadius),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: Theme.of(context).colorScheme.primary.withOpacity(0.15),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ]
+                            : null,
                       ),
-                      padding: EdgeInsets.all(SizeConfig.widthPercent(2)), // 8
-                      child: Column(
+                      padding: EdgeInsets.all(SizeConfig.widthPercent(3)),
+                      child: Stack(
                         children: [
-                          Expanded(
+                          Center(
                             child: Image.asset(
                               icon.image,
-                              errorBuilder: (_, __, ___) =>
-                                  const Icon(Icons.broken_image),
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
                             ),
                           ),
-                          SizedBox(height: SizeConfig.widthPercent(1.5)), // 6
-                          Text(
-                            _getLocalizedIconTitle(context, icon.title),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: SizeConfig.fontSize('caption'), // 12
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
+                          if (isSelected)
+                            Positioned(
+                              top: 6,
+                              right: 6,
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.check,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
