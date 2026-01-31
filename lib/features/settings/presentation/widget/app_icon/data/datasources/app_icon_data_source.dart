@@ -10,13 +10,14 @@ class AppIconDataSourceImpl implements AppIconDataSource {
     @override
   Future<void> changeIcon(String alias) async {
     try {
+      print("[AppIcon] iOS changeIcon request -> alias=$alias");
       final result = await _channel.invokeMethod("changeIcon", {"alias": alias});
-      print("Icon changed successfully: $result");
+      print("[AppIcon] iOS changeIcon success -> alias=$alias, result=$result");
     } on PlatformException catch (e) {
-      print("Platform Exception: ${e.code} - ${e.message}");
+      print("[AppIcon] PlatformException changing icon -> alias=$alias, code=${e.code}, message=${e.message}, details=${e.details}");
       rethrow;
     } catch (e) {
-      print("Error changing icon: $e");
+      print("[AppIcon] Unknown error changing icon -> alias=$alias, error=$e");
       rethrow;
     }
   }

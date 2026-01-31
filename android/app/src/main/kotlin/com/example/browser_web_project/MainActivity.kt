@@ -33,8 +33,19 @@ class MainActivity: FlutterActivity() {
 
         // Danh sách tất cả các alias
         val aliases = listOf(
-            "IconDefault", "IconBlue", "IconGreenBlue", "IconGreen",
-            "IconGrey", "IconPinkPurple", "IconRed", "IconYellowGreen", "IconYellowWhite"
+            "IconDefault",
+            "IconDarkPurple",
+            "IconEmeraldGreen",
+            "IconEmeraldPink",
+            "IconGreen",
+            "IconLightBlue",
+            "IconLightGreen",
+            "IconOrange",
+            "IconPink",
+            "IconPurple",
+            "IconPurplePink",
+            "IconRed",
+            "IconYellow"
         )
 
         // Tắt hết alias trước
