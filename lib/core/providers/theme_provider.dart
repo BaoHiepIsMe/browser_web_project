@@ -145,9 +145,10 @@ class AppThemeProvider extends ChangeNotifier {
     if (_isSolidTheme) {
       return _selectedColor;
     }
-    // Fallback to what BrowserColors.getAccentColor would usually return or just _selectedColor
-    // Since we don't import BrowserColors here, we can use _selectedColor or a default accent
-    return _selectedColor;
+    // For normal themes, use background color based on dark/light mode
+    return isDarkMode
+        ? const Color.fromRGBO(49, 49, 50, 1)
+        : const Color.fromRGBO(246, 245, 248, 1);
   }
 
   Color getIconColor(bool isDarkMode) {

@@ -453,7 +453,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final isDarkMode = theme.brightness == Brightness.dark;
     final themeProvider = Provider.of<AppThemeProvider>(context);
     final iconColor = themeProvider.getIconColor(isDarkMode);
-    final toolbarColor = themeProvider.getToolbarColor(isDarkMode);
+    final toolbarColor = themeProvider.getZoomControlColor(isDarkMode);
 
     // Check for language changes
     final languageProvider = Provider.of<LanguageProvider>(context);
