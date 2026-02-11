@@ -1,0 +1,21 @@
+{
+    "version": "1.0.0",
+    "configurations": [
+        {
+            "name": "iphone",
+            "type": "dart",
+            "deviceId": "00008030-001A0989017A402E",
+            "flutterMode": "debug",
+            "request": "launch"
+        },
+        {
+            "name": "ipad",
+            "type": "dart",
+            "deviceId": "2BB5C872-8453-4134-BB95-905F98EFD616",
+            "flutterMode": "debug",
+            "request": "launch"
+        },
+        
+        
+    ]
+}

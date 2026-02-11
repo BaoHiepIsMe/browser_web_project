@@ -1,4 +1,4 @@
-package com.example.browser_web_project
+package com.thienanstudio.web_browser
 
 import android.content.ComponentName
 import android.content.pm.PackageManager
