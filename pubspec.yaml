@@ -41,6 +41,7 @@ dependencies:
   
   # Responsive UI for Android & iOS
   flutter_screenutil: ^5.9.3
+  rate_my_app: ^2.3.2
   
 dev_dependencies:
   flutter_test:

@@ -43,6 +43,9 @@ import 'package:browser_web_project/features/history/presentation/cubits/history
 // Features - Settings
 import 'package:browser_web_project/features/settings/presentation/widget/search_engine/presentation/cubits/search_engine_cubit.dart';
 
+// Rating
+import 'package:browser_web_project/core/extensions/rating_app_controller.dart';
+
 class HomeScreen extends StatefulWidget {
   final String url;
 
@@ -91,6 +94,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int? get tabId => context.read<TabCubit>().currentTabId;
 
   late TabCubit _tabCubit;
+  RateAppController? _rateAppController;
 
   @override
   void initState() {
@@ -101,6 +105,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // debugPrint(" Restored tab $currentTabId state → url: ${_textController.text}");
     _restoreSavedState();
     _loadPortraitSettings();
+    _initRatingIfNeeded();
 
     // Initialize current language
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -193,6 +198,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _swapBarPositions = settings['swapBarPositions'] ?? false;
       });
     }
+  }
+
+  /// Kiểm tra và hiển thị rating popup khi user mở app lần thứ 2
+  Future<void> _initRatingIfNeeded() async {
+    final shouldShow = await RateAppController.shouldShowRating();
+    if (!shouldShow || !mounted) return;
+
+    _rateAppController = RateAppController(context);
+    await _rateAppController!.initRateApp();
+
+    if (!mounted) return;
+
+    // Delay một chút để màn hình load xong rồi mới show popup
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (!mounted) return;
+    await _rateAppController!.showRateDialog();
   }
 
   Future<void> _restoreSavedState() async {
