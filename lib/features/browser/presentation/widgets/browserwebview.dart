@@ -62,11 +62,11 @@ class _BrowserWebViewState extends State<BrowserWebView> {
   /// Nếu isForYouTube = true, dùng Desktop UA để fix video playback
   String? _getUserAgent({bool isForYouTube = false}) {
     // DEBUG: Log platform detection cho User-Agent
-    debugPrint('🔍 [UserAgent] Platform.isAndroid: ${Platform.isAndroid}');
-    debugPrint('🔍 [UserAgent] Platform.isIOS: ${Platform.isIOS}');
-    debugPrint('🔍 [UserAgent] Platform.operatingSystem: ${Platform.operatingSystem}');
-    debugPrint('🔍 [UserAgent] DeviceType: ${widget.deviceType}');
-    debugPrint('🔍 [UserAgent] isForYouTube: $isForYouTube');
+    // debugPrint('🔍 [UserAgent] Platform.isAndroid: ${Platform.isAndroid}');
+    // debugPrint('🔍 [UserAgent] Platform.isIOS: ${Platform.isIOS}');
+    // debugPrint('🔍 [UserAgent] Platform.operatingSystem: ${Platform.operatingSystem}');
+    // debugPrint('🔍 [UserAgent] DeviceType: ${widget.deviceType}');
+    // debugPrint('🔍 [UserAgent] isForYouTube: $isForYouTube');
 
     if (widget.deviceType == DeviceType.desktop) {
       if (Platform.isIOS) {
@@ -82,17 +82,17 @@ class _BrowserWebViewState extends State<BrowserWebView> {
     // Mobile mode - detect platform thực sự
     if (Platform.isAndroid) {
       // Android: Dùng Android Mobile UA để website nhận đúng platform
-      debugPrint('🤖 [UserAgent] Using Android Mobile UA');
-      return "Mozilla/5.0 (Linux; Android 14; SM-S918B Build/UP1A.231005.007) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.60 Mobile Safari/537.36";
+      // debugPrint('🤖 [UserAgent] Using Android Mobile UA');
+      // return "Mozilla/5.0 (Linux; Android 14; SM-S918B Build/UP1A.231005.007) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.60 Mobile Safari/537.36";
     } else if (Platform.isIOS) {
       // iOS: dùng UA mặc định để tránh YouTube chặn UA custom
-      debugPrint('🍎 [UserAgent] Using default iOS UA');
+      // debugPrint('🍎 [UserAgent] Using default iOS UA');
       return null;
     }
 
     // Fallback: Android UA
-    debugPrint('❓ [UserAgent] Using Fallback Android UA');
-    return "Mozilla/5.0 (Linux; Android 14; SM-S918B Build/UP1A.231005.007) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.60 Mobile Safari/537.36";
+    // debugPrint('❓ [UserAgent] Using Fallback Android UA');
+    // return "Mozilla/5.0 (Linux; Android 14; SM-S918B Build/UP1A.231005.007) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.60 Mobile Safari/537.36";
   }
 
   /// Xử lý các URL scheme đặc biệt
@@ -108,11 +108,11 @@ class _BrowserWebViewState extends State<BrowserWebView> {
     final host = uri.host.toLowerCase();
 
     // DEBUG: Log platform detection
-    debugPrint('🔍 [Platform Debug] isAndroid: ${Platform.isAndroid}');
-    debugPrint('🔍 [Platform Debug] isIOS: ${Platform.isIOS}');
-    debugPrint('🔍 [Platform Debug] operatingSystem: ${Platform.operatingSystem}');
-    debugPrint('🔍 [URL] scheme: $scheme, host: $host');
-    debugPrint('🔍 [DeviceType] ${widget.deviceType}');
+    // debugPrint('🔍 [Platform Debug] isAndroid: ${Platform.isAndroid}');
+    // debugPrint('🔍 [Platform Debug] isIOS: ${Platform.isIOS}');
+    // debugPrint('🔍 [Platform Debug] operatingSystem: ${Platform.operatingSystem}');
+    // debugPrint('🔍 [URL] scheme: $scheme, host: $host');
+    // debugPrint('🔍 [DeviceType] ${widget.deviceType}');
 
     // 0. Xử lý YouTube - CHỈ redirect khi user chọn Desktop mode
     // Khi ở Mobile mode, giữ nguyên m.youtube.com
@@ -120,7 +120,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
       // Desktop mode: redirect m.youtube.com → www.youtube.com
       if (host == 'm.youtube.com') {
         final desktopUrl = urlString.replaceFirst('m.youtube.com', 'www.youtube.com');
-        debugPrint("🔄 [Desktop Mode] Redirecting YouTube mobile → desktop: $desktopUrl");
+        // debugPrint("🔄 [Desktop Mode] Redirecting YouTube mobile → desktop: $desktopUrl");
         await controller.loadUrl(urlRequest: URLRequest(url: WebUri(desktopUrl)));
         return NavigationActionPolicy.CANCEL;
       }
@@ -130,7 +130,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
     // 1. CANCEL skd:// trên Android (FairPlay DRM - chỉ iOS hỗ trợ)
     // Nếu xuất hiện skd:// trên Android nghĩa là server đang gửi sai DRM
     if (Platform.isAndroid && scheme == 'skd') {
-      debugPrint("🚫 Blocked FairPlay DRM request on Android: $urlString");
+      // debugPrint("🚫 Blocked FairPlay DRM request on Android: $urlString");
       return NavigationActionPolicy.CANCEL;
     }
 
@@ -138,7 +138,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
     // Redirect sang Google Play Store
     if (Platform.isAndroid &&
         (scheme == 'itms-appss' || scheme == 'itms' || scheme == 'itms-apps')) {
-      debugPrint("🔄 iOS App Store URL detected on Android: $urlString");
+      // debugPrint("🔄 iOS App Store URL detected on Android: $urlString");
       try {
         // Parse app ID từ URL (vd: apps.apple.com/us/app/facebook/id284882215)
         final appIdMatch = RegExp(r'/id(\d+)').firstMatch(urlString);
@@ -175,7 +175,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
           }
         }
       } catch (e) {
-        debugPrint("⚠️ iOS App Store redirect error: $e");
+        // debugPrint("⚠️ iOS App Store redirect error: $e");
       }
       return NavigationActionPolicy.CANCEL;
     }
@@ -194,7 +194,7 @@ class _BrowserWebViewState extends State<BrowserWebView> {
           );
         }
       } catch (e) {
-        debugPrint("⚠️ Intent parse error: $e");
+        // debugPrint("⚠️ Intent parse error: $e");
       }
       return NavigationActionPolicy.CANCEL;
     }

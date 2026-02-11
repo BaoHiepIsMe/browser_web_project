@@ -578,12 +578,12 @@ class AdvancedPopupBlockerService {
           },
         );
         
-        debugPrint('✅ Advanced popup blocker injected (ALL scenarios covered)');
+        // debugPrint('✅ Advanced popup blocker injected (ALL scenarios covered)');
       } else {
-        debugPrint('✅ Popups allowed - blocker not injected');
+        // debugPrint('✅ Popups allowed - blocker not injected');
       }
     } catch (e) {
-      debugPrint('❌ Error injecting advanced popup blocker: $e');
+      // debugPrint('❌ Error injecting advanced popup blocker: $e');
     }
   }
 
