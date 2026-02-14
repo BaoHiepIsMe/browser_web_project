@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:browser_web_project/core/providers/theme_provider.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:flutter/material.dart';
@@ -21,18 +23,18 @@ class ShareApp extends StatelessWidget {
   // Rate app function (opens Play Store or App Store)
   Future<void> _rateApp(BuildContext context) async {
     // Replace with your actual app package name or app store ID
-    const String androidPackageName = 'com.vku.browser';
-    // const String iosAppId = 'YOUR_IOS_APP_ID'; // Uncomment for iOS
+    const String androidPackageName = 'com.thienanstudio.web_browser';
+    const String iosAppId = '6758745680';
 
-    Uri uri;
+    final Uri uri;
 
-    // For Android
-    uri = Uri.parse(
-      'https://play.google.com/store/apps/details?id=$androidPackageName',
-    );
-
-    // For iOS (uncomment if needed)
-    // uri = Uri.parse('https://apps.apple.com/app/id$iosAppId');
+    if (Platform.isIOS) {
+      uri = Uri.parse('https://apps.apple.com/app/id$iosAppId');
+    } else {
+      uri = Uri.parse(
+        'https://play.google.com/store/apps/details?id=$androidPackageName',
+      );
+    }
 
     try {
       final bool launched = await launchUrl(

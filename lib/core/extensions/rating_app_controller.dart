@@ -76,7 +76,20 @@ class RateAppController {
             (ctx, stars) => [
               TextButton(
                 onPressed: () async {
-                  Navigator.pop(ctx); 
+                  stars = stars ?? 0;
+
+                  if (stars! < 4) {
+                    Navigator.pop(ctx);
+                    await rateMyApp!.callEvent(
+                      RateMyAppEventType.laterButtonPressed,
+                    );
+                  } else {
+                    Navigator.pop(ctx);
+                    await rateMyApp!.callEvent(
+                      RateMyAppEventType.rateButtonPressed,
+                    );
+                    rateMyApp!.launchStore();
+                  }
                 },
                 style: TextButton.styleFrom(
                   foregroundColor: Theme.of(ctx).colorScheme.primary,
