@@ -1,4 +1,5 @@
 import 'package:browser_web_project/core/providers/theme_provider.dart';
+import 'package:browser_web_project/core/theme/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:browser_web_project/core/l10n/localization_extension.dart';
 import 'package:browser_web_project/core/theme/browser_colors.dart';
@@ -42,7 +43,9 @@ class BrowserSearchBar extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut,
-            height: SizeConfig.buttonHeight, // ✅ Responsive height
+            height: isSearchFocused
+                ? SizeConfig.buttonHeight // ✅ Taller when focused
+                : SizeConfig.buttonHeight * 0.75, // ✅ Compact when unfocused
             padding: EdgeInsets.symmetric(
               horizontal: SizeConfig.padding, // ✅ Responsive padding
             ),
@@ -58,7 +61,19 @@ class BrowserSearchBar extends StatelessWidget {
             ),
             child: Row(
               children: [
-                
+                if (!isSearchFocused)
+                  Padding(
+                    padding: EdgeInsets.only(right: SizeConfig.widthPercent(1)),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(SizeConfig.borderRadius * 0.5),
+                      child: Image.asset(
+                        'images/ic.png',
+                        width: SizeConfig.scaledIconSize(30),
+                        height: SizeConfig.scaledIconSize(30),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
                 Expanded(
                   child: TextField(
                     controller: controller,
@@ -66,8 +81,8 @@ class BrowserSearchBar extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textColor,
-                      fontSize: SizeConfig.fontSize('body'), // ✅ Responsive font size
-                      fontWeight: FontWeight.w500,
+                      fontSize: AppStyles.fontSize14, // ✅ Responsive font size
+                      fontWeight: FontWeight.w400,
                     ),
                     decoration: InputDecoration(
                       border: InputBorder.none,
@@ -117,7 +132,7 @@ class BrowserSearchBar extends StatelessWidget {
           width: isSearchFocused ? SizeConfig.widthPercent(20) : 0, // ✅ Responsive width (20% of screen)
           constraints: BoxConstraints(
             minHeight: 0, 
-            maxHeight: SizeConfig.buttonHeight, // ✅ Responsive max height
+            maxHeight: SizeConfig.buttonHeight * 0.95, // ✅ Compact max height
           ),
           child: AnimatedOpacity(
             duration: const Duration(milliseconds: 200),
