@@ -12,16 +12,20 @@ class MainActivity: FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
-            if (call.method == "changeIcon") {
-                val alias = call.argument<String>("alias")
-                if (alias != null) {
-                    changeAppIcon(alias)
-                    result.success(null)
-                } else {
-                    result.error("INVALID_ARGUMENT", "Alias is null", null)
+            when (call.method) {
+                "changeIcon" -> {
+                    val alias = call.argument<String>("alias")
+                    if (alias != null) {
+                        changeAppIcon(alias)
+                        result.success(null)
+                    } else {
+                        result.error("INVALID_ARGUMENT", "Alias is null", null)
+                    }
                 }
-            } else {
-                result.notImplemented()
+                "getCurrentIcon" -> {
+                    result.success(resolveCurrentIconAlias())
+                }
+                else -> result.notImplemented()
             }
         }
     }
@@ -79,6 +83,58 @@ class MainActivity: FlutterActivity() {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                 PackageManager.DONT_KILL_APP
             )
+        }
+    }
+
+    private fun resolveCurrentIconAlias(): String {
+        val packageManager = packageManager
+        val packageName = packageName
+        val mainComponent = ComponentName(packageName, "$packageName.MainActivity")
+
+        if (isComponentEnabled(packageManager, mainComponent, defaultEnabled = true)) {
+            return "IconDefault"
+        }
+
+        val aliases = listOf(
+            "IconDarkPurple",
+            "IconEmeraldGreen",
+            "IconEmeraldPink",
+            "IconGreen",
+            "IconLightBlue",
+            "IconLightGreen",
+            "IconOrange",
+            "IconPink",
+            "IconPurple",
+            "IconPurplePink",
+            "IconRed",
+            "IconYellow"
+        )
+
+        aliases.forEach { aliasName ->
+            val componentName = ComponentName(packageName, "$packageName.$aliasName")
+            if (isComponentEnabled(packageManager, componentName, defaultEnabled = false)) {
+                return aliasName
+            }
+        }
+
+        return "IconDefault"
+    }
+
+    private fun isComponentEnabled(
+        packageManager: PackageManager,
+        componentName: ComponentName,
+        defaultEnabled: Boolean
+    ): Boolean {
+        return when (packageManager.getComponentEnabledSetting(componentName)) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED -> false
+            else -> {
+                try {
+                    packageManager.getActivityInfo(componentName, 0).isEnabled
+                } catch (_: Exception) {
+                    defaultEnabled
+                }
+            }
         }
     }
 }

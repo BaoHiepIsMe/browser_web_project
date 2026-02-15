@@ -4,6 +4,7 @@ import 'package:browser_web_project/features/settings/presentation/widget/app_ic
 import 'package:browser_web_project/features/settings/presentation/widget/app_icon/data/repositories/app_icon_repository_impl.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/app_icon/domain/usecases/change_app_icon.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/app_icon/domain/usecases/get_app_icons.dart';
+import 'package:browser_web_project/features/settings/presentation/widget/app_icon/domain/usecases/get_current_app_icon_alias.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/app_icon/presentation/cubits/app_icon_cubit.dart';
 import 'package:browser_web_project/features/settings/presentation/widget/app_icon/presentation/widget/select_app_icon.dart';
 import 'package:flutter/material.dart';
@@ -27,11 +28,13 @@ class AppIconTile extends StatelessWidget {
               final repository = AppIconRepositoryImpl(dataSource);
               final getIcons = GetAppIcons(repository);
               final changeIcon = ChangeAppIcon(repository);
+              final getCurrentIconAlias = GetCurrentAppIconAlias(repository);
 
               return BlocProvider(
                 create: (_) => AppIconCubit(
                   getAppIcons: getIcons,
                   changeAppIcon: changeIcon,
+                  getCurrentAppIconAlias: getCurrentIconAlias,
                 )..loadIcons(),
                 child: const SelectAppIconPage(),
               );

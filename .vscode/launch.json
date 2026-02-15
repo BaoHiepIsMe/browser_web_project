@@ -18,10 +18,10 @@
         {
             "name": "android",
             "type": "dart",
-            "deviceId": "2BB5C872-8453-4134-BB95-905F98EFD616",
+            "deviceId": "emulator-5554",
             "flutterMode": "debug",
             "request": "launch"
-        },
+        }
         
         
     ]
