@@ -99,7 +99,7 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
     
     if (isLoading) {
       return SizedBox(
-        height: SizeConfig.buttonHeight, // ✅ Responsive height
+        height: SizeConfig.buttonHeight * 0.75, // ✅ Compact toolbar height
         child: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -150,22 +150,23 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
     
     final iconButton = IconButton(
       padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(),
       iconSize: iconSize,
       icon: Icon(icon, color: iconColor),
       onPressed: onPressed,
-      splashRadius: iconSize * 0.7,
+      splashRadius: iconSize * 0.6, // ✅ Responsive splash radius
     );
     
     if (buttonWidth != null || !useExpanded) {
       return SizedBox(
-        width: buttonWidth ?? SizeConfig.buttonHeight, // ✅ Responsive width
-        height: SizeConfig.buttonHeight, // ✅ Responsive height
+        width: buttonWidth ?? SizeConfig.buttonHeight * 0.75, // ✅ Compact width
+        height: SizeConfig.buttonHeight * 0.75, // ✅ Compact toolbar height
         child: iconButton,
       );
     } else {
       return Expanded(
         child: SizedBox(
-          height: SizeConfig.buttonHeight, // ✅ Responsive height
+          height: SizeConfig.buttonHeight * 0.75, // ✅ Compact toolbar height
           child: iconButton,
         ),
       );
@@ -189,10 +190,10 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
 
   // Tính kích thước icon dựa trên số lượng button
   double _calculateIconSize(int buttonCount) {
-    if (buttonCount <= 8) return SizeConfig.scaledIconSize(22);
-    if (buttonCount <= 10) return SizeConfig.scaledIconSize(20);
+    if (buttonCount <= 8) return SizeConfig.scaledIconSize(24);
+    if (buttonCount <= 10) return SizeConfig.scaledIconSize(22);
     if (buttonCount <= 12) return SizeConfig.scaledIconSize(20);
-    return SizeConfig.scaledIconSize(16);
+    return SizeConfig.scaledIconSize(18);
   }
 
   // Tính chiều rộng button dựa trên số lượng
