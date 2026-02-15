@@ -30,4 +30,9 @@ class AppIconRepositoryImpl implements AppIconRepository {
   Future<void> changeIcon(String alias) async {
     await dataSource.changeIcon(alias);
   }
+
+  @override
+  Future<String> currentIconAlias() {
+    return dataSource.currentIconAlias();
+  }
 }

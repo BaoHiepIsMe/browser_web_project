@@ -32,6 +32,12 @@ import Photos
                               details: nil))
           }
         }
+      } else if call.method == "getCurrentIcon" {
+        let current = UIApplication.shared.supportsAlternateIcons
+          ? (UIApplication.shared.alternateIconName ?? "IconDefault")
+          : "IconDefault"
+        print("✅ iOS current icon alias -> \(current)")
+        result(current)
       } else {
         result(FlutterMethodNotImplemented)
       }
