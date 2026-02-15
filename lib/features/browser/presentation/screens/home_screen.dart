@@ -506,8 +506,218 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: Scaffold(
         backgroundColor: BrowserColors.getScaffoldBackground(isDarkMode),
         body: SafeArea(
-          child: Stack(
+          child: OrientationBuilder(
+            builder: (context, orientation) {
+              final isLandscape = orientation == Orientation.landscape;
+              return Stack(
             children: [
+              if (isLandscape) ...[
+                // ===== LANDSCAPE LAYOUT =====
+                Row(
+                  children: [
+                    // LEFT: ZoomControls (vertical)
+                    if (!isFullScreen && _showZoomBar)
+                      Container(
+                        width: SizeConfig.widthPercent(6),
+                        decoration: BoxDecoration(
+                          color: toolbarColor,
+                          borderRadius: BorderRadius.only(
+                            topRight: Radius.circular(SizeConfig.borderRadius * 2),
+                            bottomRight: Radius.circular(SizeConfig.borderRadius * 2),
+                          ),
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          vertical: SizeConfig.widthPercent(1),
+                        ),
+                        child: ZoomControls(
+                          zoomLevel: zoomLevel,
+                          onZoomChanged: _handleZoomChanged,
+                          onZoomOut: _handleZoomOut,
+                          onZoomIn: _handleZoomIn,
+                          axis: Axis.vertical,
+                        ),
+                      ),
+                    // CENTER: SearchBar + WebView
+                    Expanded(
+                      child: Column(
+                        children: [
+                          // SearchBar at top
+                          if (!isFullScreen && _showAddressBar)
+                            Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: SizeConfig.widthPercent(2),
+                                vertical: SizeConfig.widthPercent(0),
+                              ),
+                              child: Container(
+                                key: _searchBarKey,
+                                child: BrowserSearchBar(
+                                  controller: _textController,
+                                  isSearchFocused: isSearchFocused,
+                                  compact: true,
+                                  onTap: () {
+                                    setState(() {
+                                      isSearchFocused = true;
+                                      isTyping = true;
+                                    });
+                                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                                      _calculateSuggestionsPosition();
+                                    });
+                                  },
+                                  onChanged: (value) async {
+                                    setState(() { isTyping = true; });
+                                    if (_suggestionsTop == 0) {
+                                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                                        _calculateSuggestionsPosition();
+                                      });
+                                    }
+                                    if (value.isNotEmpty) {
+                                      final suggestions = await SearchHelper.fetchGoogleSuggestions(value);
+                                      if (mounted) setState(() { searchSuggestions = suggestions; });
+                                    } else {
+                                      if (mounted) setState(() { searchSuggestions = []; });
+                                    }
+                                  },
+                                  onSubmitted: _goToUrl,
+                                  onClear: () {
+                                    setState(() {
+                                      _textController.clear();
+                                      isTyping = false;
+                                      searchSuggestions = [];
+                                      isSearchFocused = true;
+                                    });
+                                  },
+                                  onCancel: () {
+                                    setState(() {
+                                      isSearchFocused = false;
+                                      isTyping = false;
+                                      searchSuggestions = [];
+                                    });
+                                    UIHelper.unfocusKeyboard(context);
+                                  },
+                                ),
+                              ),
+                            ),
+                          // WebView
+                          Expanded(
+                            child: Stack(
+                              children: [
+                                if (_isStateRestored)
+                                  BrowserWebView(
+                                    savedUrlToLoad: _savedUrlToLoad,
+                                    initialUrl: widget.url,
+                                    deviceType: currentDeviceType,
+                                    onWebViewCreated: _onWebViewCreated,
+                                    onLoadStop: _onLoadStop,
+                                    onProgressChanged: (controller, p) {
+                                      setState(() => progress = p);
+                                    },
+                                    onCreateWindow: (controller, createWindowRequest) =>
+                                        WebViewEventsHelper.handleCreateWindow(
+                                          controller: controller,
+                                          createWindowRequest: createWindowRequest,
+                                          context: context,
+                                        ),
+                                    onDownloadStart: (controller, request) =>
+                                        WebViewEventsHelper.handleDownloadStart(
+                                          request: request,
+                                          context: context,
+                                        ),
+                                    onCreateContextMenu: (hitTestResult) =>
+                                        WebViewEventsHelper.handleCreateContextMenu(
+                                          hitTestResult: hitTestResult,
+                                          onImageDownload: _showImageDownloadDialog,
+                                        ),
+                                  ),
+                                if (!_isStateRestored)
+                                  Container(
+                                    color: BrowserColors.getScaffoldBackground(isDarkMode),
+                                    child: const Center(child: CircularProgressIndicator()),
+                                  ),
+                                if (progress < 100)
+                                  LinearProgressIndicator(
+                                    value: progress / 100,
+                                    backgroundColor: BrowserColors.getBorderColor(isDarkMode),
+                                    valueColor: AlwaysStoppedAnimation<Color>(iconColor),
+                                  ),
+                                FullscreenButton(
+                                  isFullScreen: isFullScreen,
+                                  onPressed: () => ToolbarActionsHelper.handleFullscreenToggle(
+                                    isFullScreen: isFullScreen,
+                                    onFullscreenChanged: (value) => setState(() => isFullScreen = value),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // RIGHT: Toolbar (vertical)
+                    if (!isFullScreen)
+                      Container(
+                        width: SizeConfig.widthPercent(7),
+                        decoration: BoxDecoration(
+                          color: toolbarColor,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(SizeConfig.borderRadius * 2),
+                            bottomLeft: Radius.circular(SizeConfig.borderRadius * 2),
+                          ),
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          vertical: SizeConfig.widthPercent(1),
+                        ),
+                        child: BrowserToolbar(
+                          webViewController: webViewController,
+                          currentDeviceType: currentDeviceType,
+                          axis: Axis.vertical,
+                          onHome: () => ToolbarActionsHelper.handleHome(
+                            context: context,
+                            webViewController: webViewController,
+                            onUrlChanged: (url) => setState(() => _textController.text = url),
+                          ),
+                          onBookmarks: () => ToolbarActionsHelper.handleBookmarks(
+                            context: context,
+                            webViewController: webViewController,
+                          ),
+                          onReload: () => ToolbarActionsHelper.handleReload(webViewController),
+                          onBack: () => ToolbarActionsHelper.handleBack(webViewController),
+                          onForward: () => ToolbarActionsHelper.handleForward(webViewController),
+                          onMore: () => ToolbarActionsHelper.handleMore(
+                            context: context,
+                            webViewController: webViewController,
+                            currentDeviceType: currentDeviceType,
+                            onDeviceSwitch: _switchDeviceView,
+                            onUrlSelected: navigateToUrl,
+                            onFullscreenToggle: () => setState(() => isFullScreen = !isFullScreen),
+                          ),
+                          onSettings: () => ToolbarActionsHelper.handleSettings(context),
+                          onTabs: () => ToolbarActionsHelper.handleTabs(
+                            context: context,
+                            webViewController: webViewController,
+                            tabId: tabId,
+                          ),
+                          onDownloads: () => ToolbarActionsHelper.handleDownloads(context),
+                          onHistory: () => ToolbarActionsHelper.handleHistory(context, webViewController),
+                          onDesktopView: () => ToolbarActionsHelper.handleDesktopView(
+                            currentDeviceType: currentDeviceType,
+                            onDeviceSwitch: _switchDeviceView,
+                          ),
+                          onShare: () => ToolbarActionsHelper.handleShare(webViewController),
+                        ),
+                      ),
+                  ],
+                ),
+                // Search suggestions overlay (landscape)
+                if (isTyping && searchSuggestions.isNotEmpty)
+                  SearchSuggestions(
+                    suggestions: searchSuggestions,
+                    topPosition: SizeConfig.buttonHeight + SizeConfig.widthPercent(2) * 2,
+                    onSuggestionTap: _handleSuggestionTap,
+                    searchQuery: _textController.text,
+                  ),
+              ] else ...[
+                // ===== PORTRAIT LAYOUT (original) =====
               Column(
                 children: [
                   if (!isFullScreen)
@@ -888,7 +1098,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           )
                           : const SizedBox.shrink(),
                 ),
-            ],
+            ], // end portrait
+          ],
+            
+          );
+          },
           ),
         ),
       ),
