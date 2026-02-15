@@ -22,6 +22,7 @@ class BrowserToolbar extends StatefulWidget {
   final VoidCallback onTabs;
   final VoidCallback onDownloads;
   final DeviceType? currentDeviceType;
+  final Axis axis;
 
   const BrowserToolbar({
     super.key,
@@ -39,6 +40,7 @@ class BrowserToolbar extends StatefulWidget {
     required this.onTabs,
     required this.onDownloads,
     this.currentDeviceType,
+    this.axis = Axis.horizontal,
   });
 
   @override
@@ -99,7 +101,8 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
     
     if (isLoading) {
       return SizedBox(
-        height: SizeConfig.buttonHeight * 0.75, // ✅ Compact toolbar height
+        height: widget.axis == Axis.horizontal ? SizeConfig.buttonHeight * 0.75 : null,
+        width: widget.axis == Axis.vertical ? SizeConfig.buttonHeight * 0.75 : null,
         child: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -111,6 +114,17 @@ class _BrowserToolbarState extends State<BrowserToolbar> {
       builder: (context, constraints) {
         final totalButtons = _getTotalVisibleButtons();
         
+        if (widget.axis == Axis.vertical) {
+          // Vertical layout for landscape mode
+          return SingleChildScrollView(
+            scrollDirection: Axis.vertical,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: _buildButtonsForScrollView(),
+            ),
+          );
+        }
+
         if (totalButtons > 10) {
           // Nếu có quá nhiều button, sử dụng SingleChildScrollView
           return SingleChildScrollView(

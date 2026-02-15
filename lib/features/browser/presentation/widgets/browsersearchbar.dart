@@ -14,6 +14,7 @@ class BrowserSearchBar extends StatelessWidget {
   final VoidCallback onSubmitted;
   final VoidCallback onClear;
   final VoidCallback onCancel;
+  final bool compact;
 
   const BrowserSearchBar({
     super.key,
@@ -24,6 +25,7 @@ class BrowserSearchBar extends StatelessWidget {
     required this.onSubmitted,
     required this.onClear,
     required this.onCancel,
+    this.compact = false,
   });
 
   @override
@@ -43,9 +45,11 @@ class BrowserSearchBar extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut,
-            height: isSearchFocused
-                ? SizeConfig.buttonHeight // ✅ Taller when focused
-                : SizeConfig.buttonHeight * 0.75, // ✅ Compact when unfocused
+            height: compact
+                ? SizeConfig.buttonHeight * 0.6 // ✅ Compact for landscape
+                : isSearchFocused
+                    ? SizeConfig.buttonHeight // ✅ Taller when focused
+                    : SizeConfig.buttonHeight * 0.75, // ✅ Compact when unfocused
             padding: EdgeInsets.symmetric(
               horizontal: SizeConfig.padding, // ✅ Responsive padding
             ),

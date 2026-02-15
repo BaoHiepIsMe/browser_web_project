@@ -27,6 +27,10 @@ class _FullscreenButtonState extends State<FullscreenButton> {
   bool placeOnLeft = false;
   StreamSubscription<Map<String, bool>>? _settingsSubscription;
 
+  // Drag state
+  Offset _dragOffset = Offset.zero;
+  bool _isDragging = false;
+
   @override
   void initState() {
     super.initState();
@@ -104,26 +108,43 @@ class _FullscreenButtonState extends State<FullscreenButton> {
             : SizeConfig.scaledIconSize(24); // ✅ Responsive icon size
 
     return Positioned(
-      top: top,
-      bottom: bottom,
-      left: left,
-      right: right,
-      child: FloatingActionButton(
-        backgroundColor: themeProvider.getFloatingActionButtonColor(isDarkMode),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(100),
-          side: BorderSide(
-            color: themeProvider.getFloatingActionButtonColor(isDarkMode),
-            width: 0.8,
+      top: top != null ? top + _dragOffset.dy : null,
+      bottom: bottom != null ? bottom - _dragOffset.dy : null,
+      left: left != null ? left + _dragOffset.dx : null,
+      right: right != null ? right - _dragOffset.dx : null,
+      child: GestureDetector(
+        onPanStart: (_) {
+          setState(() => _isDragging = true);
+        },
+        onPanUpdate: (details) {
+          setState(() {
+            _dragOffset += details.delta;
+          });
+        },
+        onPanEnd: (_) {
+          setState(() => _isDragging = false);
+        },
+        child: AnimatedScale(
+          scale: _isDragging ? 1.15 : 1.0,
+          duration: const Duration(milliseconds: 150),
+          child: FloatingActionButton(
+            backgroundColor: themeProvider.getFloatingActionButtonColor(isDarkMode),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(100),
+              side: BorderSide(
+                color: themeProvider.getFloatingActionButtonColor(isDarkMode),
+                width: 0.8,
+              ),
+            ),
+            elevation: _isDragging ? 8 : (isDarkMode ? 4 : 2),
+            mini: smallerButton,
+            onPressed: widget.onPressed,
+            child: Icon(
+              widget.isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
+              color: iconColor,
+              size: iconSize,
+            ),
           ),
-        ),
-        elevation: isDarkMode ? 4 : 2,
-        mini: smallerButton,
-        onPressed: widget.onPressed,
-        child: Icon(
-          widget.isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
-          color: iconColor,
-          size: iconSize,
         ),
       ),
     );
